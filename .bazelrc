@@ -1,0 +1,5 @@
+build:linux --copt=-D_GNU_SOURCE
+
+build --config=linux
+
+

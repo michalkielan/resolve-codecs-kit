@@ -2,6 +2,8 @@
 
 #include "wrapper/plugin_api.h"
 
+#include <memory>
+
 using namespace IOPlugin;
 class UIAudioSettingsController;
 
