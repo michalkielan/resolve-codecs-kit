@@ -22,7 +22,6 @@ cc_binary(
         "@platforms//os:linux": [
             "-std=c++14",
             "-fPIC",
-            "-isystem external/x264/include",
             "-Wno-unused-variable",
             "-Wno-unused-but-set-variable",
             "-Wno-multichar",
@@ -31,7 +30,6 @@ cc_binary(
         "@platforms//os:macos": [
             "-std=c++14",
             "-fPIC",
-            "-isystem external/x264/include",
             "-Wno-unused-variable",
             "-Wno-unused-but-set-variable",
             "-Wno-multichar",
@@ -40,7 +38,6 @@ cc_binary(
         "@platforms//os:windows": [
             "/std:c++14",
             "/EHsc",
-            "/I external/x264/include",
             "/EHsc",
             "/wd4101",
         ],
@@ -53,7 +50,6 @@ cc_binary(
             "-Wl,-rpath,$$ORIGIN",
             "-Wl,-z,origin",
             "-lpthread",
-            #"-stdlib=libc++",
             "-lz",
         ],
         "@platforms//os:macos": [
