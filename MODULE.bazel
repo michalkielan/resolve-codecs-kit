@@ -3,5 +3,47 @@ module(
     version = "1.0",
 )
 
-bazel_dep(name = "rules_cc", version = "0.0.9")
-bazel_dep(name = "platforms", version = "0.0.8")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_foreign_cc", version = "0.15.0")
+
+register_toolchains(
+    "@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain",
+)
+
+http_archive = use_repo_rule(
+    "@bazel_tools//tools/build_defs/repo:http.bzl",
+    "http_archive",
+)
+
+http_archive(
+    name = "ffmpeg",
+    build_file = "//:ffmpeg.BUILD",
+    sha256 = "42a7dc0d1583885d1b8f6559fa7ce28f97acafea6803de6a8f73e3ba229348bd",
+    strip_prefix = "ffmpeg-7.1",
+    url = "https://ffmpeg.org/releases/ffmpeg-7.1.tar.gz",
+)
+
+http_archive(
+    name = "fdk_aac",
+    build_file = "//:fdk_aac.BUILD",
+    sha256 = "e25671cd96b10bad896aa42ab91a695a9e573395262baed4e4a2ff178d6a3a78",
+    strip_prefix = "fdk-aac-2.0.3",
+    url = "https://github.com/mstorsjo/fdk-aac/archive/refs/tags/v2.0.3.tar.gz",
+)
+
+http_archive(
+    name = "opus",
+    build_file = "//:opus.BUILD",
+    sha256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+    strip_prefix = "opus-1.6.1",
+    url = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
+)
+
+http_archive(
+    name = "x264",
+    build_file = "//:x264.BUILD",
+    sha256 = "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50",
+    strip_prefix = "x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee",
+    url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+)

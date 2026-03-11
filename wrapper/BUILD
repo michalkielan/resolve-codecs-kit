@@ -7,18 +7,29 @@ cc_library(
         "plugin_api.cpp",
     ],
     hdrs = [
-        "host_api.h",
-        "plugin_api.h",
         "IOPluginDefs.h",
         "IOPluginProps.h",
+        "host_api.h",
+        "plugin_api.h",
     ],
-    includes = ["."],
     copts = select({
-        "@platforms//os:linux": ["-std=c++14", "-fPIC", "-Wno-unused-variable"],
-        "@platforms//os:macos": ["-std=c++14", "-fPIC", "-Wno-unused-variable"],
-        "@platforms//os:windows": ["/std:c++14", "/EHsc", "/wd4101"],
-        "//conditions:default": ["-std=c++14",],
+        "@platforms//os:linux": [
+            "-std=c++14",
+            "-fPIC",
+            "-Wno-unused-variable",
+        ],
+        "@platforms//os:macos": [
+            "-std=c++14",
+            "-fPIC",
+            "-Wno-unused-variable",
+        ],
+        "@platforms//os:windows": [
+            "/std:c++14",
+            "/EHsc",
+            "/wd4101",
+        ],
+        "//conditions:default": ["-std=c++14"],
     }),
+    includes = ["."],
     visibility = ["//visibility:public"],
 )
-
