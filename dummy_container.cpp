@@ -8,22 +8,22 @@ using namespace IOPlugin;
 
 // NOTE: When creating a plugin for release, please generate a new Container UUID in order to
 // prevent conflicts with other third-party plugins.
-const uint8_t DummyContainer::s_UUID[] = {0xad,
-                                          0x90,
-                                          0x3d,
-                                          0x57,
-                                          0x01,
-                                          0xf3,
-                                          0x4a,
-                                          0xc1,
-                                          0x1d,
-                                          0xde,
-                                          0x8f,
-                                          0xac,
-                                          0xa3,
-                                          0x48,
-                                          0x80,
-                                          0x51};
+const uint8_t DummyContainer::kUUID[] = {0xad,
+                                         0x90,
+                                         0x3d,
+                                         0x57,
+                                         0x01,
+                                         0xf3,
+                                         0x4a,
+                                         0xc1,
+                                         0x1d,
+                                         0xde,
+                                         0x8f,
+                                         0xac,
+                                         0xa3,
+                                         0x48,
+                                         0x80,
+                                         0x51};
 
 class DummyTrackWriter : public IPluginTrackBase, public IPluginTrackWriter {
  public:
@@ -45,13 +45,13 @@ class DummyTrackWriter : public IPluginTrackBase, public IPluginTrackWriter {
   bool m_IsVideo;
 };
 
-StatusCode DummyContainer::s_Register(HostListRef* p_pList) {
+StatusCode DummyContainer::registerContainer(HostListRef* p_pList) {
   HostPropertyCollectionRef containerInfo;
   if (!containerInfo.IsValid()) {
     return errAlloc;
   }
 
-  containerInfo.SetProperty(pIOPropUUID, propTypeUInt8, DummyContainer::s_UUID, 16);
+  containerInfo.SetProperty(pIOPropUUID, propTypeUInt8, DummyContainer::kUUID, 16);
 
   const char* pContainerName = "Dummy Container";
   containerInfo.SetProperty(pIOPropName, propTypeString, pContainerName, strlen(pContainerName));

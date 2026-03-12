@@ -24,8 +24,8 @@ class X264Encoder : public IPluginCodecRef {
   X264Encoder();
   ~X264Encoder();
 
-  static StatusCode RegisterCodecs(HostListRef* hostList);
-  static StatusCode GetEncoderSettings(HostPropertyCollectionRef* hostProps,
+  static StatusCode registerCodecs(HostListRef* hostList);
+  static StatusCode getEncoderSettings(HostPropertyCollectionRef* hostProps,
                                        HostListRef* hostSettings);
 
   bool IsNeedNextPass() override {
@@ -39,10 +39,10 @@ class X264Encoder : public IPluginCodecRef {
   }
 
  protected:
-  virtual void DoFlush() override;
-  virtual StatusCode DoInit(HostPropertyCollectionRef* p_pProps) override;
-  virtual StatusCode DoOpen(HostBufferRef* p_pBuff) override;
-  virtual StatusCode DoProcess(HostBufferRef* p_pBuff) override;
+  void DoFlush() override;
+  StatusCode DoInit(HostPropertyCollectionRef* p_pProps) override;
+  StatusCode DoOpen(HostBufferRef* p_pBuff) override;
+  StatusCode DoProcess(HostBufferRef* p_pBuff) override;
 
  private:
   void SetupContext(bool p_IsFinalPass);
@@ -51,7 +51,7 @@ class X264Encoder : public IPluginCodecRef {
   x264_t* context_;
   int colorModel_;
   std::unique_ptr<UISettingsController> uiSettingsController_;
-  HostCodecConfigCommon hostCodecsConfigCommon_;
+  HostCodecConfigCommon commonProps_;
 
   bool isMultiPass_;
   uint32_t passesDone_;

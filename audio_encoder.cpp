@@ -2,22 +2,22 @@
 
 // NOTE: When creating a plugin for release, please generate a new Codec UUID in order to prevent
 // conflicts with other third-party plugins.
-const uint8_t AudioEncoder::s_UUID[] = {0x6a,
-                                        0x18,
-                                        0xe8,
-                                        0x48,
-                                        0xd4,
-                                        0xe4,
-                                        0x41,
-                                        0x4b,
-                                        0x87,
-                                        0x9e,
-                                        0xa4,
-                                        0x20,
-                                        0xfc,
-                                        0x90,
-                                        0xda,
-                                        0xb5};
+const uint8_t AudioEncoder::kUUID[] = {0x6a,
+                                       0x18,
+                                       0xe8,
+                                       0x48,
+                                       0xd4,
+                                       0xe4,
+                                       0x41,
+                                       0x4b,
+                                       0x87,
+                                       0x9e,
+                                       0xa4,
+                                       0x20,
+                                       0xfc,
+                                       0x90,
+                                       0xda,
+                                       0xb5};
 
 class UIAudioSettingsController {
  public:
@@ -57,14 +57,14 @@ class UIAudioSettingsController {
   int32_t m_BitRate;
 };
 
-StatusCode AudioEncoder::s_RegisterCodecs(HostListRef* p_pList) {
+StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList) {
   // add audio encoder
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
     return errAlloc;
   }
 
-  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, AudioEncoder::s_UUID, 16);
+  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, AudioEncoder::kUUID, 16);
 
   const char* pCodecName = "Audio Plugin";
   codecInfo.SetProperty(pIOPropName, propTypeString, pCodecName, strlen(pCodecName));
@@ -113,8 +113,8 @@ StatusCode AudioEncoder::s_RegisterCodecs(HostListRef* p_pList) {
   return errNone;
 }
 
-StatusCode AudioEncoder::s_GetEncoderSettings(HostPropertyCollectionRef* p_pValues,
-                                              HostListRef* p_pSettingsList) {
+StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* p_pValues,
+                                            HostListRef* p_pSettingsList) {
   UIAudioSettingsController settings;
   settings.Load(p_pValues);
 
@@ -159,12 +159,12 @@ void AudioEncoder::DoFlush() {
 }
 
 StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
-  m_pSettings.reset(new UIAudioSettingsController());
-  m_pSettings->Load(p_pBuff);
+  uiSettingsController_.reset(new UIAudioSettingsController());
+  uiSettingsController_->Load(p_pBuff);
 
   // optionally fill bitrate info hint for Resolve
-  if (m_pSettings->GetBitRate() > 0) {
-    const uint64_t bitRate = static_cast<uint64_t>(m_pSettings->GetBitRate()) * 1000;
+  if (uiSettingsController_->GetBitRate() > 0) {
+    const uint64_t bitRate = static_cast<uint64_t>(uiSettingsController_->GetBitRate()) * 1000;
     StatusCode sts = p_pBuff->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
     if (sts != errNone) {
       return sts;
@@ -194,7 +194,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
         samplingRate,
         numChannels,
         trackIdx,
-        m_pSettings->GetBitRate());
+        uiSettingsController_->GetBitRate());
 
   // fill magic cookie here if needed
   std::vector<uint8_t> cookie;

@@ -7,12 +7,12 @@ using namespace IOPlugin;
 class DummyTrackWriter;
 class DummyContainer : public IPluginContainerRef {
  public:
-  static const uint8_t s_UUID[];
+  static const uint8_t kUUID[];
 
  public:
   DummyContainer();
 
-  static StatusCode s_Register(HostListRef* p_pList);
+  static StatusCode registerContainer(HostListRef* p_pList);
 
   StatusCode WriteVideo(uint32_t p_TrackIdx, HostBufferRef* p_pBuf);
   StatusCode WriteAudio(uint32_t p_TrackIdx, HostBufferRef* p_pBuf);

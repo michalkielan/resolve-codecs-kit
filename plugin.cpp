@@ -40,13 +40,13 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* p_pProps) {
 }
 
 StatusCode g_HandleCreateObj(unsigned char* p_pUUID, ObjectRef* p_ppObj) {
-  if (memcmp(p_pUUID, X264Encoder::s_UUID, 16) == 0) {
+  if (memcmp(p_pUUID, X264Encoder::kUUID, 16) == 0) {
     *p_ppObj = new X264Encoder();
     return errNone;
-  } else if (memcmp(p_pUUID, DummyContainer::s_UUID, 16) == 0) {
+  } else if (memcmp(p_pUUID, DummyContainer::kUUID, 16) == 0) {
     *p_ppObj = new DummyContainer();
     return errNone;
-  } else if (memcmp(p_pUUID, AudioEncoder::s_UUID, 16) == 0) {
+  } else if (memcmp(p_pUUID, AudioEncoder::kUUID, 16) == 0) {
     *p_ppObj = new AudioEncoder();
     return errNone;
   }
@@ -64,14 +64,14 @@ StatusCode g_HandlePluginTerminate() {
 }
 
 StatusCode g_ListCodecs(HostListRef* p_pList) {
-  StatusCode err = X264Encoder::RegisterCodecs(p_pList);
+  StatusCode err = X264Encoder::registerCodecs(p_pList);
   if (err != errNone) {
     return err;
   }
 
   // For any optional/new features, please check Host version before using it
   if (GetHostAPI()->version >= 0x00000001) {
-    return AudioEncoder::s_RegisterCodecs(p_pList);
+    return AudioEncoder::registerCodecs(p_pList);
   }
 
   return errNone;
@@ -82,16 +82,16 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
 
   // Register dummy container if you want to try it, which only prints to the
   // log without exporting any real file return
-  // DummyContainer::s_Register(p_pList);
+  // DummyContainer::registerContainer(p_pList);
 }
 
 StatusCode g_GetEncoderSettings(unsigned char* p_pUUID,
                                 HostPropertyCollectionRef* p_pValues,
                                 HostListRef* p_pSettingsList) {
-  if (memcmp(p_pUUID, X264Encoder::s_UUID, 16) == 0) {
-    return X264Encoder::GetEncoderSettings(p_pValues, p_pSettingsList);
-  } else if (memcmp(p_pUUID, AudioEncoder::s_UUID, 16) == 0) {
-    return AudioEncoder::s_GetEncoderSettings(p_pValues, p_pSettingsList);
+  if (memcmp(p_pUUID, X264Encoder::kUUID, 16) == 0) {
+    return X264Encoder::getEncoderSettings(p_pValues, p_pSettingsList);
+  } else if (memcmp(p_pUUID, AudioEncoder::kUUID, 16) == 0) {
+    return AudioEncoder::getEncoderSettings(p_pValues, p_pSettingsList);
   }
 
   return errNoCodec;

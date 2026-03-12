@@ -36,8 +36,8 @@ class UISettingsController {
     InitDefaults();
   }
 
-  explicit UISettingsController(const HostCodecConfigCommon& hostCodecConfigCommon) :
-    hostCodecsConfigCommon_{hostCodecConfigCommon} {
+  explicit UISettingsController(const HostCodecConfigCommon& commonProps) :
+    commonProps_{commonProps} {
     InitDefaults();
   }
 
@@ -118,7 +118,7 @@ class UISettingsController {
     }
 
     // Markers selection
-    if (hostCodecsConfigCommon_.GetContainer().size() >= 32) {
+    if (commonProps_.GetContainer().size() >= 32) {
       // plugin container in string "plugin_UUID:container_UUID" or
       // "container_UUID" with UUID 32 characters or "mov", "mp4" etc if
       // non-plugin container
@@ -340,7 +340,7 @@ class UISettingsController {
   }
 
  private:
-  HostCodecConfigCommon hostCodecsConfigCommon_;
+  HostCodecConfigCommon commonProps_;
   std::string m_MarkerColor;
   int32_t m_EncPreset;
   int32_t m_Tune;
@@ -352,7 +352,7 @@ class UISettingsController {
   int32_t m_BitRate;
 };
 
-StatusCode X264Encoder::GetEncoderSettings(HostPropertyCollectionRef* hostProps,
+StatusCode X264Encoder::getEncoderSettings(HostPropertyCollectionRef* hostProps,
                                            HostListRef* hostSettings) {
   HostCodecConfigCommon commonProps;
   commonProps.Load(hostProps);
@@ -363,7 +363,7 @@ StatusCode X264Encoder::GetEncoderSettings(HostPropertyCollectionRef* hostProps,
   return settings.Render(hostSettings);
 }
 
-StatusCode X264Encoder::RegisterCodecs(HostListRef* hostList) {
+StatusCode X264Encoder::registerCodecs(HostListRef* hostList) {
   // add x264 encoder
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
@@ -500,8 +500,8 @@ void X264Encoder::SetupContext(bool p_IsFinalPass) {
   x264_param_default_preset(
       &param, uiSettingsController_->GetEncPreset(), uiSettingsController_->GetTune());
   param.i_csp = colorModel_;
-  param.i_width = hostCodecsConfigCommon_.GetWidth();
-  param.i_height = hostCodecsConfigCommon_.GetHeight();
+  param.i_width = commonProps_.GetWidth();
+  param.i_height = commonProps_.GetHeight();
   param.b_vfr_input = 0;
   param.i_bitdepth = 8;
   param.i_bframe = 2;
@@ -509,15 +509,15 @@ void X264Encoder::SetupContext(bool p_IsFinalPass) {
   param.i_bframe_pyramid = X264_B_PYRAMID_NORMAL;
   param.b_open_gop = 1;
   param.i_keyint_max = 12;
-  param.i_fps_num = hostCodecsConfigCommon_.GetFrameRateNum();
-  param.i_fps_den = hostCodecsConfigCommon_.GetFrameRateDen();
+  param.i_fps_num = commonProps_.GetFrameRateNum();
+  param.i_fps_den = commonProps_.GetFrameRateDen();
   param.b_repeat_headers = 0;
   param.b_annexb = 0;
   param.b_stitchable = 1;
-  param.vui.b_fullrange = hostCodecsConfigCommon_.IsFullRange();
+  param.vui.b_fullrange = commonProps_.IsFullRange();
 
   if (strcmp(pProfile, "baseline") != 0) {
-    const uint8_t fieldOrder = hostCodecsConfigCommon_.GetFieldOrder();
+    const uint8_t fieldOrder = commonProps_.GetFieldOrder();
     param.b_interlaced = ((fieldOrder == fieldTop) || (fieldOrder == fieldBottom));
   }
 
@@ -563,9 +563,9 @@ void X264Encoder::SetupContext(bool p_IsFinalPass) {
 StatusCode X264Encoder::DoOpen(HostBufferRef* p_pBuff) {
   assert(context_ == NULL);
 
-  hostCodecsConfigCommon_.Load(p_pBuff);
+  commonProps_.Load(p_pBuff);
 
-  const std::string& path = hostCodecsConfigCommon_.GetPath();
+  const std::string& path = commonProps_.GetPath();
   if (!path.empty()) {
     s_TmpFileName = path;
     s_TmpFileName.append(".pass.log");
@@ -573,7 +573,7 @@ StatusCode X264Encoder::DoOpen(HostBufferRef* p_pBuff) {
     s_TmpFileName = "/tmp/x264_multipass.log";
   }
 
-  uiSettingsController_.reset(new UISettingsController(hostCodecsConfigCommon_));
+  uiSettingsController_.reset(new UISettingsController(commonProps_));
   uiSettingsController_->Load(p_pBuff);
 
   uint8_t isMultiPass = 0;
