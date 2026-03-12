@@ -372,10 +372,10 @@ StatusCode X264Encoder::registerCodecs(HostListRef* hostList) {
 
   codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, X264Encoder::kUUID, 16);
 
-  const char* pCodecName = "x264 Plugin";
+  const char* pCodecName = "x264 (resolve-codecs-kit)";
   codecInfo.SetProperty(pIOPropName, propTypeString, pCodecName, strlen(pCodecName));
 
-  const char* pCodecGroup = "Plugin AVC";
+  const char* pCodecGroup = "resolve-codecs-kit";
   codecInfo.SetProperty(pIOPropGroup, propTypeString, pCodecGroup, strlen(pCodecGroup));
 
   uint32_t val = 'avc1';

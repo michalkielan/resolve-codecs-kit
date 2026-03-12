@@ -66,7 +66,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList) {
 
   codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, AudioEncoder::kUUID, 16);
 
-  const char* pCodecName = "Audio Plugin";
+  const char* pCodecName = "aac (resolve-codecs-kit)";
   codecInfo.SetProperty(pIOPropName, propTypeString, pCodecName, strlen(pCodecName));
 
   uint32_t val = 'aac ';
