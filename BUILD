@@ -5,7 +5,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 package(default_visibility = ["//visibility:public"])
 
 cc_binary(
-    name = "resolve_codecs_kit_shared",
+    name = "resolve_codecs_kit",
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
@@ -67,9 +67,42 @@ cc_binary(
 )
 
 genrule(
-    name = "resolve_codecs_kit",
-    srcs = [":resolve_codecs_kit_shared"],
-    outs = ["resolve_codecs_kit.dvcp"],
-    cmd = "cp $< $@",
+    name = "resolve_codecs_kit_dvcp_bundle",
+    srcs = [":resolve_codecs_kit"],
+    outs = ["resolve_codecs_kit.dvcp.bundle.tar.gz"],
+    cmd = select({
+        "@platforms//os:linux": """
+            set -e
+            TMP=$$(mktemp -d)
+
+            mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
+            cp $(location :resolve_codecs_kit) \
+               $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+            chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+            tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
+        """,
+        "@platforms//os:macos": """
+            set -e
+            TMP=$$(mktemp -d)
+
+            mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS
+            cp $(location :resolve_codecs_kit) \
+               $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+
+            chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+
+            tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
+        """,
+        "@platforms//os:windows": """
+            mkdir bundle
+            mkdir bundle/resolve_codecs_kit.dvcp.bundle
+            mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents
+            mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64
+            copy $(location :resolve_codecs_kit) bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64/resolve_codecs_kit.dvcp
+            tar -czf $@ -C bundle resolve_codecs_kit.dvcp.bundle
+        """,
+    }),
     visibility = ["//visibility:public"],
 )
