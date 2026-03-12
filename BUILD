@@ -5,7 +5,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 package(default_visibility = ["//visibility:public"])
 
 cc_binary(
-    name = "x264_encoder_plugin_shared",
+    name = "resolve_codecs_kit_shared",
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
@@ -67,9 +67,9 @@ cc_binary(
 )
 
 genrule(
-    name = "x264_encoder_plugin",
-    srcs = [":x264_encoder_plugin_shared"],
-    outs = ["x264_encoder_plugin.dvcp"],
+    name = "resolve_codecs_kit",
+    srcs = [":resolve_codecs_kit_shared"],
+    outs = ["resolve_codecs_kit.dvcp"],
     cmd = "cp $< $@",
     visibility = ["//visibility:public"],
 )

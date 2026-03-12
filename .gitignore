@@ -1,6 +1,6 @@
 MODULE.bazel.lock
 bazel-bin
-bazel-davinci-ffmpeg-codec-plugin
+bazel-resolve-codecs-kit
 bazel-out
 bazel-testlogs
 build/
