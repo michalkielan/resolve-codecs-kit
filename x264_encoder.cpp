@@ -11,22 +11,8 @@
 
 // NOTE: When creating a plugin for release, please generate a new Codec UUID in
 // order to prevent conflicts with other third-party plugins.
-const uint8_t X264Encoder::kUUID[] = {0x6a,
-                                      0x88,
-                                      0xe8,
-                                      0x42,
-                                      0xd8,
-                                      0xe4,
-                                      0x40,
-                                      0x4b,
-                                      0x17,
-                                      0x9e,
-                                      0xa4,
-                                      0x80,
-                                      0xfc,
-                                      0x90,
-                                      0xda,
-                                      0xb4};
+const uint8_t X264Encoder::kUUID[] = {0x6a, 0x88, 0xe8, 0x42, 0xd8, 0xe4, 0x40, 0x4b,
+                                      0x17, 0x9e, 0xa4, 0x80, 0xfc, 0x90, 0xda, 0xb4};
 
 static std::string s_TmpFileName = "/tmp/x264_multipass.log";
 
@@ -429,8 +415,8 @@ StatusCode X264Encoder::registerCodecs(HostListRef* hostList) {
     }
   }
 
-  codecInfo.SetProperty(
-      pIOPropContainerList, propTypeString, valStrings.c_str(), valStrings.size());
+  codecInfo.SetProperty(pIOPropContainerList, propTypeString, valStrings.c_str(),
+                        valStrings.size());
 
   if (!hostList->Append(&codecInfo)) {
     return errFail;
@@ -497,8 +483,8 @@ void X264Encoder::SetupContext(bool p_IsFinalPass) {
   colorModel_ =
       (((pProfile != NULL) && (strcmp(pProfile, "high422") == 0)) ? X264_CSP_UYVY : X264_CSP_NV12);
 
-  x264_param_default_preset(
-      &param, uiSettingsController_->GetEncPreset(), uiSettingsController_->GetTune());
+  x264_param_default_preset(&param, uiSettingsController_->GetEncPreset(),
+                            uiSettingsController_->GetTune());
   param.i_csp = colorModel_;
   param.i_width = commonProps_.GetWidth();
   param.i_height = commonProps_.GetHeight();
