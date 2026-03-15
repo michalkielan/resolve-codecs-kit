@@ -31,5 +31,6 @@ cc_library(
         "//conditions:default": ["-std=c++14"],
     }),
     includes = ["."],
+    linkstatic = True,
     visibility = ["//visibility:public"],
 )
