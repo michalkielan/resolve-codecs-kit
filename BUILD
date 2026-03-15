@@ -4,6 +4,57 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 
 package(default_visibility = ["//visibility:public"])
 
+GEN_DVCP_BUNDLE_LINUX = """
+set -e
+TMP=$$(mktemp -d)
+
+mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
+cp $(location :resolve_codecs_kit) \
+   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+for f in $(locations @ffmpeg//:runtime_libs); do
+case $$f in
+    *.so|*.so.*)
+        # copy real .so to bundle directory
+        cp $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/
+        # create local symlink ex. libavcodec.so -> libavcodec.so.61
+        if [[ $$f == *.so ]]; then
+            BASENAME=$$(basename $$f)
+            SONAME=$$(readelf -d $$f | awk '/SONAME/ {print $$5}' | tr -d '[]')
+            if [ -n "$$SONAME" ]; then
+                ln -sf $$BASENAME $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/$$SONAME
+            fi
+        fi
+        ;;
+    esac
+done
+chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
+"""
+
+GEN_DVCP_BUNDLE_MACOS = """
+set -e
+TMP=$$(mktemp -d)
+
+mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS
+cp $(location :resolve_codecs_kit) \
+   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+
+chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+
+tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
+"""
+
+GEN_DVCP_BUNDLE_WINDOWS = """
+mkdir bundle
+mkdir bundle/resolve_codecs_kit.dvcp.bundle
+mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents
+mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64
+copy $(location :resolve_codecs_kit) bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64/resolve_codecs_kit.dvcp
+tar -czf $@ -C bundle resolve_codecs_kit.dvcp.bundle
+"""
+
 cc_binary(
     name = "resolve_codecs_kit",
     srcs = [
@@ -48,6 +99,7 @@ cc_binary(
         "@platforms//os:linux": [
             "-shared",
             "-Wl,-rpath,$$ORIGIN",
+            "-Wl,-Bsymbolic",
             "-Wl,-z,origin",
             "-lpthread",
             "-lz",
@@ -58,51 +110,25 @@ cc_binary(
         ],
         "//conditions:default": [],
     }),
-    linkshared = True,
+    linkstatic = False,
     visibility = ["//visibility:public"],
     deps = [
         "//wrapper",
-        "@x264",
+        "@ffmpeg",
     ],
 )
 
 genrule(
     name = "resolve_codecs_kit_dvcp_bundle",
-    srcs = [":resolve_codecs_kit"],
+    srcs = [
+        ":resolve_codecs_kit",
+        "@ffmpeg//:runtime_libs",
+    ],
     outs = ["resolve_codecs_kit.dvcp.bundle.tar.gz"],
     cmd = select({
-        "@platforms//os:linux": """
-            set -e
-            TMP=$$(mktemp -d)
-
-            mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
-            cp $(location :resolve_codecs_kit) \
-               $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
-
-            chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
-
-            tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
-        """,
-        "@platforms//os:macos": """
-            set -e
-            TMP=$$(mktemp -d)
-
-            mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS
-            cp $(location :resolve_codecs_kit) \
-               $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
-
-            chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
-
-            tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
-        """,
-        "@platforms//os:windows": """
-            mkdir bundle
-            mkdir bundle/resolve_codecs_kit.dvcp.bundle
-            mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents
-            mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64
-            copy $(location :resolve_codecs_kit) bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64/resolve_codecs_kit.dvcp
-            tar -czf $@ -C bundle resolve_codecs_kit.dvcp.bundle
-        """,
+        "@platforms//os:linux": GEN_DVCP_BUNDLE_LINUX,
+        "@platforms//os:macos": GEN_DVCP_BUNDLE_MACOS,
+        "@platforms//os:windows": GEN_DVCP_BUNDLE_WINDOWS,
     }),
     visibility = ["//visibility:public"],
 )
