@@ -8,22 +8,8 @@ using namespace IOPlugin;
 
 // NOTE: When creating a plugin for release, please generate a new Container UUID in order to
 // prevent conflicts with other third-party plugins.
-const uint8_t DummyContainer::kUUID[] = {0xad,
-                                         0x90,
-                                         0x3d,
-                                         0x57,
-                                         0x01,
-                                         0xf3,
-                                         0x4a,
-                                         0xc1,
-                                         0x1d,
-                                         0xde,
-                                         0x8f,
-                                         0xac,
-                                         0xa3,
-                                         0x48,
-                                         0x80,
-                                         0x51};
+const uint8_t DummyContainer::kUUID[] = {0xad, 0x90, 0x3d, 0x57, 0x01, 0xf3, 0x4a, 0xc1,
+                                         0x1d, 0xde, 0x8f, 0xac, 0xa3, 0x48, 0x80, 0x51};
 
 class DummyTrackWriter : public IPluginTrackBase, public IPluginTrackWriter {
  public:
@@ -160,8 +146,7 @@ StatusCode DummyContainer::DoAddTrack(HostPropertyCollectionRef* p_pProps,
             if (marker.GetColor() == markerColor) {
               g_Log(logLevelWarn,
                     "Dummy Container Plugin :: Matchind marker at %f seconds with name: %s",
-                    marker.GetPositionSeconds(),
-                    marker.GetName().c_str());
+                    marker.GetPositionSeconds(), marker.GetName().c_str());
             }
           }
         }
@@ -245,11 +230,7 @@ StatusCode DummyContainer::WriteVideo(uint32_t p_TrackIdx, HostBufferRef* p_pBuf
     g_Log(logLevelWarn,
           "Dummy Container Plugin :: Write Video of %ld for track %d: pts: %lld, dts: %lld, "
           "duration: %f",
-          bufSize,
-          p_TrackIdx,
-          pts,
-          dts,
-          duration);
+          bufSize, p_TrackIdx, pts, dts, duration);
     p_pBuf->UnlockBuffer();
   }
 
@@ -282,11 +263,7 @@ StatusCode DummyContainer::WriteAudio(uint32_t p_TrackIdx, HostBufferRef* p_pBuf
     g_Log(logLevelWarn,
           "Dummy Container Plugin :: Write Audio of %ld for track %d: pts: %lld, dts: %lld, "
           "duration: %d",
-          bufSize,
-          p_TrackIdx,
-          pts,
-          dts,
-          duration);
+          bufSize, p_TrackIdx, pts, dts, duration);
     p_pBuf->UnlockBuffer();
   }
 
