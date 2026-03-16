@@ -1,5 +1,7 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
+CPP_STD_VERSION = "-std=c++23"
+
 cc_library(
     name = "wrapper",
     srcs = [
@@ -14,17 +16,17 @@ cc_library(
     ],
     copts = select({
         "@platforms//os:linux": [
-            "-std=c++14",
+            CPP_STD_VERSION,
             "-fPIC",
             "-Wno-unused-variable",
         ],
         "@platforms//os:macos": [
-            "-std=c++14",
+            CPP_STD_VERSION,
             "-fPIC",
             "-Wno-unused-variable",
         ],
         "@platforms//os:windows": [
-            "/std:c++14",
+            "/std:c++23",
             "/EHsc",
             "/wd4101",
         ],

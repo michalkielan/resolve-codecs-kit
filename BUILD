@@ -1,9 +1,10 @@
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@rules_cc//cc:cc_import.bzl", "cc_import")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
+CPP_STD_VERSION = "-std=c++23"
 GEN_DVCP_BUNDLE_LINUX = """
 set -e
 TMP=$$(mktemp -d)
@@ -71,7 +72,7 @@ cc_binary(
     ],
     copts = select({
         "@platforms//os:linux": [
-            "-std=c++14",
+            CPP_STD_VERSION,
             "-fPIC",
             "-Wno-unused-variable",
             "-Wno-unused-but-set-variable",
@@ -79,7 +80,7 @@ cc_binary(
             "-Wno-sign-compare",
         ],
         "@platforms//os:macos": [
-            "-std=c++14",
+            CPP_STD_VERSION,
             "-fPIC",
             "-Wno-unused-variable",
             "-Wno-unused-but-set-variable",
@@ -87,12 +88,12 @@ cc_binary(
             "-Wno-sign-compare",
         ],
         "@platforms//os:windows": [
-            "/std:c++14",
+            "/std:c++23",
             "/EHsc",
             "/EHsc",
             "/wd4101",
         ],
-        "//conditions:default": ["-std=c++14"],
+        "//conditions:default": [CPP_STD_VERSION,],
     }),
     includes = ["include"],
     linkopts = select({
