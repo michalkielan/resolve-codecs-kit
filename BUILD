@@ -61,12 +61,18 @@ cc_binary(
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
+        "audio_encoders_registry.h",
+        "audio_encoder_info.h",
         "dummy_container.cpp",
         "dummy_container.h",
         "include/IOPluginDefs.h",
         "include/IOPluginProps.h",
         "plugin.cpp",
         "plugin.h",
+        "ring_buffer.h",
+        "ring_buffer.cpp",
+        "ui_audio_settings_controller.h",
+        "ui_audio_settings_controller.cpp",
         "x264_encoder.cpp",
         "x264_encoder.h",
     ],
@@ -117,6 +123,18 @@ cc_binary(
         "//wrapper",
         "@ffmpeg",
     ],
+)
+
+cc_test(
+    name = "audio_encoder_test",
+    srcs = ["audio_encoder_test.cpp"],
+    deps = [
+        ":resolve_codecs_kit",
+        "//wrapper",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    copts = [CPP_STD_VERSION],
 )
 
 genrule(

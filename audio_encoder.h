@@ -1,23 +1,48 @@
+// Based on / portions copied from: https://github.com/Toxblh/davinci-linux-aac-codec
+// Licensed under GPLv3
+
 #pragma once
 
+#include "audio_encoders_registry.h"
+#include "ring_buffer.h"
 #include "wrapper/plugin_api.h"
 
+#include <array>
 #include <memory>
+#include <span>
+#include <string_view>
 
-using namespace IOPlugin;
 class UIAudioSettingsController;
+
+struct AVFrame;
+struct AVPacket;
+struct AVCodecContext;
+
+struct AVFrameDeleter {
+  void operator()(AVFrame* frame) const;
+};
+
+struct AVPacketDeleter {
+  void operator()(AVPacket* packet) const;
+};
+
+struct AVCodecContextDeleter {
+  void operator()(AVCodecContext* codecContext) const;
+};
+
+using UniqueAVFrame = std::unique_ptr<AVFrame, AVFrameDeleter>;
+using UniqueAVPacket = std::unique_ptr<AVPacket, AVPacketDeleter>;
+using UniqueAVCodecContext = std::unique_ptr<AVCodecContext, AVCodecContextDeleter>;
 
 class AudioEncoder : public IPluginCodecRef {
  public:
-  static const uint8_t kUUID[];
+  AudioEncoder(const AudioEncoderInfo& encoderInfo);
+  ~AudioEncoder() = default;
 
- public:
-  AudioEncoder();
-  ~AudioEncoder();
-
-  static StatusCode registerCodecs(HostListRef* p_pList);
+  static StatusCode registerCodecs(HostListRef* p_pList, const AudioEncoderInfo& encoderInfo);
   static StatusCode getEncoderSettings(HostPropertyCollectionRef* p_pValues,
-                                       HostListRef* p_pSettingsList);
+                                       HostListRef* p_pSettingsList,
+                                       const AudioEncoderInfo& encoderInfo);
 
  protected:
   void DoFlush() override;
@@ -26,6 +51,19 @@ class AudioEncoder : public IPluginCodecRef {
   StatusCode DoProcess(HostBufferRef* p_pBuff) override;
 
  private:
-  std::unique_ptr<UIAudioSettingsController> uiSettingsController_;
-  HostCodecConfigCommon commonProps_;
+  StatusCode sendFrameAndDrain();
+  int drainEncoder();
+  UniqueAVFrame makeFrame();
+  void addPCMToRingBuffer(std::span<const float*> planarPCM, size_t samples);
+  void padAndFlushRingBuffer();
+  void resetRingBuffer();
+
+  std::unique_ptr<UIAudioSettingsController> uiSettingsController_{nullptr};
+  UniqueAVCodecContext codecContext_{nullptr};
+  UniqueAVPacket packet_{nullptr};
+  int64_t pts_{0};
+  uint32_t outputBitDepth_{16};
+  const AudioEncoderInfo& encoderInfo_;
+  const AudioEncoderCodecType audioEncoderCodecType_;
+  RingBufferPlanarPCM ringBuffer_;
 };
