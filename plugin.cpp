@@ -9,36 +9,59 @@
 #include "dummy_container.h"
 #include "x264_encoder.h"
 
-constexpr const std::string_view kPluginName = "resolve-codecs-kit";
+static constexpr const std::string_view kPluginName = "resolve-codecs-kit";
 
-constexpr const std::array<uint8_t, kUUIDLength> kPluginUuid = {
+static constexpr const std::array<uint8_t, kUUIDLength> kPluginUuid = {
     0x6d, 0x23, 0xce, 0x20, 0x49, 0x32, 0x5f, 0x79, 0x89, 0xde, 0xf2, 0x34, 0x92, 0x1e, 0x4b, 0xbc};
 
-using namespace IOPlugin;
+static constexpr const std::array kAudioEncoders = {
+    &kAacInfo,
+    &kFdkAacInfo,
+};
 
-StatusCode g_HandleGetInfo(HostPropertyCollectionRef* p_pProps) {
+/// @brief Provides plugin metadata to the host.
+///
+/// Called by Resolve to retrieve identifying information about this plugin,
+/// including its UUID and display name.
+///
+/// @param props  Output property collection to populate with plugin metadata.
+///
+/// @return errNone on success, or an error code if setting any property fails.
+StatusCode g_HandleGetInfo(HostPropertyCollectionRef* props) {
   StatusCode err =
-      p_pProps->SetProperty(pIOPropUUID, propTypeUInt8, kPluginUuid.data(), kPluginUuid.size());
+      props->SetProperty(pIOPropUUID, propTypeUInt8, kPluginUuid.data(), kPluginUuid.size());
   if (err == errNone) {
-    err =
-        p_pProps->SetProperty(pIOPropName, propTypeString, kPluginName.data(), kPluginName.size());
+    err = props->SetProperty(pIOPropName, propTypeString, kPluginName.data(), kPluginName.size());
   }
 
   return err;
 }
 
-StatusCode g_HandleCreateObj(unsigned char* p_pUUID, ObjectRef* p_ppObj) {
-  if (memcmp(p_pUUID, X264Encoder::kUUID, kUUIDLength) == 0) {
-    *p_ppObj = new X264Encoder();
+/// @brief Creates a codec or container instance matching the given UUID.
+///
+/// Factory function called by Resolve to instantiate a codec or container.
+/// The caller takes ownership of the created instance.
+///
+/// @param uuid         16-byte UUID identifying plugin object to instantiate.
+/// @param pluginObj    Output parameter — receives the newly created codec or container instance.
+///
+/// @return errNone on success, errUnsupported if no codec or container matches the UUID.
+StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
+  // TODO Remove memcmp and use object list
+  if (memcmp(uuid, X264Encoder::kUUID, kUUIDLength) == 0) {
+    *pluginObj = new X264Encoder();
     return errNone;
-  } else if (memcmp(p_pUUID, DummyContainer::kUUID, kUUIDLength) == 0) {
-    *p_ppObj = new DummyContainer();
+  } else if (memcmp(uuid, DummyContainer::kUUID, kUUIDLength) == 0) {
+    *pluginObj = new DummyContainer();
     return errNone;
-  } else if (memcmp(p_pUUID, kAacInfo.uuid.data(), kAacInfo.uuid.size()) == 0) {
-    *p_ppObj = new AudioEncoder(kAacInfo);
-    return errNone;
-  } else if (memcmp(p_pUUID, kFdkAacInfo.uuid.data(), kFdkAacInfo.uuid.size()) == 0) {
-    *p_ppObj = new AudioEncoder(kFdkAacInfo);
+  }
+
+  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
+    return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUUIDLength));
+  });
+
+  if (it != kAudioEncoders.end()) {
+    *pluginObj = new AudioEncoder(**it);
     return errNone;
   }
 
@@ -54,19 +77,28 @@ StatusCode g_HandlePluginTerminate() {
   return errNone;
 }
 
-StatusCode g_ListCodecs(HostListRef* p_pList) {
-  StatusCode err = X264Encoder::registerCodecs(p_pList);
+/// @brief Registers all available codecs with the host.
+///
+/// @param codecList Output list to append codec registrations to.
+///
+/// @return errNone on success, errUnsupported if host API version is too old,
+///         or an error code if any codec registration fails.
+StatusCode g_ListCodecs(HostListRef* codecList) {
+  const auto version = GetHostAPI()->version;
+  if (version < 1) {
+    g_Log(logLevelError, "%s: Unsupported host API version: %d", kPluginName.data(), version);
+    return errUnsupported;
+  }
+
+  StatusCode err = X264Encoder::registerCodecs(codecList);
   if (err != errNone) {
     return err;
   }
 
-  // For any optional/new features, please check Host version before using it
-  if (GetHostAPI()->version >= 0x00000001) {
-    StatusCode err = AudioEncoder::registerCodecs(p_pList, kAacInfo);
-    if (err != errNone) {
+  for (const AudioEncoderInfo* info : kAudioEncoders) {
+    if (StatusCode err = AudioEncoder::registerCodecs(codecList, *info); err != errNone) {
       return err;
     }
-    return AudioEncoder::registerCodecs(p_pList, kFdkAacInfo);
   }
 
   return errNone;
@@ -80,16 +112,28 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
   // DummyContainer::registerContainer(p_pList);
 }
 
-StatusCode g_GetEncoderSettings(unsigned char* p_pUUID,
-                                HostPropertyCollectionRef* p_pValues,
-                                HostListRef* p_pSettingsList) {
-  if (memcmp(p_pUUID, X264Encoder::kUUID, kUUIDLength) == 0) {
-    return X264Encoder::getEncoderSettings(p_pValues, p_pSettingsList);
-  } else if (memcmp(p_pUUID, kAacInfo.uuid.data(), kAacInfo.uuid.size()) == 0) {
-    return AudioEncoder::getEncoderSettings(p_pValues, p_pSettingsList, kAacInfo);
-  } else if (memcmp(p_pUUID, kFdkAacInfo.uuid.data(), kFdkAacInfo.uuid.size()) == 0) {
-    return AudioEncoder::getEncoderSettings(p_pValues, p_pSettingsList, kFdkAacInfo);
+/// @brief Returns UI settings entries for the encoder matching the given UUID.
+///
+/// @param uuid          16-byte encoder UUID used to identify the codec.
+/// @param currentValues Current encoder settings values (e.g. previously saved bitrate).
+///                      Used to populate UI controls with existing state.
+/// @param settingsList  Output list of UI entries to render in Resolve's render settings panel.
+///
+/// @return errNone on success, errNoCodec if no encoder matches the UUID.
+
+StatusCode g_GetEncoderSettings(unsigned char* uuid,
+                                HostPropertyCollectionRef* currentValues,
+                                HostListRef* settingsList) {
+  if (memcmp(uuid, X264Encoder::kUUID, kUUIDLength) == 0) {
+    return X264Encoder::getEncoderSettings(currentValues, settingsList);
   }
 
+  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
+    return memcmp(info->uuid.data(), uuid, kUUIDLength) == 0;
+  });
+
+  if (it != kAudioEncoders.end()) {
+    return AudioEncoder::getEncoderSettings(currentValues, settingsList, **it);
+  }
   return errNoCodec;
 }
