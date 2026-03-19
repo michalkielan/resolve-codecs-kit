@@ -5,12 +5,12 @@
 #include <span>
 #include <string_view>
 
-constexpr const size_t kUUIDLength = 16;
+#include "common/constants.h"
 
 enum AudioEncoderCodecType { Aac, FdkAac, Unknown };
 
 struct AudioEncoderInfo {
-  std::array<uint8_t, kUUIDLength> uuid; // A unique 16-byte identifier for encoder definition.
+  std::array<uint8_t, kUuidLength> uuid; // A unique 16-byte identifier for encoder definition.
   std::string_view codecGroup; // The category name shown in the Resolve.
   std::string_view codecName; // Codec name displayed in Resolve.
   uint32_t fourCC; // A four character codec code.

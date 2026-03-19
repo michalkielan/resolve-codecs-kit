@@ -120,6 +120,7 @@ cc_binary(
     linkstatic = False,
     visibility = ["//visibility:public"],
     deps = [
+        "//common",
         "//wrapper",
         "@ffmpeg",
     ],

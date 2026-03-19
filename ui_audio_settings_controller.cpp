@@ -1,13 +1,11 @@
 #include "ui_audio_settings_controller.h"
+#include "common/constants.h"
 
-static constexpr std::string_view kPluginName = "resolve-codecs-kit";
-static constexpr std::string_view kPluginPrefix = "rck";
-
-static constexpr std::string_view kBitrateEntryName = "bitrate";
-static constexpr std::string_view kAfterburnerEntryName = "afterburner";
+static constexpr const std::string_view kBitrateEntryName = "bitrate";
+static constexpr const std::string_view kAfterburnerEntryName = "afterburner";
 
 static constexpr const int32_t kDefaultBitrate{128};
-static constexpr bool kDefaultAfterburner{true};
+static constexpr const bool kDefaultAfterburner{true};
 
 UIAudioSettingsController::UIAudioSettingsController(UIAudioSettingsControllerConfig config) :
   config_{std::move(config)}, bitrate_{kDefaultBitrate}, afterburner_{kDefaultAfterburner} {}

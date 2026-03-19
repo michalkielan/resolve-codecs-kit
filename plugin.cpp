@@ -6,12 +6,12 @@
 
 #include "audio_encoder.h"
 #include "audio_encoders_registry.h"
+#include "common/constants.h"
+
 #include "dummy_container.h"
 #include "x264_encoder.h"
 
-static constexpr const std::string_view kPluginName = "resolve-codecs-kit";
-
-static constexpr const std::array<uint8_t, kUUIDLength> kPluginUuid = {
+static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0x6d, 0x23, 0xce, 0x20, 0x49, 0x32, 0x5f, 0x79, 0x89, 0xde, 0xf2, 0x34, 0x92, 0x1e, 0x4b, 0xbc};
 
 static constexpr const std::array kAudioEncoders = {
@@ -48,16 +48,16 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* props) {
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
   // TODO Remove memcmp and use object list
-  if (memcmp(uuid, X264Encoder::kUUID, kUUIDLength) == 0) {
+  if (memcmp(uuid, X264Encoder::kUUID, kUuidLength) == 0) {
     *pluginObj = new X264Encoder();
     return errNone;
-  } else if (memcmp(uuid, DummyContainer::kUUID, kUUIDLength) == 0) {
+  } else if (memcmp(uuid, DummyContainer::kUUID, kUuidLength) == 0) {
     *pluginObj = new DummyContainer();
     return errNone;
   }
 
   auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
-    return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUUIDLength));
+    return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUuidLength));
   });
 
   if (it != kAudioEncoders.end()) {
@@ -124,12 +124,12 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
 StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostPropertyCollectionRef* currentValues,
                                 HostListRef* settingsList) {
-  if (memcmp(uuid, X264Encoder::kUUID, kUUIDLength) == 0) {
+  if (memcmp(uuid, X264Encoder::kUUID, kUuidLength) == 0) {
     return X264Encoder::getEncoderSettings(currentValues, settingsList);
   }
 
   auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
-    return memcmp(info->uuid.data(), uuid, kUUIDLength) == 0;
+    return memcmp(info->uuid.data(), uuid, kUuidLength) == 0;
   });
 
   if (it != kAudioEncoders.end()) {

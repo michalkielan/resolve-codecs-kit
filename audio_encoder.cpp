@@ -18,8 +18,6 @@ static constexpr float k24BitMax = static_cast<float>(1 << 23);
 static constexpr float kInt16Max = 32768.0f;
 static constexpr int kDefaultBitRate = 128000;
 
-static constexpr const std::string_view kPluginName = "resolve-codecs-kit";
-
 constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
     const AudioEncoderInfo& encoderInfo) {
   const UIAudioSettingsControllerConfig config = {
