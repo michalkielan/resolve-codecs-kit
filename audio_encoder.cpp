@@ -211,8 +211,8 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
 
   if (codecContext_ != nullptr && codecContext_->extradata != nullptr &&
       codecContext_->extradata_size > 0) {
-    std::vector<uint8_t> cookie(codecContext_->extradata,
-                                codecContext_->extradata + codecContext_->extradata_size);
+    const std::vector<uint8_t> cookie(codecContext_->extradata,
+                                      codecContext_->extradata + codecContext_->extradata_size);
     p_pBuff->SetProperty(pIOPropMagicCookie, propTypeUInt8, cookie.data(), cookie.size());
     uint32_t fourCC = 0;
     p_pBuff->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
@@ -312,8 +312,22 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
   return errNone;
 }
 
+void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const {
+  outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*NumValues=*/1);
+  const uint32_t sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
+  outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*NumValues=*/1);
+  uint32_t numChannels = codecContext_->ch_layout.nb_channels;
+  outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*NumValues=*/1);
+  uint8_t isKey = 0;
+  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKey, /*NumValues=*/1);
+  int64_t pkt_pts = packet_->pts;
+  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &pkt_pts, /*NumValues=*/1);
+  int64_t pkt_dur = packet_->duration;
+  outBuf.SetProperty(pIOPropDuration, propTypeInt64, &pkt_dur, /*NumValues=*/1);
+}
+
 int AudioEncoder::drainEncoder() {
-  int ret = avcodec_receive_packet(codecContext_.get(), packet_.get());
+  const int ret = avcodec_receive_packet(codecContext_.get(), packet_.get());
   if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) {
     return ret;
   }
@@ -328,16 +342,7 @@ int AudioEncoder::drainEncoder() {
   if (outBuf.LockBuffer(&outData, &outSize) && outSize >= static_cast<size_t>(packet_->size)) {
     memcpy(outData, packet_->data, packet_->size);
     outBuf.UnlockBuffer();
-    outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, 1);
-    outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &codecContext_->sample_rate, 1);
-    uint32_t numChannels = codecContext_->ch_layout.nb_channels;
-    outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, 1);
-    uint8_t isKey = 0;
-    outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKey, 1);
-    int64_t pkt_pts = packet_->pts;
-    outBuf.SetProperty(pIOPropPTS, propTypeInt64, &pkt_pts, 1);
-    int64_t pkt_dur = packet_->duration;
-    outBuf.SetProperty(pIOPropDuration, propTypeInt64, &pkt_dur, 1);
+    setPacketPropertes(outBuf);
     IPluginCodecRef::DoProcess(&outBuf);
   }
   av_packet_unref(packet_.get());

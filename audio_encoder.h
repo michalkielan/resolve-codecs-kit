@@ -54,9 +54,11 @@ class AudioEncoder : public IPluginCodecRef {
   StatusCode sendFrameAndDrain();
   int drainEncoder();
   UniqueAVFrame makeFrame();
-  void addPCMToRingBuffer(std::span<const float*> planarPCM, size_t samples);
-  void padAndFlushRingBuffer();
-  void resetRingBuffer();
+
+  /// @brief Sets encoded packet metadata properties on the output buffer.
+  ///
+  /// @param outBuf Output buffer to set properties on.
+  void setPacketPropertes(HostBufferRef& outBuf) const;
 
   std::unique_ptr<UIAudioSettingsController> uiSettingsController_{nullptr};
   UniqueAVCodecContext codecContext_{nullptr};
