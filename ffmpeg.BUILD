@@ -20,7 +20,13 @@ configure_make(
         "--enable-libx264",
         "--disable-autodetect",
         "--disable-programs",
+    ] + select({
+    "@platforms//os:macos": [
+        "--enable-audiotoolbox",
+        "--enable-encoder=aac_at",
     ],
+    "//conditions:default": [],
+}),
     env = select({
         "@platforms//os:macos": {
             # PKG_CONFIG_PATH tells pkg-config where to find .pc files for dependencies

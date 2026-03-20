@@ -148,7 +148,8 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
     return errFail;
   }
   codecContext_->bit_rate = bitRate;
-  if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac) {
+  if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac ||
+      audioEncoderCodecType_ == AudioEncoderCodecType::AacAt) {
     codecContext_->sample_fmt = AV_SAMPLE_FMT_S16;
   } else if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     codecContext_->sample_fmt = AV_SAMPLE_FMT_FLTP;
@@ -366,7 +367,8 @@ UniqueAVFrame AudioEncoder::makeFrame() {
   if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     auto dst = reinterpret_cast<float**>(frame->extended_data);
     pcmFrameBuffer_.fillFrame(dst);
-  } else if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac) {
+  } else if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac ||
+             audioEncoderCodecType_ == AudioEncoderCodecType::AacAt) {
     auto dst = reinterpret_cast<int16_t*>(frame->data[0]);
     pcmFrameBuffer_.fillFrame(dst);
   } else {

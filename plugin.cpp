@@ -17,6 +17,9 @@ static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
 static constexpr const std::array kAudioEncoders = {
     &kAacInfo,
     &kFdkAacInfo,
+#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
+    &kAacAtInfo,
+#endif
 };
 
 /// @brief Provides plugin metadata to the host.

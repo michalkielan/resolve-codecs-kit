@@ -7,7 +7,7 @@
 
 #include "common/constants.h"
 
-enum AudioEncoderCodecType { Aac, FdkAac, Unknown };
+enum AudioEncoderCodecType { Aac, FdkAac, AacAt, Unknown };
 
 struct AudioEncoderInfo {
   std::array<uint8_t, kUuidLength> uuid; // A unique 16-byte identifier for encoder definition.

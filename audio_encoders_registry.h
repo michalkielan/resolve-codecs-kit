@@ -32,3 +32,16 @@ constexpr const AudioEncoderInfo kFdkAacInfo = {
     .audioEncoderCodecType = AudioEncoderCodecType::FdkAac
 
 };
+
+constexpr const AudioEncoderInfo kAacAtInfo = {
+    .uuid = {0x7F, 0x4E, 0xB2, 0x91, 0xC3, 0x5A, 0xD8, 0x46, 0xE2, 0x0B, 0x93, 0xF1, 0x6D, 0x2E,
+             0x47, 0xA5},
+    .codecGroup = "Audio (resolve-codecs-kit)",
+    .codecName = "AAC AudioToolbox (resolve-codecs-kit)",
+    .fourCC = 'aac ',
+    .encoderName = "aac_at",
+    .defaultBitRateBps = 128000,
+    .supportedContainers = kAACInfoSupportedContainers,
+    .audioEncoderCodecType = AudioEncoderCodecType::AacAt
+
+};
