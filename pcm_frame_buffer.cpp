@@ -66,10 +66,10 @@ void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcep
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
       float sample = data_[ch][i];
-      sample = std::clamp(sample, -1.0f, 1.0f);
       if (enableDithering) {
         sample += dither();
       }
+      sample = std::clamp(sample, -1.0f, 1.0f);
       dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
