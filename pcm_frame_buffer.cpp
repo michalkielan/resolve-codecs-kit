@@ -31,13 +31,17 @@ bool PcmFrameBuffer::isFull() const noexcept {
 }
 
 void PcmFrameBuffer::add(std::span<const float*> planarPCM, size_t samples) {
-  for (size_t i = 0; i < samples; ++i) {
-    for (size_t ch = 0; ch < numChannels_; ++ch) {
-      if (fill_ < frameSize_)
-        data_[ch][fill_] = planarPCM[ch][i];
-    }
-    fill_++;
+  if (fill_ >= frameSize_) {
+    return;
   }
+
+  const size_t samplesToCopy = std::min(samples, frameSize_ - fill_);
+
+  for (size_t ch = 0; ch < numChannels_; ++ch) {
+    std::memcpy(data_[ch].data() + fill_, planarPCM[ch], samplesToCopy * sizeof(float));
+  }
+
+  fill_ += samplesToCopy;
 }
 
 int PcmFrameBuffer::getFrameSize() const noexcept {
