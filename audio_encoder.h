@@ -4,7 +4,7 @@
 #pragma once
 
 #include "audio_encoders_registry.h"
-#include "ring_buffer.h"
+#include "pcm_frame_buffer.h"
 #include "wrapper/plugin_api.h"
 
 #include <array>
@@ -67,5 +67,5 @@ class AudioEncoder : public IPluginCodecRef {
   uint32_t outputBitDepth_{16};
   const AudioEncoderInfo& encoderInfo_;
   const AudioEncoderCodecType audioEncoderCodecType_;
-  RingBufferPlanarPCM ringBuffer_;
+  PcmFrameBuffer pcmFrameBuffer_;
 };

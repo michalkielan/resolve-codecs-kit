@@ -170,7 +170,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
         kPluginName.data(), encoderInfo_.encoderName.data(), outputBitDepth, isFloat, samplingRate,
         numChannels, trackIdx);
   outputBitDepth_ = outputBitDepth;
-  ringBuffer_.init({.numChannels = numChannels, .frameSize = codecContext_->frame_size});
+  pcmFrameBuffer_.init({.numChannels = numChannels, .frameSize = codecContext_->frame_size});
   return errNone;
 }
 
@@ -238,7 +238,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
     if (!p_pBuff->LockBuffer(&pBuf, &bufSize) || bufSize == 0) {
       return errNone;
     }
-    const uint32_t numChannels = ringBuffer_.getNumChannels();
+    const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
     const uint32_t bytesPerSample = (inputBitDepth == 16) ? 2 : 3;
     const size_t totalSamples = bufSize / (numChannels * bytesPerSample);
     std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0f));
@@ -262,31 +262,31 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
     }
     size_t sampleIdx = 0;
     while (sampleIdx < totalSamples) {
-      const int chunk =
-          std::min(ringBuffer_.getFrameSize() - ringBuffer_.getFill(), totalSamples - sampleIdx);
+      const int chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
+                                 totalSamples - sampleIdx);
       std::vector<const float*> chunkPtrs(numChannels);
       for (int ch = 0; ch < numChannels; ++ch) {
         chunkPtrs[ch] = &planarPCM[ch][sampleIdx];
       }
-      ringBuffer_.add(chunkPtrs, chunk);
-      if (ringBuffer_.isFull()) {
+      pcmFrameBuffer_.add(chunkPtrs, chunk);
+      if (pcmFrameBuffer_.isFull()) {
         StatusCode ret = sendFrameAndDrain();
         if (ret != errNone) {
           return ret;
         }
-        ringBuffer_.reset();
+        pcmFrameBuffer_.reset();
       }
       sampleIdx += chunk;
     }
     p_pBuff->UnlockBuffer();
   } else {
-    if (ringBuffer_.getFill() > 0) {
-      ringBuffer_.padAndFlush();
+    if (pcmFrameBuffer_.getFill() > 0) {
+      pcmFrameBuffer_.padAndFlush();
       StatusCode ret = sendFrameAndDrain();
       if (ret != errNone) {
         return ret;
       }
-      ringBuffer_.reset();
+      pcmFrameBuffer_.reset();
     }
     int ret = avcodec_send_frame(codecContext_.get(), nullptr);
     if (ret < 0 && ret != AVERROR_EOF) {
@@ -301,7 +301,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
 StatusCode AudioEncoder::sendFrameAndDrain() {
   auto frame = makeFrame();
   frame->pts = pts_;
-  pts_ += static_cast<int64_t>(ringBuffer_.getFrameSize());
+  pts_ += static_cast<int64_t>(pcmFrameBuffer_.getFrameSize());
   const int ret = avcodec_send_frame(codecContext_.get(), frame.get());
   if (ret < 0) {
     g_Log(logLevelError, "%s: Failed to send frame, error: %d", kPluginName.data(), ret);
@@ -352,7 +352,7 @@ int AudioEncoder::drainEncoder() {
 UniqueAVFrame AudioEncoder::makeFrame() {
   UniqueAVFrame frame{av_frame_alloc()};
   frame->format = codecContext_->sample_fmt;
-  frame->nb_samples = ringBuffer_.getFrameSize();
+  frame->nb_samples = pcmFrameBuffer_.getFrameSize();
   av_channel_layout_copy(&frame->ch_layout, &codecContext_->ch_layout);
   if (av_frame_get_buffer(frame.get(), 0) < 0) {
     g_Log(logLevelError, "%s: Failed to allocate frame buffer", kPluginName.data());
@@ -361,10 +361,10 @@ UniqueAVFrame AudioEncoder::makeFrame() {
 
   if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     auto dst = reinterpret_cast<float**>(frame->extended_data);
-    ringBuffer_.fillFrame(dst);
+    pcmFrameBuffer_.fillFrame(dst);
   } else if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac) {
     auto dst = reinterpret_cast<int16_t*>(frame->data[0]);
-    ringBuffer_.fillFrame(dst);
+    pcmFrameBuffer_.fillFrame(dst);
   } else {
     g_Log(logLevelError, "%s: Encoder type: unknown, buffer may be empty", kPluginName.data());
   }

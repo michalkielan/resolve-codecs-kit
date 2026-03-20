@@ -1,4 +1,4 @@
-#include "ring_buffer.h"
+#include "pcm_frame_buffer.h"
 
 #include <algorithm>
 #include <cmath>
@@ -6,7 +6,7 @@
 
 static constexpr float kInt16Scale = 32767.0f;
 
-void RingBufferPlanarPCM::init(RingBufferConfig bufferConfig) {
+void PcmFrameBuffer::init(PcmFrameBufferConfig bufferConfig) {
   frameSize_ = bufferConfig.frameSize;
   numChannels_ = bufferConfig.numChannels;
   data_.clear();
@@ -17,11 +17,11 @@ void RingBufferPlanarPCM::init(RingBufferConfig bufferConfig) {
   fill_ = 0;
 }
 
-bool RingBufferPlanarPCM::isFull() const {
+bool PcmFrameBuffer::isFull() const noexcept {
   return fill_ >= frameSize_;
 }
 
-void RingBufferPlanarPCM::add(std::span<const float*> planarPCM, size_t samples) {
+void PcmFrameBuffer::add(std::span<const float*> planarPCM, size_t samples) {
   for (size_t i = 0; i < samples; ++i) {
     for (size_t ch = 0; ch < numChannels_; ++ch) {
       if (fill_ < frameSize_)
@@ -31,25 +31,25 @@ void RingBufferPlanarPCM::add(std::span<const float*> planarPCM, size_t samples)
   }
 }
 
-int RingBufferPlanarPCM::getFrameSize() const {
+int PcmFrameBuffer::getFrameSize() const noexcept {
   return frameSize_;
 }
 
-size_t RingBufferPlanarPCM::getFill() const {
+size_t PcmFrameBuffer::getFill() const noexcept {
   return fill_;
 }
 
-uint32_t RingBufferPlanarPCM::getNumChannels() const {
+uint32_t PcmFrameBuffer::getNumChannels() const noexcept {
   return numChannels_;
 }
 
-void RingBufferPlanarPCM::fillFrame(float** dst) const {
+void PcmFrameBuffer::fillFrame(float* const* dst) const noexcept {
   for (size_t ch = 0; ch < numChannels_; ++ch) {
     memcpy(dst[ch], data_[ch].data(), frameSize_ * sizeof(float));
   }
 }
 
-void RingBufferPlanarPCM::fillFrame(int16_t* dst) const {
+void PcmFrameBuffer::fillFrame(int16_t* dst) const noexcept {
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
       float sample = data_[ch][i];
@@ -59,7 +59,7 @@ void RingBufferPlanarPCM::fillFrame(int16_t* dst) const {
   }
 }
 
-void RingBufferPlanarPCM::padAndFlush() {
+void PcmFrameBuffer::padAndFlush() noexcept {
   if (fill_ == 0) {
     return;
   }
@@ -70,6 +70,6 @@ void RingBufferPlanarPCM::padAndFlush() {
   }
 }
 
-void RingBufferPlanarPCM::reset() {
+void PcmFrameBuffer::reset() noexcept {
   fill_ = 0;
 }
