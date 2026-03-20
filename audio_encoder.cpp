@@ -23,6 +23,8 @@ constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
   const UIAudioSettingsControllerConfig config = {
       .prefix = encoderInfo.encoderName,
       .enableAfterBurner =
+          encoderInfo.audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true : false,
+      .enableDithering =
           encoderInfo.audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true : false};
   return config;
 }
@@ -125,10 +127,12 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   p_pProps->GetUINT32(pIOPropTrackIdx, trackIdx);
   int bitRate = kDefaultBitRate;
   bool enableAfterburner = false;
+  bool enableDithering = false;
   if (uiSettingsController_) {
     bitRate = uiSettingsController_->getBitrate() * 1000;
     if (encoderInfo_.audioEncoderCodecType == AudioEncoderCodecType::FdkAac) {
       enableAfterburner = uiSettingsController_->getAfterburner();
+      enableDithering = uiSettingsController_->getDithering();
     }
   }
 

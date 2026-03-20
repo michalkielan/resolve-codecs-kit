@@ -7,6 +7,7 @@
 struct UIAudioSettingsControllerConfig {
   std::string_view prefix;
   bool enableAfterBurner;
+  bool enableDithering;
 };
 
 class UIAudioSettingsController {
@@ -19,6 +20,7 @@ class UIAudioSettingsController {
 
   bool getAfterburner() const;
   int32_t getBitrate() const;
+  bool getDithering() const;
 
  private:
   std::string makeConfigEntryName(std::string_view configEntryName) const;
@@ -26,4 +28,5 @@ class UIAudioSettingsController {
   const UIAudioSettingsControllerConfig config_;
   int32_t bitrate_;
   bool afterburner_;
+  bool dithering_;
 };

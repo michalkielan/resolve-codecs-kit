@@ -3,12 +3,17 @@
 
 static constexpr const std::string_view kBitrateEntryName = "bitrate";
 static constexpr const std::string_view kAfterburnerEntryName = "afterburner";
+static constexpr const std::string_view kDitheringEntryName = "dithering";
 
 static constexpr const int32_t kDefaultBitrate{128};
 static constexpr const bool kDefaultAfterburner{true};
+static constexpr const bool kDefaultDithering{false};
 
 UIAudioSettingsController::UIAudioSettingsController(UIAudioSettingsControllerConfig config) :
-  config_{std::move(config)}, bitrate_{kDefaultBitrate}, afterburner_{kDefaultAfterburner} {}
+  config_{std::move(config)},
+  bitrate_{kDefaultBitrate},
+  afterburner_{kDefaultAfterburner},
+  dithering_{kDefaultDithering} {}
 
 void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
   p_pValues->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrate_);
@@ -16,6 +21,11 @@ void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
     uint8_t afterburner = 1;
     p_pValues->GetUINT8(makeConfigEntryName(kAfterburnerEntryName).c_str(), afterburner);
     afterburner_ = afterburner != 0;
+  }
+  if (config_.enableDithering) {
+    uint8_t dithering = 0;
+    p_pValues->GetUINT8(makeConfigEntryName(kDitheringEntryName).c_str(), dithering);
+    dithering_ = dithering != 0;
   }
 }
 
@@ -40,6 +50,17 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
     }
   }
 
+  if (config_.enableDithering) {
+    HostUIConfigEntryRef ditheringItem(makeConfigEntryName(kDitheringEntryName).c_str());
+    ditheringItem.MakeCheckBox("Dithering", "", dithering_);
+    ditheringItem.SetTriggersUpdate(false);
+    if (!ditheringItem.IsSuccess() || !p_pSettingsList->Append(&ditheringItem)) {
+      g_Log(logLevelError, "%s: Failed to populate dithering checkbox UI entry",
+            kPluginName.data());
+      return errFail;
+    }
+  }
+
   return errNone;
 }
 
@@ -53,6 +74,14 @@ bool UIAudioSettingsController::getAfterburner() const {
 
 int32_t UIAudioSettingsController::getBitrate() const {
   return bitrate_;
+}
+
+bool UIAudioSettingsController::getDithering() const {
+  if (config_.enableDithering) {
+    return dithering_;
+  } else {
+    return false;
+  }
 }
 
 std::string UIAudioSettingsController::makeConfigEntryName(std::string_view configEntryName) const {

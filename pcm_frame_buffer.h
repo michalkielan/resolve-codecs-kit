@@ -74,6 +74,7 @@ class PcmFrameBuffer {
   /**
    * @brief Copy buffer content to interleaved int16 output.
    * @param dst Pointer to interleaved destination buffer.
+   * @param enableDithering enable simple dithering (TPDF)
    *
    * Output layout:
    *   dst[sample * numChannels + channel]
@@ -81,7 +82,7 @@ class PcmFrameBuffer {
    * Performs float [-1.0, 1.0] → int16 conversion.
    * Caller must ensure dst buffer has frameSize * numChannels elements.
    */
-  void fillFrame(int16_t* dst) const noexcept;
+  void fillFrame(int16_t* dst, bool enableDithering = false) const noexcept;
 
   /**
    * @brief Pad remaining samples with zeros up to full frame.

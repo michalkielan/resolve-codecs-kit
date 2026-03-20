@@ -3,8 +3,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <random>
 
 static constexpr float kInt16Scale = 32767.0f;
+static constexpr float kInt16MaxLevels = 65536.0f;
+
+static float dither() {
+  static thread_local std::mt19937 rng(std::random_device{}());
+  static thread_local std::uniform_real_distribution<float> dist{-1.0f, 1.0f};
+
+  return (dist(rng) + dist(rng)) * (1.0f / kInt16MaxLevels);
+}
 
 void PcmFrameBuffer::init(PcmFrameBufferConfig bufferConfig) {
   frameSize_ = bufferConfig.frameSize;
@@ -49,11 +58,14 @@ void PcmFrameBuffer::fillFrame(float* const* dst) const noexcept {
   }
 }
 
-void PcmFrameBuffer::fillFrame(int16_t* dst) const noexcept {
+void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcept {
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
       float sample = data_[ch][i];
       sample = std::clamp(sample, -1.0f, 1.0f);
+      if (enableDithering) {
+        sample += dither();
+      }
       dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
