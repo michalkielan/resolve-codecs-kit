@@ -5,6 +5,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 package(default_visibility = ["//visibility:public"])
 
 CPP_STD_VERSION = "-std=c++23"
+
 GEN_DVCP_BUNDLE_LINUX = """
 set -e
 TMP=$$(mktemp -d)
@@ -61,18 +62,18 @@ cc_binary(
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
-        "audio_encoders_registry.h",
         "audio_encoder_info.h",
+        "audio_encoders_registry.h",
         "dummy_container.cpp",
         "dummy_container.h",
         "include/IOPluginDefs.h",
         "include/IOPluginProps.h",
         "plugin.cpp",
         "plugin.h",
-        "ring_buffer.h",
         "ring_buffer.cpp",
-        "ui_audio_settings_controller.h",
+        "ring_buffer.h",
         "ui_audio_settings_controller.cpp",
+        "ui_audio_settings_controller.h",
         "x264_encoder.cpp",
         "x264_encoder.h",
     ],
@@ -99,7 +100,7 @@ cc_binary(
             "/EHsc",
             "/wd4101",
         ],
-        "//conditions:default": [CPP_STD_VERSION,],
+        "//conditions:default": [CPP_STD_VERSION],
     }),
     includes = ["include"],
     linkopts = select({
@@ -129,13 +130,13 @@ cc_binary(
 cc_test(
     name = "audio_encoder_test",
     srcs = ["audio_encoder_test.cpp"],
+    copts = [CPP_STD_VERSION],
     deps = [
         ":resolve_codecs_kit",
         "//wrapper",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
-    copts = [CPP_STD_VERSION],
 )
 
 genrule(
