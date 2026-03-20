@@ -1,13 +1,13 @@
 #include "plugin.h"
 
-#include <assert.h>
-
+#include <algorithm>
+#include <cassert>
 #include <cstring>
+#include <span>
 
 #include "audio_encoder.h"
 #include "audio_encoders_registry.h"
 #include "common/constants.h"
-
 #include "dummy_container.h"
 #include "x264_encoder.h"
 
