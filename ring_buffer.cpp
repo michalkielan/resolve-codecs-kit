@@ -1,8 +1,10 @@
 #include "ring_buffer.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 
-static constexpr float kInt16Max = 32768.0f;
+static constexpr float kInt16Scale = 32767.0f;
 
 void RingBufferPlanarPCM::init(RingBufferConfig bufferConfig) {
   frameSize_ = bufferConfig.frameSize;
@@ -50,7 +52,9 @@ void RingBufferPlanarPCM::fillFrame(float** dst) const {
 void RingBufferPlanarPCM::fillFrame(int16_t* dst) const {
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
-      dst[i * numChannels_ + ch] = static_cast<int16_t>(data_[ch][i] * kInt16Max);
+      float sample = data_[ch][i];
+      sample = std::clamp(sample, -1.0f, 1.0f);
+      dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
 }
