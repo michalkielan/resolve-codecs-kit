@@ -33,7 +33,8 @@ configure_make(
             # TODO: replace with a hermetic pkg-config built from source via use_repo_rule
             # to remove the dependency on the host machine having pkg-config installed.
             "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
-        }
+        },
+        "//conditions:default": {},
     }),
     out_shared_libs = select({
         "@platforms//os:macos": [
