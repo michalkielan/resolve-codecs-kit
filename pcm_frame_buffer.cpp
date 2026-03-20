@@ -63,13 +63,12 @@ void PcmFrameBuffer::fillFrame(float* const* dst) const noexcept {
 }
 
 void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcept {
+  const auto applyDither = enableDithering ? [](float sample) { return sample + dither(); }
+                                           : [](float sample) { return sample; };
+
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
-      float sample = data_[ch][i];
-      if (enableDithering) {
-        sample += dither();
-      }
-      sample = std::clamp(sample, -1.0f, 1.0f);
+      const float sample = std::clamp(applyDither(data_[ch][i]), -1.0f, 1.0f);
       dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
