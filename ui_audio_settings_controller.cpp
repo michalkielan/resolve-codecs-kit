@@ -41,7 +41,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
 
   if (config_.enableAfterBurner) {
     HostUIConfigEntryRef afterburnerItem(makeConfigEntryName(kAfterburnerEntryName).c_str());
-    afterburnerItem.MakeCheckBox("Afterburner", "", afterburner_);
+    afterburnerItem.MakeCheckBox("", "Afterburner", afterburner_);
     afterburnerItem.SetTriggersUpdate(true);
     if (!afterburnerItem.IsSuccess() || !p_pSettingsList->Append(&afterburnerItem)) {
       g_Log(logLevelError, "%s: Failed to populate afterburner checkbox UI entry",
@@ -52,7 +52,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
 
   if (config_.enableDithering) {
     HostUIConfigEntryRef ditheringItem(makeConfigEntryName(kDitheringEntryName).c_str());
-    ditheringItem.MakeCheckBox("Dithering", "", dithering_);
+    ditheringItem.MakeCheckBox("", "Dithering", dithering_);
     ditheringItem.SetTriggersUpdate(false);
     if (!ditheringItem.IsSuccess() || !p_pSettingsList->Append(&ditheringItem)) {
       g_Log(logLevelError, "%s: Failed to populate dithering checkbox UI entry",
