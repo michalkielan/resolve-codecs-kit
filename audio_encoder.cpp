@@ -354,16 +354,7 @@ int AudioEncoder::drainEncoder() {
   return ret;
 }
 
-UniqueAVFrame AudioEncoder::makeFrame() {
-  UniqueAVFrame frame{av_frame_alloc()};
-  frame->format = codecContext_->sample_fmt;
-  frame->nb_samples = pcmFrameBuffer_.getFrameSize();
-  av_channel_layout_copy(&frame->ch_layout, &codecContext_->ch_layout);
-  if (av_frame_get_buffer(frame.get(), 0) < 0) {
-    g_Log(logLevelError, "%s: Failed to allocate frame buffer", kPluginName.data());
-    return {};
-  }
-
+void AudioEncoder::fillFrame(UniqueAVFrame& frame) const {
   if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     auto dst = reinterpret_cast<float**>(frame->extended_data);
     pcmFrameBuffer_.fillFrame(dst);
@@ -374,5 +365,18 @@ UniqueAVFrame AudioEncoder::makeFrame() {
   } else {
     g_Log(logLevelError, "%s: Encoder type: unknown, buffer may be empty", kPluginName.data());
   }
+}
+
+UniqueAVFrame AudioEncoder::makeFrame() {
+  UniqueAVFrame frame{av_frame_alloc()};
+  frame->format = codecContext_->sample_fmt;
+  frame->nb_samples = pcmFrameBuffer_.getFrameSize();
+  av_channel_layout_copy(&frame->ch_layout, &codecContext_->ch_layout);
+  if (av_frame_get_buffer(frame.get(), 0) < 0) {
+    g_Log(logLevelError, "%s: Failed to allocate frame buffer", kPluginName.data());
+    return {};
+  }
+
+  fillFrame(frame);
   return frame;
 }

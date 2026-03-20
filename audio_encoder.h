@@ -53,6 +53,7 @@ class AudioEncoder : public IPluginCodecRef {
  private:
   StatusCode sendFrameAndDrain();
   int drainEncoder();
+  void fillFrame(UniqueAVFrame& frame) const;
   UniqueAVFrame makeFrame();
 
   /// @brief Sets encoded packet metadata properties on the output buffer.
