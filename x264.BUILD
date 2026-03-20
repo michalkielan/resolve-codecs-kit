@@ -5,13 +5,26 @@ filegroup(name = "srcs", srcs = glob(["**"]), visibility = ["//visibility:public
 configure_make(
     name = "x264",
     lib_source = ":srcs",
+    env = select({
+        "@platforms//os:macos": {
+            # On macOS, Bazel defaults AR to /usr/bin/libtool which uses a different
+            # calling convention than GNU ar. x264's Makefile invokes AR with GNU-style
+            # syntax (e.g. `ar rc libx264.a ...`), which macOS libtool does not support.
+            # Explicitly setting AR to /usr/bin/ar ensures the correct archiver is used.
+            "AR": "/usr/bin/ar",
+        },
+        "//conditions:default": {},
+    }),
     configure_options = [
         "--enable-static",
         "--disable-opencl",
         "--disable-cli",
         "--enable-pic",
         "--disable-asm", # TODO: build nasm from source to fix wrong version
-    ],
+    ] + select({
+        "@platforms//os:macos": ["--host=aarch64-apple-darwin"],
+        "//conditions:default": [],
+    }),
     out_static_libs = ["libx264.a"],
     visibility = ["//visibility:public"],
 )
