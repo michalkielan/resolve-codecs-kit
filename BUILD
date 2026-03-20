@@ -5,6 +5,11 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 package(default_visibility = ["//visibility:public"])
 
 CPP_STD_VERSION = "-std=c++23"
+
+# Script that packages the Linux plugin bundle.
+# Copies the plugin library and ffmpeg shared libraries into the bundle
+# directory structure expected by DaVinci Resolve, creates SONAME symlinks
+# for versioned .so files, and produces a .tar.gz archive.
 GEN_DVCP_BUNDLE_LINUX = """
 set -e
 TMP=$$(mktemp -d)
@@ -34,16 +39,29 @@ chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_cod
 tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
 """
 
+# Script that fixes dynamic library references in the macOS plugin bundle.
+# On macOS, dylibs built by Bazel contain absolute sandbox paths as their
+# install names and dependency references. These paths are ephemeral and
+# disappear after the build. This script rewrites all references to use
+# @loader_path-relative paths so the bundle is self-contained and portable.
 GEN_DVCP_BUNDLE_MACOS = """
 set -e
 TMP=$$(mktemp -d)
+BUNDLE=$$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS
+PLUGIN=$$BUNDLE/resolve_codecs_kit.dvcp
 
-mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS
-cp $(location :resolve_codecs_kit) \
-   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+mkdir -p $$BUNDLE
+cp $(location :resolve_codecs_kit) $$PLUGIN
 
-chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/MacOS/resolve_codecs_kit.dvcp
+for f in $(locations @ffmpeg//:runtime_libs); do
+case $$f in
+    *.dylib) cp $$f $$BUNDLE/ ;;
+    esac
+done
 
+bash $(location scripts/gen_dvcp_bundle/macos/fix_dylibs.sh) $$BUNDLE
+
+chmod 755 $$PLUGIN
 tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
 """
 
@@ -61,18 +79,18 @@ cc_binary(
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
-        "audio_encoders_registry.h",
         "audio_encoder_info.h",
+        "audio_encoders_registry.h",
         "dummy_container.cpp",
         "dummy_container.h",
         "include/IOPluginDefs.h",
         "include/IOPluginProps.h",
         "plugin.cpp",
         "plugin.h",
-        "ring_buffer.h",
         "ring_buffer.cpp",
-        "ui_audio_settings_controller.h",
+        "ring_buffer.h",
         "ui_audio_settings_controller.cpp",
+        "ui_audio_settings_controller.h",
         "x264_encoder.cpp",
         "x264_encoder.h",
     ],
@@ -99,7 +117,7 @@ cc_binary(
             "/EHsc",
             "/wd4101",
         ],
-        "//conditions:default": [CPP_STD_VERSION,],
+        "//conditions:default": [CPP_STD_VERSION],
     }),
     includes = ["include"],
     linkopts = select({
@@ -129,19 +147,20 @@ cc_binary(
 cc_test(
     name = "audio_encoder_test",
     srcs = ["audio_encoder_test.cpp"],
+    copts = [CPP_STD_VERSION],
     deps = [
         ":resolve_codecs_kit",
         "//wrapper",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
-    copts = [CPP_STD_VERSION],
 )
 
 genrule(
     name = "resolve_codecs_kit_dvcp_bundle",
     srcs = [
         ":resolve_codecs_kit",
+        "scripts/gen_dvcp_bundle/macos/fix_dylibs.sh",
         "@ffmpeg//:runtime_libs",
     ],
     outs = ["resolve_codecs_kit.dvcp.bundle.tar.gz"],

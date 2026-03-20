@@ -3,6 +3,8 @@
 #include <assert.h>
 
 #include <cstring>
+#include <algorithm>
+#include <span>
 
 #include "audio_encoder.h"
 #include "audio_encoders_registry.h"
