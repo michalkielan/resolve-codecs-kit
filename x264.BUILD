@@ -7,7 +7,6 @@ configure_make(
     lib_source = ":srcs",
     configure_options = [
         "--enable-static",
-        "--disable-shared",
         "--disable-opencl",
         "--disable-cli",
         "--enable-pic",
