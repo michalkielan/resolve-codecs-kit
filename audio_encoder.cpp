@@ -29,13 +29,13 @@ constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
   return config;
 }
 
-void AVFrameDeleter::operator()(AVFrame* frame) const {
+void AVFrameDeleter::operator()(AVFrame* frame) const noexcept {
   av_frame_free(&frame);
 }
-void AVPacketDeleter::operator()(AVPacket* packet) const {
+void AVPacketDeleter::operator()(AVPacket* packet) const noexcept {
   av_packet_free(&packet);
 }
-void AVCodecContextDeleter::operator()(AVCodecContext* codecContext) const {
+void AVCodecContextDeleter::operator()(AVCodecContext* codecContext) const noexcept {
   avcodec_free_context(&codecContext);
 }
 
@@ -104,7 +104,6 @@ StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* p_pValues
 }
 
 AudioEncoder::AudioEncoder(const AudioEncoderInfo& encoderInfo) :
-
   encoderInfo_{encoderInfo}, audioEncoderCodecType_{encoderInfo.audioEncoderCodecType} {}
 
 StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
@@ -192,7 +191,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
 
   if (uiSettingsController_->getBitrate() > 0) {
     const uint64_t bitRate = static_cast<uint64_t>(uiSettingsController_->getBitrate()) * 1000;
-    StatusCode sts = p_pBuff->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
+    const StatusCode sts = p_pBuff->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
     if (sts != errNone) {
       return sts;
     }
@@ -275,7 +274,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
       }
       pcmFrameBuffer_.add(chunkPtrs, chunk);
       if (pcmFrameBuffer_.isFull()) {
-        StatusCode ret = sendFrameAndDrain();
+        const StatusCode ret = sendFrameAndDrain();
         if (ret != errNone) {
           return ret;
         }
@@ -287,13 +286,13 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
   } else {
     if (pcmFrameBuffer_.getFill() > 0) {
       pcmFrameBuffer_.padAndFlush();
-      StatusCode ret = sendFrameAndDrain();
+      const StatusCode ret = sendFrameAndDrain();
       if (ret != errNone) {
         return ret;
       }
       pcmFrameBuffer_.reset();
     }
-    int ret = avcodec_send_frame(codecContext_.get(), nullptr);
+    const int ret = avcodec_send_frame(codecContext_.get(), nullptr);
     if (ret < 0 && ret != AVERROR_EOF) {
       return errFail;
     }
@@ -317,7 +316,7 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
   return errNone;
 }
 
-void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const {
+void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
   outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*NumValues=*/1);
   const uint32_t sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
   outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*NumValues=*/1);
@@ -354,7 +353,7 @@ int AudioEncoder::drainEncoder() {
   return ret;
 }
 
-void AudioEncoder::fillFrame(UniqueAVFrame& frame) const {
+void AudioEncoder::fillFrame(UniqueAVFrame& frame) const noexcept {
   if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     auto dst = reinterpret_cast<float**>(frame->extended_data);
     pcmFrameBuffer_.fillFrame(dst);
@@ -367,7 +366,7 @@ void AudioEncoder::fillFrame(UniqueAVFrame& frame) const {
   }
 }
 
-UniqueAVFrame AudioEncoder::makeFrame() {
+UniqueAVFrame AudioEncoder::makeFrame() const {
   UniqueAVFrame frame{av_frame_alloc()};
   frame->format = codecContext_->sample_fmt;
   frame->nb_samples = pcmFrameBuffer_.getFrameSize();

@@ -19,15 +19,15 @@ struct AVPacket;
 struct AVCodecContext;
 
 struct AVFrameDeleter {
-  void operator()(AVFrame* frame) const;
+  void operator()(AVFrame* frame) const noexcept;
 };
 
 struct AVPacketDeleter {
-  void operator()(AVPacket* packet) const;
+  void operator()(AVPacket* packet) const noexcept;
 };
 
 struct AVCodecContextDeleter {
-  void operator()(AVCodecContext* codecContext) const;
+  void operator()(AVCodecContext* codecContext) const noexcept;
 };
 
 using UniqueAVFrame = std::unique_ptr<AVFrame, AVFrameDeleter>;
@@ -53,13 +53,13 @@ class AudioEncoder : public IPluginCodecRef {
  private:
   StatusCode sendFrameAndDrain();
   int drainEncoder();
-  void fillFrame(UniqueAVFrame& frame) const;
-  UniqueAVFrame makeFrame();
+  void fillFrame(UniqueAVFrame& frame) const noexcept;
+  UniqueAVFrame makeFrame() const;
 
   /// @brief Sets encoded packet metadata properties on the output buffer.
   ///
   /// @param outBuf Output buffer to set properties on.
-  void setPacketPropertes(HostBufferRef& outBuf) const;
+  void setPacketPropertes(HostBufferRef& outBuf) const noexcept;
 
   std::unique_ptr<UIAudioSettingsController> uiSettingsController_{nullptr};
   UniqueAVCodecContext codecContext_{nullptr};
