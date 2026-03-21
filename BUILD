@@ -1,17 +1,9 @@
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@rules_cc//cc:cc_import.bzl", "cc_import")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
 package(default_visibility = ["//visibility:public"])
-
-STD_VERSION = "23"
-
-CPP_STD = select({
-    "@platforms//os:linux": ["-std=c++" + STD_VERSION],
-    "@platforms//os:macos": ["-std=c++" + STD_VERSION],
-    "@platforms//os:windows": ["/std:c++" + STD_VERSION],
-    "//conditions:default": [],
-})
 
 COMMON_COPTS = [
     "-fPIC",

@@ -1,6 +1,10 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
-CPP_STD_VERSION = "-std=c++23"
+COMMON_COPTS = [
+    "-fPIC",
+    "-Wno-unused-variable",
+]
 
 cc_library(
     name = "wrapper",
@@ -14,19 +18,10 @@ cc_library(
         "host_api.h",
         "plugin_api.h",
     ],
-    copts = select({
-        "@platforms//os:linux": [
-            CPP_STD_VERSION,
-            "-fPIC",
-            "-Wno-unused-variable",
-        ],
-        "@platforms//os:macos": [
-            CPP_STD_VERSION,
-            "-fPIC",
-            "-Wno-unused-variable",
-        ],
+    copts = CPP_STD + select({
+        "@platforms//os:linux": COMMON_COPTS,
+        "@platforms//os:macos": COMMON_COPTS,
         "@platforms//os:windows": [
-            "/std:c++23",
             "/EHsc",
             "/wd4101",
         ],
