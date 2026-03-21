@@ -4,7 +4,22 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
-CPP_STD_VERSION = "-std=c++23"
+STD_VERSION = "23"
+
+CPP_STD = select({
+    "@platforms//os:linux": ["-std=c++" + STD_VERSION],
+    "@platforms//os:macos": ["-std=c++" + STD_VERSION],
+    "@platforms//os:windows": ["/std:c++" + STD_VERSION],
+    "//conditions:default": [],
+})
+
+COMMON_COPTS = [
+    "-fPIC",
+    "-Wno-unused-variable",
+    "-Wno-unused-but-set-variable",
+    "-Wno-multichar",
+    "-Wno-sign-compare",
+]
 
 # Script that packages the Linux plugin bundle.
 # Copies the plugin library and ffmpeg shared libraries into the bundle
@@ -94,30 +109,14 @@ cc_binary(
         "x264_encoder.cpp",
         "x264_encoder.h",
     ],
-    copts = select({
-        "@platforms//os:linux": [
-            CPP_STD_VERSION,
-            "-fPIC",
-            "-Wno-unused-variable",
-            "-Wno-unused-but-set-variable",
-            "-Wno-multichar",
-            "-Wno-sign-compare",
-        ],
-        "@platforms//os:macos": [
-            CPP_STD_VERSION,
-            "-fPIC",
-            "-Wno-unused-variable",
-            "-Wno-unused-but-set-variable",
-            "-Wno-multichar",
-            "-Wno-sign-compare",
-        ],
+    copts = CPP_STD + select({
+        "@platforms//os:linux": COMMON_COPTS,
+        "@platforms//os:macos": COMMON_COPTS,
         "@platforms//os:windows": [
-            "/std:c++23",
-            "/EHsc",
             "/EHsc",
             "/wd4101",
         ],
-        "//conditions:default": [CPP_STD_VERSION],
+        "//conditions:default": [],
     }),
     includes = ["include"],
     linkopts = select({
@@ -147,7 +146,7 @@ cc_binary(
 cc_test(
     name = "audio_encoder_test",
     srcs = ["audio_encoder_test.cpp"],
-    copts = [CPP_STD_VERSION],
+    copts = CPP_STD,
     deps = [
         ":resolve_codecs_kit",
         "//wrapper",

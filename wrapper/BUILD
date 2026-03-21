@@ -30,7 +30,7 @@ cc_library(
             "/EHsc",
             "/wd4101",
         ],
-        "//conditions:default": ["-std=c++14"],
+        "//conditions:default": [],
     }),
     includes = ["."],
     linkstatic = True,
