@@ -19,13 +19,15 @@ static constexpr float kInt16Max = 32768.0f;
 static constexpr int kDefaultBitRate = 128000;
 
 constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
-    const AudioEncoderInfo& encoderInfo) {
+    const EncoderInfo& encoderInfo) {
   const UIAudioSettingsControllerConfig config = {
       .prefix = encoderInfo.encoderName,
       .enableAfterBurner =
-          encoderInfo.audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true : false,
+          encoderInfo.audioInfo().audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true
+                                                                                         : false,
       .enableDithering =
-          encoderInfo.audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true : false};
+          encoderInfo.audioInfo().audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true
+                                                                                         : false};
   return config;
 }
 
@@ -39,7 +41,7 @@ void AVCodecContextDeleter::operator()(AVCodecContext* codecContext) const noexc
   avcodec_free_context(&codecContext);
 }
 
-StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const AudioEncoderInfo& encoderInfo) {
+StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
     return errAlloc;
@@ -96,15 +98,16 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const AudioEncoder
 
 StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* p_pValues,
                                             HostListRef* p_pSettingsList,
-                                            const AudioEncoderInfo& encoderInfo) {
+                                            const EncoderInfo& encoderInfo) {
   UIAudioSettingsController settings{makeUIAudioSettingsControllerConfig(encoderInfo)};
   settings.load(p_pValues);
 
   return settings.render(p_pSettingsList);
 }
 
-AudioEncoder::AudioEncoder(const AudioEncoderInfo& encoderInfo) :
-  encoderInfo_{encoderInfo}, audioEncoderCodecType_{encoderInfo.audioEncoderCodecType} {}
+AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) :
+  encoderInfo_{encoderInfo},
+  audioEncoderCodecType_{encoderInfo.audioInfo().audioEncoderCodecType} {}
 
 StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   static_assert(std::endian::native == std::endian::little,
@@ -129,7 +132,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   bool enableDithering = false;
   if (uiSettingsController_) {
     bitRate = uiSettingsController_->getBitrate() * 1000;
-    if (encoderInfo_.audioEncoderCodecType == AudioEncoderCodecType::FdkAac) {
+    if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac) {
       enableAfterburner = uiSettingsController_->getAfterburner();
       enableDithering = uiSettingsController_->getDithering();
     }

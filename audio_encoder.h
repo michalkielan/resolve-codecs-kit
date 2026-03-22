@@ -7,10 +7,7 @@
 #include "pcm_frame_buffer.h"
 #include "wrapper/plugin_api.h"
 
-#include <array>
 #include <memory>
-#include <span>
-#include <string_view>
 
 class UIAudioSettingsController;
 
@@ -36,13 +33,13 @@ using UniqueAVCodecContext = std::unique_ptr<AVCodecContext, AVCodecContextDelet
 
 class AudioEncoder : public IPluginCodecRef {
  public:
-  AudioEncoder(const AudioEncoderInfo& encoderInfo);
+  AudioEncoder(const EncoderInfo& encoderInfo);
   ~AudioEncoder() = default;
 
-  static StatusCode registerCodecs(HostListRef* p_pList, const AudioEncoderInfo& encoderInfo);
+  static StatusCode registerCodecs(HostListRef* p_pList, const EncoderInfo& encoderInfo);
   static StatusCode getEncoderSettings(HostPropertyCollectionRef* p_pValues,
                                        HostListRef* p_pSettingsList,
-                                       const AudioEncoderInfo& encoderInfo);
+                                       const EncoderInfo& encoderInfo);
 
  protected:
   void DoFlush() override;
@@ -66,7 +63,7 @@ class AudioEncoder : public IPluginCodecRef {
   UniqueAVPacket packet_{nullptr};
   int64_t pts_{0};
   uint32_t outputBitDepth_{16};
-  const AudioEncoderInfo& encoderInfo_;
+  const EncoderInfo& encoderInfo_;
   const AudioEncoderCodecType audioEncoderCodecType_;
   PcmFrameBuffer pcmFrameBuffer_;
 };

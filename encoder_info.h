@@ -1,0 +1,80 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <span>
+#include <string_view>
+#include <variant>
+
+#include "common/constants.h"
+
+enum AudioEncoderCodecType { Aac, FdkAac, AacAt, Unknown };
+
+struct VideoEncoderExtra {};
+
+struct AudioEncoderExtra {
+  /// Default audio bitrate in bits per second.
+  int defaultBitRateBps;
+
+  /// Codec identifier.
+  AudioEncoderCodecType audioEncoderCodecType;
+};
+
+struct EncoderInfo {
+  /// A unique 16-byte identifier for encoder definition.
+  std::array<uint8_t, kUuidLength> uuid;
+
+  /// The category name shown in the Resolve.
+  std::string_view codecGroup;
+
+  /// Codec name displayed in Resolve.
+  std::string_view codecName;
+
+  /// A four character codec code.
+  uint32_t fourCC;
+
+  /// Exact encooder name passed to ffmpeg.
+  std::string_view encoderName;
+
+  /// List of supported containers.
+  std::span<const std::string_view> supportedContainers;
+
+  /// Audio or Video parameters.
+  std::variant<AudioEncoderExtra, VideoEncoderExtra> extra;
+
+  /// @brief Checks if this encoder handles audio.
+  /// @return True if the encoder is an audio encoder.
+  bool isAudio() const {
+    return std::holds_alternative<AudioEncoderExtra>(extra);
+  }
+
+  /// @brief Checks if this encoder handles video.
+  /// @return True if the encoder is a video encoder.
+  bool isVideo() const {
+    return std::holds_alternative<VideoEncoderExtra>(extra);
+  }
+
+  /// @brief Returns a reference to the audio-specific encoder data.
+  /// @return Reference to AudioEncoderExtra.
+  /// @throws std::bad_variant_access if this is not an audio encoder.
+  AudioEncoderExtra& audioInfo() {
+    return std::get<AudioEncoderExtra>(extra);
+  }
+
+  /// @copydoc audio()
+  const AudioEncoderExtra& audioInfo() const {
+    return std::get<AudioEncoderExtra>(extra);
+  }
+
+  /// @brief Returns a reference to the video-specific encoder data.
+  /// @return Reference to VideoEncoderExtra.
+  /// @throws std::bad_variant_access if this is not a video encoder.
+  VideoEncoderExtra& videoInfo() {
+    return std::get<VideoEncoderExtra>(extra);
+  }
+
+  /// @copydoc video()
+  const VideoEncoderExtra& videoInfo() const {
+    return std::get<VideoEncoderExtra>(extra);
+  }
+};

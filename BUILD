@@ -86,10 +86,10 @@ cc_binary(
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
-        "audio_encoder_info.h",
         "audio_encoders_registry.h",
         "dummy_container.cpp",
         "dummy_container.h",
+        "encoder_info.h",
         "include/IOPluginDefs.h",
         "include/IOPluginProps.h",
         "pcm_frame_buffer.cpp",

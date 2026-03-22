@@ -59,7 +59,7 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
     return errNone;
   }
 
-  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
+  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const EncoderInfo* info) {
     return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUuidLength));
   });
 
@@ -98,7 +98,7 @@ StatusCode g_ListCodecs(HostListRef* codecList) {
     return err;
   }
 
-  for (const AudioEncoderInfo* info : kAudioEncoders) {
+  for (const EncoderInfo* info : kAudioEncoders) {
     if (StatusCode err = AudioEncoder::registerCodecs(codecList, *info); err != errNone) {
       return err;
     }
@@ -131,7 +131,7 @@ StatusCode g_GetEncoderSettings(unsigned char* uuid,
     return X264Encoder::getEncoderSettings(currentValues, settingsList);
   }
 
-  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const AudioEncoderInfo* info) {
+  auto it = std::ranges::find_if(kAudioEncoders, [uuid](const EncoderInfo* info) {
     return memcmp(info->uuid.data(), uuid, kUuidLength) == 0;
   });
 
