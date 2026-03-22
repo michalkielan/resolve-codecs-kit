@@ -90,8 +90,8 @@ cc_library(
         "dummy_container.cpp",
         "dummy_container.h",
         "encoder_info.h",
-        "include/IOPluginDefs.h",
-        "include/IOPluginProps.h",
+        #"include/IOPluginDefs.h",
+        #"include/IOPluginProps.h",
         "pcm_frame_buffer.cpp",
         "pcm_frame_buffer.h",
         "plugin.cpp",
@@ -142,13 +142,26 @@ cc_shared_library(
     deps = [":resolve_codecs_kit_lib"],
 )
 
+cc_library(
+    name = "mock_host_api",
+    testonly = True,
+    srcs = ["mock_host_api.cpp"],
+    hdrs = ["mock_host_api.h"],
+    deps = [
+        "//wrapper",
+        "@googletest//:gtest",
+    ],
+)
+
 cc_test(
     name = "audio_encoder_test",
     srcs = ["audio_encoder_test.cpp"],
     copts = CPP_STD,
     deps = [
-        ":resolve_codecs_kit",
+        ":mock_host_api",
+        ":resolve_codecs_kit_lib",
         "//wrapper",
+        "@ffmpeg",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],

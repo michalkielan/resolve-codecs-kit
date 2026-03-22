@@ -45,19 +45,43 @@ configure_make(
     out_shared_libs = select({
         "@platforms//os:macos": [
             "libavcodec.dylib",
+            "libavcodec.61.dylib",
             "libavformat.dylib",
+            "libavformat.61.dylib",
             "libavutil.dylib",
+            "libavutil.59.dylib",
             "libswresample.dylib",
+            "libswresample.5.dylib",
             "libswscale.dylib",
+            "libswscale.8.dylib",
         ],
         "@platforms//os:linux": [
             "libavcodec.so",
+            "libavcodec.so.61",
             "libavformat.so",
+            "libavformat.so.61",
             "libavutil.so",
+            "libavutil.so.59",
             "libswresample.so",
+            "libswresample.so.5",
             "libswscale.so",
+            "libswscale.so.8",
         ],
     }),
+    #postfix_script = """
+    #    find $$INSTALLDIR/lib -name '*.dylib' | while read lib; do
+    #        install_name_tool -id @loader_path/$$(basename $$lib) $$lib
+    #    done
+    #""",
+   postfix_script = """
+        for lib in $$INSTALLDIR/lib/*.dylib; do
+            install_name_tool -id @rpath/$$(basename $$lib) $$lib 2>/dev/null || true
+            for dep in $$(otool -L $$lib | awk 'NR>1 {print $$1}' | grep 'ffmpeg'); do
+                newname=@rpath/$$(basename $$dep)
+                install_name_tool -change $$dep $$newname $$lib 2>/dev/null || true
+            done
+        done
+    """, 
     deps = [
         "@fdk_aac",
         #"@opus",

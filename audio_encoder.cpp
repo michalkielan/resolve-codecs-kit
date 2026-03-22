@@ -16,7 +16,6 @@ extern "C" {
 
 static constexpr float k24BitMax = static_cast<float>(1 << 23);
 static constexpr float kInt16Max = 32768.0f;
-static constexpr int kDefaultBitRate = 128000;
 
 constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
     const EncoderInfo& encoderInfo) {
@@ -127,7 +126,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   p_pProps->GetUINT32(pIOPropNumChannels, numChannels);
   uint32_t trackIdx = 0xFFFFFFFF;
   p_pProps->GetUINT32(pIOPropTrackIdx, trackIdx);
-  int bitRate = kDefaultBitRate;
+  int bitRate = encoderInfo_.audioInfo().defaultBitRateBps;
   bool enableAfterburner = false;
   bool enableDithering = false;
   if (uiSettingsController_) {
