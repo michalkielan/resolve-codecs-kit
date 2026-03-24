@@ -29,7 +29,7 @@ for f in $(locations @ffmpeg//:runtime_libs); do
 case $$f in
     *.so|*.so.*)
         # copy real .so to bundle directory
-        cp $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/
+        cp -Lf $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/
         # create local symlink ex. libavcodec.so -> libavcodec.so.61
         if [[ $$f == *.so ]]; then
             BASENAME=$$(basename $$f)
