@@ -2,6 +2,7 @@
 // Licensed under GPLv3
 
 #include "audio_encoder.h"
+#include "logger/logger.h"
 #include "ui_audio_settings_controller.h"
 
 extern "C" {
@@ -104,8 +105,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   uint32_t outputBitDepth = 0;
   p_pProps->GetUINT32(pIOPropBitDepth, outputBitDepth);
   if (outputBitDepth != 16 && outputBitDepth != 24) {
-    g_Log(logLevelError, "%s: Only 16-bit or 24-bit PCM is supported, got %d", kPluginName.data(),
-          outputBitDepth);
+    LogWithContext(logLevelError, "Only 16-bit or 24-bit PCM is supported, got {}", outputBitDepth);
     return errFail;
   }
   uint8_t isFloat = 0;
@@ -129,13 +129,12 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
 
   const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
   if (!codec) {
-    g_Log(logLevelError, "%s: '%s' encoder not found", kPluginName.data(),
-          encoderInfo_.encoderName.data());
+    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName.data());
     return errFail;
   }
   codecContext_.reset(avcodec_alloc_context3(codec));
   if (codecContext_ == nullptr) {
-    g_Log(logLevelError, "%s: Could not allocate AVCodecContext", kPluginName.data());
+    LogWithContext(logLevelError, "Could not allocate AVCodecContext");
     return errFail;
   }
   codecContext_->bit_rate = bitRate;
@@ -145,7 +144,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   } else if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
     codecContext_->sample_fmt = AV_SAMPLE_FMT_FLTP;
   } else {
-    g_Log(logLevelError, "%s: Encoder type: unknown", kPluginName.data());
+    LogWithContext(logLevelError, "Encoder type unknown");
     return errFail;
   }
   codecContext_->sample_rate = samplingRate;
@@ -154,17 +153,18 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
   if (enableAfterburner) {
     av_opt_set_int(codecContext_.get(), "afterburner", 1, AV_OPT_SEARCH_CHILDREN);
   }
-  if (avcodec_open2(codecContext_.get(), codec, nullptr) < 0) {
-    g_Log(logLevelError, "%s: Could not open AAC encoder", kPluginName.data());
+  const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Could not open AAC encoder, return code: {}", ret);
     return errFail;
   }
   packet_.reset(av_packet_alloc());
   pts_ = 0;
-  g_Log(logLevelInfo,
-        "%s: Encoder %s, Init Bit Depth: %d, isFloat: %d, Sampling Rate: %d, Num Channels: %d, "
-        "Track Index: %d",
-        kPluginName.data(), encoderInfo_.encoderName.data(), outputBitDepth, isFloat, samplingRate,
-        numChannels, trackIdx);
+  LogWithContext(logLevelInfo,
+                 "Encoder {}, Init Bit Depth: {}, isFloat: {}, Sampling Rate: {}, Num Channels: "
+                 "{}, Track Index: {}",
+                 encoderInfo_.encoderName.data(), outputBitDepth, isFloat, samplingRate,
+                 numChannels, trackIdx);
   outputBitDepth_ = outputBitDepth;
   pcmFrameBuffer_.init({.numChannels = numChannels, .frameSize = codecContext_->frame_size});
   return errNone;
@@ -199,11 +199,11 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
   p_pBuff->GetUINT32(pIOPropNumChannels, numChannels);
   uint32_t trackIdx = 0xFFFFFFFF;
   p_pBuff->GetUINT32(pIOPropTrackIdx, trackIdx);
-  g_Log(logLevelInfo,
-        "%s: DoOpen params: bitDepth=%u, isFloat=%u, samplingRate=%u, "
-        "numChannels=%u, trackIdx=%u, bitrate=%d",
-        kPluginName.data(), bitDepth, isFloat, samplingRate, numChannels, trackIdx,
-        uiSettingsController_->getBitrate());
+  LogWithContext(logLevelInfo,
+                 "DoOpen params: bitDepth={}, isFloat={}, samplingRate={}, "
+                 "numChannels={}, trackIdx={}, bitrate={}",
+                 bitDepth, isFloat, samplingRate, numChannels, trackIdx,
+                 uiSettingsController_->getBitrate());
 
   if (codecContext_ != nullptr && codecContext_->extradata != nullptr &&
       codecContext_->extradata_size > 0) {
@@ -300,7 +300,7 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
   pts_ += static_cast<int64_t>(pcmFrameBuffer_.getFrameSize());
   const int ret = avcodec_send_frame(codecContext_.get(), frame.get());
   if (ret < 0) {
-    g_Log(logLevelError, "%s: Failed to send frame, error: %d", kPluginName.data(), ret);
+    LogWithContext(logLevelError, "Failed to send frame, error: {}", ret);
     return errFail;
   }
   while (drainEncoder() >= 0)
@@ -328,7 +328,7 @@ int AudioEncoder::drainEncoder() {
     return ret;
   }
   if (ret < 0) {
-    g_Log(logLevelError, "%s: Failed to receive packet, error: %d", kPluginName.data(), ret);
+    LogWithContext(logLevelError, "Failed to receive packet, error: {}", ret);
     return ret;
   }
   HostBufferRef outBuf;
@@ -354,7 +354,7 @@ void AudioEncoder::fillFrame(UniqueAVFrame& frame) const noexcept {
     auto dst = reinterpret_cast<int16_t*>(frame->data[0]);
     pcmFrameBuffer_.fillFrame(dst);
   } else {
-    g_Log(logLevelError, "%s: Encoder type: unknown, buffer may be empty", kPluginName.data());
+    LogWithContext(logLevelError, "Encoder type: unknown, buffer may be empty");
   }
 }
 
@@ -364,7 +364,7 @@ UniqueAVFrame AudioEncoder::makeFrame() const {
   frame->nb_samples = pcmFrameBuffer_.getFrameSize();
   av_channel_layout_copy(&frame->ch_layout, &codecContext_->ch_layout);
   if (av_frame_get_buffer(frame.get(), 0) < 0) {
-    g_Log(logLevelError, "%s: Failed to allocate frame buffer", kPluginName.data());
+    LogWithContext(logLevelError, "Failed to allocate frame buffer");
     return {};
   }
 

@@ -118,6 +118,7 @@ cc_library(
     deps = [
         "//common",
         "//wrapper",
+        "//logger",
         "@ffmpeg",
     ],
 )
