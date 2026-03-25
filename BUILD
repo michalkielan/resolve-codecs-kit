@@ -88,6 +88,8 @@ cc_library(
         "audio_encoder.cpp",
         "audio_encoder.h",
         "audio_encoders_registry.h",
+        "av_util.cpp",
+        "av_util.h",
         "dummy_container.cpp",
         "dummy_container.h",
         "encoder_info.h",
