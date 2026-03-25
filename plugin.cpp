@@ -9,7 +9,7 @@
 #include "audio_encoders_registry.h"
 #include "common/constants.h"
 #include "dummy_container.h"
-#include "x264_encoder.h"
+#include "video_encoder.h"
 
 static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0xf4, 0x31, 0x7f, 0x72, 0x33, 0xe5, 0xd4, 0xeb, 0x24, 0xd2, 0xa9, 0xe5, 0x58, 0x60, 0x62, 0xb5};

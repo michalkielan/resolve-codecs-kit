@@ -1,4 +1,4 @@
-#include "x264_encoder.h"
+#include "video_encoder.h"
 
 #include <assert.h>
 #include <cstring>

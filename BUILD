@@ -101,8 +101,8 @@ cc_library(
         "plugin.h",
         "ui_audio_settings_controller.cpp",
         "ui_audio_settings_controller.h",
-        "x264_encoder.cpp",
-        "x264_encoder.h",
+        "video_encoder.cpp",
+        "video_encoder.h",
     ],
     copts = CPP_STD + select({
         "@platforms//os:linux": COMMON_COPTS,
