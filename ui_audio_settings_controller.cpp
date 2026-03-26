@@ -1,5 +1,6 @@
 #include "ui_audio_settings_controller.h"
 #include "common/constants.h"
+#include "encoder_info.h"
 
 static constexpr const std::string_view kBitrateEntryName = "bitrate";
 static constexpr const std::string_view kAfterburnerEntryName = "afterburner";
@@ -9,20 +10,20 @@ static constexpr const int32_t kDefaultBitrate{128};
 static constexpr const bool kDefaultAfterburner{true};
 static constexpr const bool kDefaultDithering{false};
 
-UIAudioSettingsController::UIAudioSettingsController(UIAudioSettingsControllerConfig config) :
-  config_{std::move(config)},
+UIAudioSettingsController::UIAudioSettingsController(const EncoderInfo& encoderInfo) :
+  encoderInfo_{encoderInfo},
   bitrate_{kDefaultBitrate},
   afterburner_{kDefaultAfterburner},
   dithering_{kDefaultDithering} {}
 
 void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
   p_pValues->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrate_);
-  if (config_.enableAfterBurner) {
+  if (encoderInfo_.audioInfo().supportedAfterBurner) {
     uint8_t afterburner = 1;
     p_pValues->GetUINT8(makeConfigEntryName(kAfterburnerEntryName).c_str(), afterburner);
     afterburner_ = afterburner != 0;
   }
-  if (config_.enableDithering) {
+  if (encoderInfo_.audioInfo().supportedDithering) {
     uint8_t dithering = 0;
     p_pValues->GetUINT8(makeConfigEntryName(kDitheringEntryName).c_str(), dithering);
     dithering_ = dithering != 0;
@@ -39,7 +40,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
     return errFail;
   }
 
-  if (config_.enableAfterBurner) {
+  if (encoderInfo_.audioInfo().supportedAfterBurner) {
     HostUIConfigEntryRef afterburnerItem(makeConfigEntryName(kAfterburnerEntryName).c_str());
     afterburnerItem.MakeCheckBox("", "Afterburner", afterburner_);
     afterburnerItem.SetTriggersUpdate(true);
@@ -50,7 +51,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
     }
   }
 
-  if (config_.enableDithering) {
+  if (encoderInfo_.audioInfo().supportedDithering) {
     HostUIConfigEntryRef ditheringItem(makeConfigEntryName(kDitheringEntryName).c_str());
     ditheringItem.MakeCheckBox("", "Dithering", dithering_);
     ditheringItem.SetTriggersUpdate(false);
@@ -65,7 +66,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
 }
 
 bool UIAudioSettingsController::getAfterburner() const {
-  if (config_.enableAfterBurner) {
+  if (encoderInfo_.audioInfo().supportedAfterBurner) {
     return afterburner_;
   } else {
     return false;
@@ -77,7 +78,7 @@ int32_t UIAudioSettingsController::getBitrate() const {
 }
 
 bool UIAudioSettingsController::getDithering() const {
-  if (config_.enableDithering) {
+  if (encoderInfo_.audioInfo().supportedDithering) {
     return dithering_;
   } else {
     return false;
@@ -85,6 +86,6 @@ bool UIAudioSettingsController::getDithering() const {
 }
 
 std::string UIAudioSettingsController::makeConfigEntryName(std::string_view configEntryName) const {
-  return std::string(kPluginPrefix) + "_" + std::string(config_.prefix) + "_" +
+  return std::string(kPluginPrefix) + "_" + std::string(encoderInfo_.encoderName) + "_" +
          std::string(configEntryName);
 }

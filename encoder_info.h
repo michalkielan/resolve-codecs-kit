@@ -18,6 +18,12 @@ struct AudioEncoderExtra {
 
   /// Codec identifier.
   AudioEncoderCodecType audioEncoderCodecType;
+
+  /// Codec supports afterburner
+  bool supportedAfterBurner;
+
+  /// Codec supports dithering
+  bool supportedDithering;
 };
 
 struct EncoderInfo {

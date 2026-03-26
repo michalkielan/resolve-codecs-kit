@@ -8,16 +8,20 @@ constexpr const std::array<std::string_view, 4> kAACInfoSupportedContainers = {"
 constexpr const int kDefaultBitrate = 12800;
 } // namespace
 
-constexpr const EncoderInfo kAacInfo = {
-    .uuid = {0xe9, 0x9d, 0x4e, 0x44, 0xe6, 0xac, 0xf7, 0x44, 0xa2, 0x7d, 0x5c, 0x48, 0xed, 0xfc,
-             0xd3, 0xef},
-    .codecGroup = "Audio (resolve-codecs-kit)",
-    .codecName = "AAC (resolve-codecs-kit)",
-    .fourCC = 'aac ',
-    .encoderName = "aac",
-    .supportedContainers = kAACInfoSupportedContainers,
-    .extra = AudioEncoderExtra{.defaultBitRateBps = kDefaultBitrate,
-                               .audioEncoderCodecType = AudioEncoderCodecType::Aac}
+constexpr const EncoderInfo kAacInfo = {.uuid = {0xe9, 0x9d, 0x4e, 0x44, 0xe6, 0xac, 0xf7, 0x44,
+                                                 0xa2, 0x7d, 0x5c, 0x48, 0xed, 0xfc, 0xd3, 0xef},
+                                        .codecGroup = "Audio (resolve-codecs-kit)",
+                                        .codecName = "AAC (resolve-codecs-kit)",
+                                        .fourCC = 'aac ',
+                                        .encoderName = "aac",
+                                        .supportedContainers = kAACInfoSupportedContainers,
+                                        .extra =
+                                            AudioEncoderExtra{
+                                                .defaultBitRateBps = kDefaultBitrate,
+                                                .audioEncoderCodecType = AudioEncoderCodecType::Aac,
+                                                .supportedAfterBurner = false,
+                                                .supportedDithering = false,
+                                            }
 
 };
 
@@ -29,8 +33,13 @@ constexpr const EncoderInfo kFdkAacInfo = {
     .fourCC = 'aac ',
     .encoderName = "libfdk_aac",
     .supportedContainers = kAACInfoSupportedContainers,
-    .extra = AudioEncoderExtra{.defaultBitRateBps = kDefaultBitrate,
-                               .audioEncoderCodecType = AudioEncoderCodecType::FdkAac}
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = kDefaultBitrate,
+            .audioEncoderCodecType = AudioEncoderCodecType::FdkAac,
+            .supportedAfterBurner = true,
+            .supportedDithering = true,
+        }
 
 };
 
@@ -42,7 +51,12 @@ constexpr const EncoderInfo kAacAtInfo = {
     .fourCC = 'aac ',
     .encoderName = "aac_at",
     .supportedContainers = kAACInfoSupportedContainers,
-    .extra = AudioEncoderExtra{.defaultBitRateBps = kDefaultBitrate,
-                               .audioEncoderCodecType = AudioEncoderCodecType::AacAt}
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = kDefaultBitrate,
+            .audioEncoderCodecType = AudioEncoderCodecType::AacAt,
+            .supportedAfterBurner = false,
+            .supportedDithering = true,
+        }
 
 };

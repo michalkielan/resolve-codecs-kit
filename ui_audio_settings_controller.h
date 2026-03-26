@@ -1,18 +1,13 @@
 #pragma once
 
+#include "encoder_info.h"
 #include "wrapper/plugin_api.h"
 
 #include <string_view>
 
-struct UIAudioSettingsControllerConfig {
-  std::string_view prefix;
-  bool enableAfterBurner;
-  bool enableDithering;
-};
-
 class UIAudioSettingsController {
  public:
-  UIAudioSettingsController(UIAudioSettingsControllerConfig config);
+  UIAudioSettingsController(const EncoderInfo& encoderInfo);
 
   void load(IPropertyProvider* p_pValues);
 
@@ -25,7 +20,7 @@ class UIAudioSettingsController {
  private:
   std::string makeConfigEntryName(std::string_view configEntryName) const;
 
-  const UIAudioSettingsControllerConfig config_;
+  const EncoderInfo& encoderInfo_;
   int32_t bitrate_;
   bool afterburner_;
   bool dithering_;

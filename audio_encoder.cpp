@@ -18,19 +18,6 @@ extern "C" {
 static constexpr float k24BitMax = static_cast<float>(1 << 23);
 static constexpr float kInt16Max = 32768.0f;
 
-constexpr UIAudioSettingsControllerConfig makeUIAudioSettingsControllerConfig(
-    const EncoderInfo& encoderInfo) {
-  const UIAudioSettingsControllerConfig config = {
-      .prefix = encoderInfo.encoderName,
-      .enableAfterBurner =
-          encoderInfo.audioInfo().audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true
-                                                                                         : false,
-      .enableDithering =
-          encoderInfo.audioInfo().audioEncoderCodecType == AudioEncoderCodecType::FdkAac ? true
-                                                                                         : false};
-  return config;
-}
-
 StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
@@ -89,7 +76,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const EncoderInfo&
 StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* p_pValues,
                                             HostListRef* p_pSettingsList,
                                             const EncoderInfo& encoderInfo) {
-  UIAudioSettingsController settings{makeUIAudioSettingsControllerConfig(encoderInfo)};
+  UIAudioSettingsController settings{encoderInfo};
   settings.load(p_pValues);
 
   return settings.render(p_pSettingsList);
@@ -177,8 +164,7 @@ void AudioEncoder::DoFlush() {
 }
 
 StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
-  uiSettingsController_ = std::make_unique<UIAudioSettingsController>(
-      makeUIAudioSettingsControllerConfig(encoderInfo_));
+  uiSettingsController_ = std::make_unique<UIAudioSettingsController>(encoderInfo_);
   uiSettingsController_->load(p_pBuff);
 
   if (uiSettingsController_->getBitrate() > 0) {
