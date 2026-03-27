@@ -99,6 +99,8 @@ cc_library(
         "pcm_frame_buffer.h",
         "plugin.cpp",
         "plugin.h",
+        "scoped_buffer_lock.h",
+        "scoped_buffer_lock.cpp",
         "ui_audio_settings_controller.cpp",
         "ui_audio_settings_controller.h",
         "video_encoder.cpp",
