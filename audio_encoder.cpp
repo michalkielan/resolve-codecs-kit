@@ -29,6 +29,8 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
     return errAlloc;
   }
 
+  LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
+
   codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
                         encoderInfo.uuid.size());
 
