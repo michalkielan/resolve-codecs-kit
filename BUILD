@@ -97,8 +97,8 @@ cc_library(
         "pcm_frame_buffer.h",
         "plugin.cpp",
         "plugin.h",
-        "scoped_buffer_lock.h",
         "scoped_buffer_lock.cpp",
+        "scoped_buffer_lock.h",
         "ui_audio_settings_controller.cpp",
         "ui_audio_settings_controller.h",
         "video_encoder.cpp",
@@ -117,8 +117,8 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         "//common",
-        "//wrapper",
         "//logger",
+        "//wrapper",
         "@ffmpeg",
     ],
 )
