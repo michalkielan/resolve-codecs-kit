@@ -158,8 +158,9 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
 }
 
 void AudioEncoder::DoFlush() {
-  if (codecContext_) {
-    avcodec_flush_buffers(codecContext_.get());
+  const StatusCode status = DoProcess(nullptr);
+  if (status != StatusCode::errNone) {
+    LogWithContext(logLevelError, "Flush failed with status {}", static_cast<int>(status));
   }
 }
 
