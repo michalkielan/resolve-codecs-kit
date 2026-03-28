@@ -19,6 +19,7 @@ constexpr const EncoderInfo kAacInfo = {.uuid = {0xe9, 0x9d, 0x4e, 0x44, 0xe6, 0
                                             AudioEncoderExtra{
                                                 .defaultBitRateBps = kDefaultBitrate,
                                                 .audioEncoderCodecType = AudioEncoderCodecType::Aac,
+                                                .sampleFormat = AudioSampleFormat::FloatPlanar,
                                                 .supportedAfterBurner = false,
                                                 .supportedDithering = false,
                                             }
@@ -37,6 +38,7 @@ constexpr const EncoderInfo kFdkAacInfo = {
         AudioEncoderExtra{
             .defaultBitRateBps = kDefaultBitrate,
             .audioEncoderCodecType = AudioEncoderCodecType::FdkAac,
+            .sampleFormat = AudioSampleFormat::Int16Interleaved,
             .supportedAfterBurner = true,
             .supportedDithering = true,
         }
@@ -55,6 +57,7 @@ constexpr const EncoderInfo kAacAtInfo = {
         AudioEncoderExtra{
             .defaultBitRateBps = kDefaultBitrate,
             .audioEncoderCodecType = AudioEncoderCodecType::AacAt,
+            .sampleFormat = AudioSampleFormat::Int16Interleaved,
             .supportedAfterBurner = false,
             .supportedDithering = true,
         }

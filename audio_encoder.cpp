@@ -2,6 +2,8 @@
 // Licensed under GPLv3
 
 #include "audio_encoder.h"
+#include "IOPluginDefs.h"
+#include "encoder_info.h"
 #include "logger/logger.h"
 #include "scoped_buffer_lock.h"
 #include "ui_audio_settings_controller.h"
@@ -84,9 +86,7 @@ StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* propertie
   return settings.render(settingsList);
 }
 
-AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) :
-  encoderInfo_{encoderInfo},
-  audioEncoderCodecType_{encoderInfo.audioInfo().audioEncoderCodecType} {}
+AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) : encoderInfo_{encoderInfo} {}
 
 StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   static_assert(std::endian::native == std::endian::little,
@@ -105,13 +105,16 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   properties->GetUINT32(pIOPropNumChannels, numChannels);
   uint32_t trackIdx = 0xFFFFFFFF;
   properties->GetUINT32(pIOPropTrackIdx, trackIdx);
-  int bitRate = encoderInfo_.audioInfo().defaultBitRateBps;
+  const auto& audioInfo = encoderInfo_.audioInfo();
+  int bitRate = audioInfo.defaultBitRateBps;
   bool enableAfterburner = false;
   bool enableDithering = false;
   if (uiSettingsController_) {
     bitRate = uiSettingsController_->getBitrate() * 1000;
-    if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac) {
+    if (audioInfo.supportedAfterBurner) {
       enableAfterburner = uiSettingsController_->getAfterburner();
+    }
+    if (audioInfo.supportedDithering) {
       enableDithering = uiSettingsController_->getDithering();
     }
   }
@@ -127,13 +130,15 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     return errFail;
   }
   codecContext_->bit_rate = bitRate;
-  if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac ||
-      audioEncoderCodecType_ == AudioEncoderCodecType::AacAt) {
-    codecContext_->sample_fmt = AV_SAMPLE_FMT_S16;
-  } else if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
+  switch (audioInfo.sampleFormat) {
+  case AudioSampleFormat::FloatPlanar:
     codecContext_->sample_fmt = AV_SAMPLE_FMT_FLTP;
-  } else {
-    LogWithContext(logLevelError, "Encoder type unknown");
+    break;
+  case AudioSampleFormat::Int16Interleaved:
+    codecContext_->sample_fmt = AV_SAMPLE_FMT_S16;
+    break;
+  default:
+    LogWithContext(logLevelError, "Sample format unknown");
     return errFail;
   }
   codecContext_->sample_rate = samplingRate;
@@ -144,7 +149,8 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   }
   const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
   if (ret < 0) {
-    LogWithContext(logLevelError, "Could not open AAC encoder, return code: {}", ret);
+    LogWithContext(logLevelError, "Could not open '{}' encoder, return code: {}",
+                   encoderInfo_.encoderName.data(), ret);
     return errFail;
   }
   packet_.reset(av_packet_alloc());
@@ -336,15 +342,18 @@ int AudioEncoder::drainEncoder() {
 }
 
 void AudioEncoder::fillFrame(UniqueAVFrame& frame) const noexcept {
-  if (audioEncoderCodecType_ == AudioEncoderCodecType::Aac) {
+  switch (encoderInfo_.audioInfo().sampleFormat) {
+  case AudioSampleFormat::FloatPlanar: {
     auto dst = reinterpret_cast<float**>(frame->extended_data);
     pcmFrameBuffer_.fillFrame(dst);
-  } else if (audioEncoderCodecType_ == AudioEncoderCodecType::FdkAac ||
-             audioEncoderCodecType_ == AudioEncoderCodecType::AacAt) {
+  } break;
+  case AudioSampleFormat::Int16Interleaved: {
     auto dst = reinterpret_cast<int16_t*>(frame->data[0]);
     pcmFrameBuffer_.fillFrame(dst);
-  } else {
+  } break;
+  default:
     LogWithContext(logLevelError, "Encoder type: unknown, buffer may be empty");
+    break;
   }
 }
 

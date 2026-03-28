@@ -8,7 +8,9 @@
 
 #include "common/constants.h"
 
-enum AudioEncoderCodecType { Aac, FdkAac, AacAt, Unknown };
+enum class AudioEncoderCodecType { Aac, FdkAac, AacAt, Unknown };
+
+enum class AudioSampleFormat { FloatPlanar, Int16Interleaved };
 
 struct VideoEncoderExtra {};
 
@@ -18,6 +20,9 @@ struct AudioEncoderExtra {
 
   /// Codec identifier.
   AudioEncoderCodecType audioEncoderCodecType;
+
+  /// Sample format.
+  AudioSampleFormat sampleFormat;
 
   /// Codec supports afterburner
   bool supportedAfterBurner;

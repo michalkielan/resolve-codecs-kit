@@ -45,6 +45,5 @@ class AudioEncoder : public IPluginCodecRef {
   int64_t pts_{0};
   uint32_t outputBitDepth_{16};
   const EncoderInfo& encoderInfo_;
-  const AudioEncoderCodecType audioEncoderCodecType_;
   PcmFrameBuffer pcmFrameBuffer_;
 };
