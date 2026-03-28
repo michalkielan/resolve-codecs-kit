@@ -66,7 +66,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
   return errNone;
 }
 
-bool UIAudioSettingsController::getAfterburner() const {
+bool UIAudioSettingsController::getAfterburner() const noexcept {
   if (encoderInfo_.audioInfo().supportedAfterBurner) {
     return afterburner_;
   } else {
@@ -74,11 +74,11 @@ bool UIAudioSettingsController::getAfterburner() const {
   }
 }
 
-int32_t UIAudioSettingsController::getBitrateKbps() const {
+int32_t UIAudioSettingsController::getBitrateKbps() const noexcept {
   return bitrateKbps_;
 }
 
-bool UIAudioSettingsController::getDithering() const {
+bool UIAudioSettingsController::getDithering() const noexcept {
   if (encoderInfo_.audioInfo().supportedDithering) {
     return dithering_;
   } else {
