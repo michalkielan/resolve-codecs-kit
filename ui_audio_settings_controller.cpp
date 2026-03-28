@@ -17,26 +17,26 @@ UIAudioSettingsController::UIAudioSettingsController(const EncoderInfo& encoderI
   afterburner_{kDefaultAfterburner},
   dithering_{kDefaultDithering} {}
 
-void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
-  p_pValues->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrateKbps_);
+void UIAudioSettingsController::load(IPropertyProvider* properties) {
+  properties->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrateKbps_);
   if (encoderInfo_.audioInfo().supportedAfterBurner) {
     uint8_t afterburner = 1;
-    p_pValues->GetUINT8(makeConfigEntryName(kAfterburnerEntryName).c_str(), afterburner);
+    properties->GetUINT8(makeConfigEntryName(kAfterburnerEntryName).c_str(), afterburner);
     afterburner_ = afterburner != 0;
   }
   if (encoderInfo_.audioInfo().supportedDithering) {
     uint8_t dithering = 0;
-    p_pValues->GetUINT8(makeConfigEntryName(kDitheringEntryName).c_str(), dithering);
+    properties->GetUINT8(makeConfigEntryName(kDitheringEntryName).c_str(), dithering);
     dithering_ = dithering != 0;
   }
 }
 
-StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
+StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
   HostUIConfigEntryRef bitrateItem(makeConfigEntryName(kBitrateEntryName).c_str());
   bitrateItem.MakeSlider("Bit Rate", "kbps", bitrateKbps_, /*MinVal=*/64, /*MaxVal=*/512,
                          /*DefVal=*/kDefaultBitrateKbps, /*Step=*/32);
   bitrateItem.SetTriggersUpdate(true);
-  if (!bitrateItem.IsSuccess() || !p_pSettingsList->Append(&bitrateItem)) {
+  if (!bitrateItem.IsSuccess() || !settingsList->Append(&bitrateItem)) {
     g_Log(logLevelError, "%s: Failed to populate bitrate slider UI entry", kPluginName.data());
     return errFail;
   }
@@ -45,7 +45,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
     HostUIConfigEntryRef afterburnerItem(makeConfigEntryName(kAfterburnerEntryName).c_str());
     afterburnerItem.MakeCheckBox("", "Afterburner", afterburner_);
     afterburnerItem.SetTriggersUpdate(true);
-    if (!afterburnerItem.IsSuccess() || !p_pSettingsList->Append(&afterburnerItem)) {
+    if (!afterburnerItem.IsSuccess() || !settingsList->Append(&afterburnerItem)) {
       g_Log(logLevelError, "%s: Failed to populate afterburner checkbox UI entry",
             kPluginName.data());
       return errFail;
@@ -56,7 +56,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
     HostUIConfigEntryRef ditheringItem(makeConfigEntryName(kDitheringEntryName).c_str());
     ditheringItem.MakeCheckBox("", "Dithering", dithering_);
     ditheringItem.SetTriggersUpdate(false);
-    if (!ditheringItem.IsSuccess() || !p_pSettingsList->Append(&ditheringItem)) {
+    if (!ditheringItem.IsSuccess() || !settingsList->Append(&ditheringItem)) {
       g_Log(logLevelError, "%s: Failed to populate dithering checkbox UI entry",
             kPluginName.data());
       return errFail;

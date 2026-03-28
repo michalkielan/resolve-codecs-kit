@@ -1,7 +1,7 @@
 #pragma once
 
 #include "encoder_info.h"
-#include "wrapper/plugin_api.h"
+#include "host_api.h"
 
 #include <string_view>
 
@@ -9,9 +9,8 @@ class UIAudioSettingsController {
  public:
   UIAudioSettingsController(const EncoderInfo& encoderInfo);
 
-  void load(IPropertyProvider* p_pValues);
-
-  StatusCode render(HostListRef* p_pSettingsList);
+  void load(IPropertyProvider* settingsList);
+  StatusCode render(HostListRef* settingsList);
 
   bool getAfterburner() const noexcept;
   int32_t getBitrateKbps() const noexcept;
