@@ -305,10 +305,10 @@ void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
   outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*NumValues=*/1);
   uint8_t isKey = 0;
   outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKey, /*NumValues=*/1);
-  int64_t pkt_pts = packet_->pts;
-  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &pkt_pts, /*NumValues=*/1);
-  int64_t pkt_dur = packet_->duration;
-  outBuf.SetProperty(pIOPropDuration, propTypeInt64, &pkt_dur, /*NumValues=*/1);
+  int64_t packetPts = packet_->pts;
+  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packetPts, /*NumValues=*/1);
+  int64_t packetDuration = packet_->duration;
+  outBuf.SetProperty(pIOPropDuration, propTypeInt64, &packetDuration, /*NumValues=*/1);
 }
 
 int AudioEncoder::drainEncoder() {
