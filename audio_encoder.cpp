@@ -2,10 +2,12 @@
 // Licensed under GPLv3
 
 #include "audio_encoder.h"
+
 #include "IOPluginDefs.h"
 #include "av_util.h"
 #include "encoder_info.h"
 #include "logger/logger.h"
+#include "plugin_utils.h"
 #include "scoped_buffer_lock.h"
 #include "ui_audio_settings_controller.h"
 
@@ -62,14 +64,8 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropSamplingRate, propTypeUInt32, samplingRates.data(),
                         samplingRates.size());
 
-  std::string supportedContainers;
-  for (size_t i = 0; i < encoderInfo.supportedContainers.size(); ++i) {
-    supportedContainers.append(encoderInfo.supportedContainers[i]);
-    if (i < (encoderInfo.supportedContainers.size() - 1)) {
-      supportedContainers.append(1, '\0');
-    }
-  }
-
+  const std::string supportedContainers =
+      makeSupportedContainersString(encoderInfo.supportedContainers);
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
                         supportedContainers.size());
 
