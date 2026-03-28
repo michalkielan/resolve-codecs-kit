@@ -3,6 +3,7 @@
 
 #include "audio_encoder.h"
 #include "logger/logger.h"
+#include "scoped_buffer_lock.h"
 #include "ui_audio_settings_controller.h"
 
 extern "C" {
@@ -218,7 +219,8 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
   if (hostBuffer != nullptr) {
     char* pBuf = nullptr;
     size_t bufSize = 0;
-    if (!hostBuffer->LockBuffer(&pBuf, &bufSize) || bufSize == 0) {
+    ScopedBufferLock hostBufferLock{hostBuffer, &pBuf, &bufSize};
+    if (!hostBufferLock.isLocked() || bufSize == 0) {
       return errNone;
     }
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
@@ -261,7 +263,6 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       }
       sampleIdx += chunk;
     }
-    hostBuffer->UnlockBuffer();
   } else {
     if (pcmFrameBuffer_.getFill() > 0) {
       pcmFrameBuffer_.padAndFlush();
@@ -318,13 +319,14 @@ int AudioEncoder::drainEncoder() {
     LogWithContext(logLevelError, "Failed to receive packet, error: {}", ret);
     return ret;
   }
-  HostBufferRef outBuf;
+  HostBufferRef outBuf{};
   outBuf.Resize(packet_->size);
   char* outData = nullptr;
   size_t outSize = 0;
-  if (outBuf.LockBuffer(&outData, &outSize) && outSize >= static_cast<size_t>(packet_->size)) {
+  ScopedBufferLock outBufLock{&outBuf, &outData, &outSize};
+  if (outBufLock.isLocked() && outSize >= static_cast<size_t>(packet_->size)) {
     memcpy(outData, packet_->data, packet_->size);
-    outBuf.UnlockBuffer();
+    outBufLock.unlock();
     setPacketPropertes(outBuf);
     IPluginCodecRef::DoProcess(&outBuf);
   }
