@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 
 struct AVBufferRef;
 struct AVCodecContext;
@@ -27,3 +28,5 @@ using UniqueAVCodecContext = std::unique_ptr<AVCodecContext, AVCodecContextDelet
 using UniqueAVFrame = std::unique_ptr<AVFrame, AVFrameDeleter>;
 using UniqueAVPacket = std::unique_ptr<AVPacket, AVPacketDeleter>;
 using UniqueAVBufferRef = std::unique_ptr<AVBufferRef, AVBufferRefDeleter>;
+
+std::string avMakeErrorString(int err);

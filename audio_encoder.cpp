@@ -3,6 +3,7 @@
 
 #include "audio_encoder.h"
 #include "IOPluginDefs.h"
+#include "av_util.h"
 #include "encoder_info.h"
 #include "logger/logger.h"
 #include "scoped_buffer_lock.h"
@@ -150,7 +151,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
   if (ret < 0) {
     LogWithContext(logLevelError, "Could not open '{}' encoder, return code: {}",
-                   encoderInfo_.encoderName.data(), ret);
+                   encoderInfo_.encoderName.data(), avMakeErrorString(ret));
     return errFail;
   }
   packet_.reset(av_packet_alloc());
@@ -297,7 +298,7 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
   pts_ += static_cast<int64_t>(pcmFrameBuffer_.getFrameSize());
   const int ret = avcodec_send_frame(codecContext_.get(), frame.get());
   if (ret < 0) {
-    LogWithContext(logLevelError, "Failed to send frame, error: {}", ret);
+    LogWithContext(logLevelError, "Failed to send frame, error: {}", avMakeErrorString(ret));
     return errFail;
   }
   while (drainEncoder() >= 0)
@@ -325,7 +326,7 @@ int AudioEncoder::drainEncoder() {
     return ret;
   }
   if (ret < 0) {
-    LogWithContext(logLevelError, "Failed to receive packet, error: {}", ret);
+    LogWithContext(logLevelError, "Failed to receive packet, error: {}", avMakeErrorString(ret));
     return ret;
   }
   HostBufferRef outBuf{};
@@ -364,8 +365,9 @@ UniqueAVFrame AudioEncoder::makeFrame() const {
   frame->format = codecContext_->sample_fmt;
   frame->nb_samples = pcmFrameBuffer_.getFrameSize();
   av_channel_layout_copy(&frame->ch_layout, &codecContext_->ch_layout);
-  if (av_frame_get_buffer(frame.get(), 0) < 0) {
-    LogWithContext(logLevelError, "Failed to allocate frame buffer");
+  const int ret = av_frame_get_buffer(frame.get(), 0);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to allocate frame buffer, {}", avMakeErrorString(ret));
     return {};
   }
 

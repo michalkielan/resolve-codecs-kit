@@ -5,6 +5,8 @@ extern "C" {
 #include <libavutil/buffer.h>
 }
 
+#include <array>
+
 void AVBufferRefDeleter::operator()(AVBufferRef* bufferRef) const noexcept {
   av_buffer_unref(&bufferRef);
 }
@@ -19,4 +21,10 @@ void AVFrameDeleter::operator()(AVFrame* frame) const noexcept {
 
 void AVPacketDeleter::operator()(AVPacket* packet) const noexcept {
   av_packet_free(&packet);
+}
+
+std::string avMakeErrorString(int err) {
+  std::array<char, AV_ERROR_MAX_STRING_SIZE> buf{};
+  av_make_error_string(buf.data(), buf.size(), err);
+  return std::string(buf.data());
 }
