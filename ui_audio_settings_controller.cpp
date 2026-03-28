@@ -3,9 +3,9 @@
 #include "common/constants.h"
 #include "encoder_info.h"
 
-static constexpr const std::string_view kBitrateEntryName = "bitrate";
-static constexpr const std::string_view kAfterburnerEntryName = "afterburner";
-static constexpr const std::string_view kDitheringEntryName = "dithering";
+static constexpr const std::string_view kBitrateEntryName{"bitrate"};
+static constexpr const std::string_view kAfterburnerEntryName{"afterburner"};
+static constexpr const std::string_view kDitheringEntryName{"dithering"};
 
 static constexpr const int32_t kDefaultBitrateKbps{128};
 static constexpr const bool kDefaultAfterburner{true};

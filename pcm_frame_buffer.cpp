@@ -5,8 +5,8 @@
 #include <cstring>
 #include <random>
 
-static constexpr float kInt16Scale = 32767.0f;
-static constexpr float kInt16MaxLevels = 65536.0f;
+static constexpr const float kInt16Scale{32767.0f};
+static constexpr const float kInt16MaxLevels{65536.0f};
 
 static float dither() {
   static thread_local std::mt19937 rng(std::random_device{}());
@@ -68,7 +68,7 @@ void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcep
 
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
-      const float sample = std::clamp(applyDither(data_[ch][i]), -1.0f, 1.0f);
+      const float sample{std::clamp(applyDither(data_[ch][i]), -1.0f, 1.0f)};
       dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }

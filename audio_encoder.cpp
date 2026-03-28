@@ -19,8 +19,8 @@ extern "C" {
 #include <bit>
 #include <cstring>
 
-static constexpr float k24BitMax = static_cast<float>(1 << 23);
-static constexpr float kInt16Max = 32768.0f;
+static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
+static constexpr const float kInt16Max{32768.0f};
 
 StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo;
