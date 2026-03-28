@@ -18,7 +18,7 @@ extern "C" {
 static constexpr float k24BitMax = static_cast<float>(1 << 23);
 static constexpr float kInt16Max = 32768.0f;
 
-StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const EncoderInfo& encoderInfo) {
+StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
     return errAlloc;
@@ -66,43 +66,43 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* p_pList, const EncoderInfo&
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
                         supportedContainers.size());
 
-  if (!p_pList->Append(&codecInfo)) {
+  if (!codecList->Append(&codecInfo)) {
     return errFail;
   }
 
   return errNone;
 }
 
-StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* p_pValues,
-                                            HostListRef* p_pSettingsList,
+StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* properties,
+                                            HostListRef* settingsList,
                                             const EncoderInfo& encoderInfo) {
   UIAudioSettingsController settings{encoderInfo};
-  settings.load(p_pValues);
+  settings.load(properties);
 
-  return settings.render(p_pSettingsList);
+  return settings.render(settingsList);
 }
 
 AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo},
   audioEncoderCodecType_{encoderInfo.audioInfo().audioEncoderCodecType} {}
 
-StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* p_pProps) {
+StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   static_assert(std::endian::native == std::endian::little,
                 "Only little-endian platforms are supported");
   uint32_t outputBitDepth = 0;
-  p_pProps->GetUINT32(pIOPropBitDepth, outputBitDepth);
+  properties->GetUINT32(pIOPropBitDepth, outputBitDepth);
   if (outputBitDepth != 16 && outputBitDepth != 24) {
     LogWithContext(logLevelError, "Only 16-bit or 24-bit PCM is supported, got {}", outputBitDepth);
     return errFail;
   }
   uint8_t isFloat = 0;
-  p_pProps->GetUINT8(pIOPropIsFloat, isFloat);
+  properties->GetUINT8(pIOPropIsFloat, isFloat);
   uint32_t samplingRate = 0;
-  p_pProps->GetUINT32(pIOPropSamplingRate, samplingRate);
+  properties->GetUINT32(pIOPropSamplingRate, samplingRate);
   uint32_t numChannels = 0;
-  p_pProps->GetUINT32(pIOPropNumChannels, numChannels);
+  properties->GetUINT32(pIOPropNumChannels, numChannels);
   uint32_t trackIdx = 0xFFFFFFFF;
-  p_pProps->GetUINT32(pIOPropTrackIdx, trackIdx);
+  properties->GetUINT32(pIOPropTrackIdx, trackIdx);
   int bitRate = encoderInfo_.audioInfo().defaultBitRateBps;
   bool enableAfterburner = false;
   bool enableDithering = false;
@@ -164,28 +164,28 @@ void AudioEncoder::DoFlush() {
   }
 }
 
-StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
+StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   uiSettingsController_ = std::make_unique<UIAudioSettingsController>(encoderInfo_);
-  uiSettingsController_->load(p_pBuff);
+  uiSettingsController_->load(hostBuffer);
 
   if (uiSettingsController_->getBitrate() > 0) {
     const uint64_t bitRate = static_cast<uint64_t>(uiSettingsController_->getBitrate()) * 1000;
-    const StatusCode sts = p_pBuff->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
+    const StatusCode sts = hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
     if (sts != errNone) {
       return sts;
     }
   }
 
   uint32_t bitDepth = 0;
-  p_pBuff->GetUINT32(pIOPropBitDepth, bitDepth);
+  hostBuffer->GetUINT32(pIOPropBitDepth, bitDepth);
   uint8_t isFloat = 0;
-  p_pBuff->GetUINT8(pIOPropIsFloat, isFloat);
+  hostBuffer->GetUINT8(pIOPropIsFloat, isFloat);
   uint32_t samplingRate = 0;
-  p_pBuff->GetUINT32(pIOPropSamplingRate, samplingRate);
+  hostBuffer->GetUINT32(pIOPropSamplingRate, samplingRate);
   uint32_t numChannels = 0;
-  p_pBuff->GetUINT32(pIOPropNumChannels, numChannels);
+  hostBuffer->GetUINT32(pIOPropNumChannels, numChannels);
   uint32_t trackIdx = 0xFFFFFFFF;
-  p_pBuff->GetUINT32(pIOPropTrackIdx, trackIdx);
+  hostBuffer->GetUINT32(pIOPropTrackIdx, trackIdx);
   LogWithContext(logLevelInfo,
                  "DoOpen params: bitDepth={}, isFloat={}, samplingRate={}, "
                  "numChannels={}, trackIdx={}, bitrate={}",
@@ -196,29 +196,29 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* p_pBuff) {
       codecContext_->extradata_size > 0) {
     const std::vector<uint8_t> cookie(codecContext_->extradata,
                                       codecContext_->extradata + codecContext_->extradata_size);
-    p_pBuff->SetProperty(pIOPropMagicCookie, propTypeUInt8, cookie.data(), cookie.size());
+    hostBuffer->SetProperty(pIOPropMagicCookie, propTypeUInt8, cookie.data(), cookie.size());
     uint32_t fourCC = 0;
-    p_pBuff->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
+    hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
   }
 
   return errNone;
 }
 
-StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
+StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
   if (!codecContext_) {
     return errFail;
   }
   uint32_t inputBitDepth = 0;
-  if (p_pBuff && !p_pBuff->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
+  if (hostBuffer && !hostBuffer->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
     inputBitDepth = outputBitDepth_;
   }
   if (inputBitDepth != 16 && inputBitDepth != 24) {
     inputBitDepth = outputBitDepth_;
   }
-  if (p_pBuff != nullptr) {
+  if (hostBuffer != nullptr) {
     char* pBuf = nullptr;
     size_t bufSize = 0;
-    if (!p_pBuff->LockBuffer(&pBuf, &bufSize) || bufSize == 0) {
+    if (!hostBuffer->LockBuffer(&pBuf, &bufSize) || bufSize == 0) {
       return errNone;
     }
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
@@ -261,7 +261,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* p_pBuff) {
       }
       sampleIdx += chunk;
     }
-    p_pBuff->UnlockBuffer();
+    hostBuffer->UnlockBuffer();
   } else {
     if (pcmFrameBuffer_.getFill() > 0) {
       pcmFrameBuffer_.padAndFlush();

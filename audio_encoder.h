@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include "audio_encoders_registry.h"
 #include "av_util.h"
+#include "encoder_info.h"
 #include "pcm_frame_buffer.h"
 #include "wrapper/plugin_api.h"
 
@@ -17,16 +17,16 @@ class AudioEncoder : public IPluginCodecRef {
   AudioEncoder(const EncoderInfo& encoderInfo);
   ~AudioEncoder() = default;
 
-  static StatusCode registerCodecs(HostListRef* p_pList, const EncoderInfo& encoderInfo);
-  static StatusCode getEncoderSettings(HostPropertyCollectionRef* p_pValues,
-                                       HostListRef* p_pSettingsList,
+  static StatusCode registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo);
+  static StatusCode getEncoderSettings(HostPropertyCollectionRef* properties,
+                                       HostListRef* settingsList,
                                        const EncoderInfo& encoderInfo);
 
  protected:
   void DoFlush() override;
-  StatusCode DoInit(HostPropertyCollectionRef* p_pProps) override;
-  StatusCode DoOpen(HostBufferRef* p_pBuff) override;
-  StatusCode DoProcess(HostBufferRef* p_pBuff) override;
+  StatusCode DoInit(HostPropertyCollectionRef* properties) override;
+  StatusCode DoOpen(HostBufferRef* hostBuffer) override;
+  StatusCode DoProcess(HostBufferRef* hostBuffer) override;
 
  private:
   StatusCode sendFrameAndDrain();
