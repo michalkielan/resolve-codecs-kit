@@ -58,7 +58,7 @@ uint32_t PcmFrameBuffer::getNumChannels() const noexcept {
 
 void PcmFrameBuffer::fillFrame(float* const* dst) const noexcept {
   for (size_t ch = 0; ch < numChannels_; ++ch) {
-    memcpy(dst[ch], data_[ch].data(), frameSize_ * sizeof(float));
+    std::memcpy(dst[ch], data_[ch].data(), frameSize_ * sizeof(float));
   }
 }
 

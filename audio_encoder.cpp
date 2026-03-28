@@ -15,6 +15,7 @@ extern "C" {
 }
 
 #include <bit>
+#include <cstring>
 
 static constexpr float k24BitMax = static_cast<float>(1 << 23);
 static constexpr float kInt16Max = 32768.0f;
@@ -325,7 +326,7 @@ int AudioEncoder::drainEncoder() {
   size_t outSize = 0;
   ScopedBufferLock outBufLock{&outBuf, &outData, &outSize};
   if (outBufLock.isLocked() && outSize >= static_cast<size_t>(packet_->size)) {
-    memcpy(outData, packet_->data, packet_->size);
+    std::memcpy(outData, packet_->data, packet_->size);
     outBufLock.unlock();
     setPacketPropertes(outBuf);
     IPluginCodecRef::DoProcess(&outBuf);
