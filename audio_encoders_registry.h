@@ -5,7 +5,7 @@
 namespace {
 constexpr const std::array<std::string_view, 4> kAACInfoSupportedContainers = {"m4a", "mkv", "mov",
                                                                                "mp4"};
-constexpr const int kDefaultBitrate = 12800;
+constexpr const int kDefaultBitrate = 128000;
 } // namespace
 
 constexpr const EncoderInfo kAacInfo = {.uuid = {0xe9, 0x9d, 0x4e, 0x44, 0xe6, 0xac, 0xf7, 0x44,
