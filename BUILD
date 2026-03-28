@@ -93,8 +93,6 @@ cc_library(
         "dummy_container.cpp",
         "dummy_container.h",
         "encoder_info.h",
-        #"include/IOPluginDefs.h",
-        #"include/IOPluginProps.h",
         "pcm_frame_buffer.cpp",
         "pcm_frame_buffer.h",
         "plugin.cpp",
