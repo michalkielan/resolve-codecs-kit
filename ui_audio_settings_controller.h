@@ -14,14 +14,14 @@ class UIAudioSettingsController {
   StatusCode render(HostListRef* p_pSettingsList);
 
   bool getAfterburner() const;
-  int32_t getBitrate() const;
+  int32_t getBitrateKbps() const;
   bool getDithering() const;
 
  private:
   std::string makeConfigEntryName(std::string_view configEntryName) const;
 
   const EncoderInfo& encoderInfo_;
-  int32_t bitrate_;
+  int32_t bitrateKbps_;
   bool afterburner_;
   bool dithering_;
 };

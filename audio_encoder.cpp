@@ -106,11 +106,11 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   uint32_t trackIdx = 0xFFFFFFFF;
   properties->GetUINT32(pIOPropTrackIdx, trackIdx);
   const auto& audioInfo = encoderInfo_.audioInfo();
-  int bitRate = audioInfo.defaultBitRateBps;
+  int bitRateBps = audioInfo.defaultBitRateBps;
   bool enableAfterburner = false;
   bool enableDithering = false;
   if (uiSettingsController_) {
-    bitRate = uiSettingsController_->getBitrate() * 1000;
+    bitRateBps = uiSettingsController_->getBitrateKbps() * 1000;
     if (audioInfo.supportedAfterBurner) {
       enableAfterburner = uiSettingsController_->getAfterburner();
     }
@@ -129,7 +129,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     LogWithContext(logLevelError, "Could not allocate AVCodecContext");
     return errFail;
   }
-  codecContext_->bit_rate = bitRate;
+  codecContext_->bit_rate = bitRateBps;
   switch (audioInfo.sampleFormat) {
   case AudioSampleFormat::FloatPlanar:
     codecContext_->sample_fmt = AV_SAMPLE_FMT_FLTP;
@@ -176,9 +176,11 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   uiSettingsController_ = std::make_unique<UIAudioSettingsController>(encoderInfo_);
   uiSettingsController_->load(hostBuffer);
 
-  if (uiSettingsController_->getBitrate() > 0) {
-    const uint64_t bitRate = static_cast<uint64_t>(uiSettingsController_->getBitrate()) * 1000;
-    const StatusCode sts = hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRate, 1);
+  const auto bitrateKbpsSetting = uiSettingsController_->getBitrateKbps();
+  if (bitrateKbpsSetting > 0) {
+    const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * 1000;
+    const StatusCode sts =
+        hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*NumValues=*/1);
     if (sts != errNone) {
       return sts;
     }
@@ -196,9 +198,9 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   hostBuffer->GetUINT32(pIOPropTrackIdx, trackIdx);
   LogWithContext(logLevelInfo,
                  "DoOpen params: bitDepth={}, isFloat={}, samplingRate={}, "
-                 "numChannels={}, trackIdx={}, bitrate={}",
+                 "numChannels={}, trackIdx={}, bitrate={} Kbps",
                  bitDepth, isFloat, samplingRate, numChannels, trackIdx,
-                 uiSettingsController_->getBitrate());
+                 uiSettingsController_->getBitrateKbps());
 
   if (codecContext_ != nullptr && codecContext_->extradata != nullptr &&
       codecContext_->extradata_size > 0) {

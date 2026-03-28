@@ -1,4 +1,5 @@
 #include "ui_audio_settings_controller.h"
+
 #include "common/constants.h"
 #include "encoder_info.h"
 
@@ -6,18 +7,18 @@ static constexpr const std::string_view kBitrateEntryName = "bitrate";
 static constexpr const std::string_view kAfterburnerEntryName = "afterburner";
 static constexpr const std::string_view kDitheringEntryName = "dithering";
 
-static constexpr const int32_t kDefaultBitrate{128};
+static constexpr const int32_t kDefaultBitrateKbps{128};
 static constexpr const bool kDefaultAfterburner{true};
 static constexpr const bool kDefaultDithering{false};
 
 UIAudioSettingsController::UIAudioSettingsController(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo},
-  bitrate_{kDefaultBitrate},
+  bitrateKbps_{kDefaultBitrateKbps},
   afterburner_{kDefaultAfterburner},
   dithering_{kDefaultDithering} {}
 
 void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
-  p_pValues->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrate_);
+  p_pValues->GetINT32(makeConfigEntryName(kBitrateEntryName).c_str(), bitrateKbps_);
   if (encoderInfo_.audioInfo().supportedAfterBurner) {
     uint8_t afterburner = 1;
     p_pValues->GetUINT8(makeConfigEntryName(kAfterburnerEntryName).c_str(), afterburner);
@@ -32,8 +33,8 @@ void UIAudioSettingsController::load(IPropertyProvider* p_pValues) {
 
 StatusCode UIAudioSettingsController::render(HostListRef* p_pSettingsList) {
   HostUIConfigEntryRef bitrateItem(makeConfigEntryName(kBitrateEntryName).c_str());
-  bitrateItem.MakeSlider("Bit Rate", "kbps", bitrate_, /*MinVal=*/64, /*MaxVal=*/512,
-                         /*DefVal=*/kDefaultBitrate, /*Step=*/32);
+  bitrateItem.MakeSlider("Bit Rate", "kbps", bitrateKbps_, /*MinVal=*/64, /*MaxVal=*/512,
+                         /*DefVal=*/kDefaultBitrateKbps, /*Step=*/32);
   bitrateItem.SetTriggersUpdate(true);
   if (!bitrateItem.IsSuccess() || !p_pSettingsList->Append(&bitrateItem)) {
     g_Log(logLevelError, "%s: Failed to populate bitrate slider UI entry", kPluginName.data());
@@ -73,8 +74,8 @@ bool UIAudioSettingsController::getAfterburner() const {
   }
 }
 
-int32_t UIAudioSettingsController::getBitrate() const {
-  return bitrate_;
+int32_t UIAudioSettingsController::getBitrateKbps() const {
+  return bitrateKbps_;
 }
 
 bool UIAudioSettingsController::getDithering() const {
