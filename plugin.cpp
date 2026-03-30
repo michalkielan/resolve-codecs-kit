@@ -1,27 +1,50 @@
 #include "plugin.h"
 
-#include "gtest/gtest.h"
 #include <algorithm>
 #include <cassert>
-#include <cstring>
-#include <span>
 
 #include "IOPluginDefs.h"
 #include "audio_encoder.h"
 #include "audio_encoders_registry.h"
 #include "common/constants.h"
+#include "encoder_info.h"
 #include "logger/logger.h"
 #include "video_encoder.h"
 #include "video_encoders_registry.h"
 
+/// @brief Minimum supported API version.
+static constexpr const unsigned int kMinApiVersion = 1;
+
+/// @brief Plugin UUID.
 static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0xf4, 0x31, 0x7f, 0x72, 0x33, 0xe5, 0xd4, 0xeb, 0x24, 0xd2, 0xa9, 0xe5, 0x58, 0x60, 0x62, 0xb5};
 
-static constexpr const std::array kEncoders = {&kAacInfo, &kFdkAacInfo,
+/// @brief List of all available plugin encoders.
+///
+/// Contains both hardware and software encoders
+static constexpr const std::array kEncoders = {
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-                                               &kAacAtInfo,
+    &kAacAtInfo,
+#elif defined(__linux__)
+    &kH264VaapiInfo,
+#elif defined(_WIN32)
 #endif
-                                               &kLibX264Info, &kH264VaapiInfo};
+    &kAacInfo, &kFdkAacInfo, &kLibX264Info};
+
+/// @brief Finds an encoder matching the given UUID.
+///
+/// Searches the encoers list and returns a pointer to the
+/// matching `EncoderInfo`.
+///
+/// @param uuid 16-byte encoder identifier (UUID).
+/// @return Pointer to EncoderInfo matching the UUID, or nullptr if not found.
+const EncoderInfo* findEncoder(const uint8_t* uuid) {
+  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
+    return std::equal(encoderInfo->uuid.begin(), encoderInfo->uuid.end(), uuid);
+  });
+
+  return it != kEncoders.end() ? *it : nullptr;
+}
 
 /// @brief Provides plugin metadata to the host.
 ///
@@ -52,22 +75,23 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* properties) {
 ///
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
-    return std::ranges::equal(encoderInfo->uuid, std::span<const uint8_t>(uuid, kUuidLength));
-  });
+  const EncoderInfo* encoderInfo = findEncoder(uuid);
 
-  if (it != kEncoders.end()) {
-    const auto& encoder = **it;
-    if (encoder.isAudio()) {
-      *pluginObj = new AudioEncoder(encoder);
-    }
-    if (encoder.isVideo()) {
-      *pluginObj = new VideoEncoder(encoder);
-    }
-    return StatusCode::errNone;
+  if (encoderInfo == nullptr) {
+    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo->encoderName);
+    return StatusCode::errUnsupported;
   }
 
-  return StatusCode::errUnsupported;
+  if (encoderInfo->isAudio()) {
+    *pluginObj = new AudioEncoder(*encoderInfo);
+  } else if (encoderInfo->isVideo()) {
+    *pluginObj = new VideoEncoder(*encoderInfo);
+  } else [[unlikely]] {
+    LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
+    return StatusCode::errUnsupported;
+  }
+
+  return StatusCode::errNone;
 }
 
 StatusCode g_HandlePluginStart() {
@@ -76,6 +100,7 @@ StatusCode g_HandlePluginStart() {
 }
 
 StatusCode g_HandlePluginTerminate() {
+  // no-op
   return StatusCode::errNone;
 }
 
@@ -87,24 +112,22 @@ StatusCode g_HandlePluginTerminate() {
 ///         or an error code if any codec registration fails.
 StatusCode g_ListCodecs(HostListRef* codecList) {
   const auto version = GetHostAPI()->version;
-  if (version < 1) {
+  if (version < kMinApiVersion) {
     LogWithContext(logLevelError, "Unsupported host API version: {}", version);
     return errUnsupported;
   }
 
   for (const EncoderInfo* encoderInfo : kEncoders) {
-    StatusCode ret = StatusCode::errNone;
-    if (encoderInfo->isAudio()) {
-      ret = AudioEncoder::registerCodecs(codecList, *encoderInfo);
-      if (ret != StatusCode::errNone) {
-        return ret;
-      }
+    if (encoderInfo->isAudio() &&
+        AudioEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
+      LogWithContext(logLevelError, "Audio encoder '{}' register failed", encoderInfo->encoderName);
+      return StatusCode::errUnsupported;
     }
-    if (encoderInfo->isVideo()) {
-      ret = VideoEncoder::registerCodecs(codecList, *encoderInfo);
-      if (ret != StatusCode::errNone) {
-        return ret;
-      }
+
+    if (encoderInfo->isVideo() &&
+        VideoEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
+      LogWithContext(logLevelError, "Video encoder '{}' register failed", encoderInfo->encoderName);
+      return StatusCode::errUnsupported;
     }
   }
   return StatusCode::errNone;
@@ -125,18 +148,18 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
 StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostPropertyCollectionRef* currentValues,
                                 HostListRef* settingsList) {
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
-    return std::memcmp(encoderInfo->uuid.data(), uuid, kUuidLength) == 0;
-  });
+  const EncoderInfo* encoderInfo = findEncoder(uuid);
 
-  if (it != kEncoders.end()) {
-    const auto& encoder = **it;
-    if (encoder.isAudio()) {
-      return AudioEncoder::getEncoderSettings(currentValues, settingsList, encoder);
-    }
-    if (encoder.isVideo()) {
-      return VideoEncoder::getEncoderSettings(currentValues, settingsList, encoder);
-    }
+  if (!encoderInfo) {
+    return StatusCode::errNoCodec;
   }
-  return StatusCode::errNoCodec;
+
+  if (encoderInfo->isAudio()) {
+    return AudioEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
+  } else if (encoderInfo->isVideo()) {
+    return VideoEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
+  } else [[unlikely]] {
+    LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
+    return StatusCode::errNoCodec;
+  }
 }
