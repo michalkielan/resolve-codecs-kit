@@ -52,8 +52,8 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* properties) {
 ///
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* info) {
-    return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUuidLength));
+  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
+    return std::ranges::equal(encoderInfo->uuid, std::span<const uint8_t>(uuid, kUuidLength));
   });
 
   if (it != kEncoders.end()) {
@@ -92,16 +92,16 @@ StatusCode g_ListCodecs(HostListRef* codecList) {
     return errUnsupported;
   }
 
-  for (const EncoderInfo* info : kEncoders) {
+  for (const EncoderInfo* encoderInfo : kEncoders) {
     StatusCode ret = StatusCode::errNone;
-    if (info->isAudio()) {
-      ret = AudioEncoder::registerCodecs(codecList, *info);
+    if (encoderInfo->isAudio()) {
+      ret = AudioEncoder::registerCodecs(codecList, *encoderInfo);
       if (ret != StatusCode::errNone) {
         return ret;
       }
     }
-    if (info->isVideo()) {
-      ret = VideoEncoder::registerCodecs(codecList, *info);
+    if (encoderInfo->isVideo()) {
+      ret = VideoEncoder::registerCodecs(codecList, *encoderInfo);
       if (ret != StatusCode::errNone) {
         return ret;
       }
@@ -125,8 +125,8 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
 StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostPropertyCollectionRef* currentValues,
                                 HostListRef* settingsList) {
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* info) {
-    return memcmp(info->uuid.data(), uuid, kUuidLength) == 0;
+  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
+    return std::memcmp(encoderInfo->uuid.data(), uuid, kUuidLength) == 0;
   });
 
   if (it != kEncoders.end()) {
