@@ -90,8 +90,6 @@ cc_library(
         "audio_encoders_registry.h",
         "av_util.cpp",
         "av_util.h",
-        "dummy_container.cpp",
-        "dummy_container.h",
         "encoder_info.h",
         "video_encoder_backend.h",
         "video_encoder_backend_factory.h",

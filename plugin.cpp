@@ -10,7 +10,6 @@
 #include "audio_encoder.h"
 #include "audio_encoders_registry.h"
 #include "common/constants.h"
-#include "dummy_container.h"
 #include "logger/logger.h"
 #include "video_encoder.h"
 #include "video_encoders_registry.h"
@@ -113,10 +112,6 @@ StatusCode g_ListCodecs(HostListRef* codecList) {
 
 StatusCode g_ListContainers(HostListRef* p_pList) {
   return StatusCode::errNone;
-
-  // Register dummy container if you want to try it, which only prints to the
-  // log without exporting any real file return
-  // DummyContainer::registerContainer(containerList);
 }
 
 /// @brief Returns UI settings entries for the encoder matching the given UUID.
