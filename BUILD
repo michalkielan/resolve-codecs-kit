@@ -20,31 +20,30 @@ COMMON_COPTS = [
 GEN_DVCP_BUNDLE_LINUX = """
 set -e
 TMP=$$(mktemp -d)
-BUNDLE=$$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
-OUT=$$(pwd)/$@
 
-mkdir -p $$BUNDLE
-cp -L $(location :resolve_codecs_kit) $$BUNDLE/resolve_codecs_kit.dvcp
-chmod 755 $$BUNDLE/resolve_codecs_kit.dvcp
+mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
+cp $(location :resolve_codecs_kit) \
+   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
 
 for f in $(locations @ffmpeg//:runtime_libs); do
 case $$f in
     *.so|*.so.*)
-        cp -Lf $$f $$BUNDLE/
+        # copy real .so to bundle directory
+        cp -Lf $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/
+        # create local symlink ex. libavcodec.so -> libavcodec.so.61
+        if [[ $$f == *.so ]]; then
+            BASENAME=$$(basename $$f)
+            SONAME=$$(readelf -d $$f | awk '/SONAME/ {print $$5}' | tr -d '[]')
+            if [ -n "$$SONAME" ]; then
+                ln -sf $$BASENAME $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/$$SONAME
+            fi
+        fi
         ;;
     esac
 done
+chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
 
-cd $$BUNDLE
-chmod 755 *.so* 2>/dev/null || true
-for versioned in *.so.[0-9]*; do
-    [ -f "$$versioned" ] || continue
-    base=$$(echo "$$versioned" | sed 's/\\.so\\.[0-9].*/\\.so/')
-    ln -sf "$$versioned" "$$base"
-done
-
-patchelf --set-rpath '$$ORIGIN' $$BUNDLE/resolve_codecs_kit.dvcp
-tar -czf $$OUT -C $$TMP resolve_codecs_kit.dvcp.bundle
+tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
 """
 
 # Script that fixes dynamic library references in the macOS plugin bundle.
