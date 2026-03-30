@@ -4,6 +4,13 @@
 
 #include "encoder_info.h"
 
+/// @brief Creates a VideoEncoderBackend instance for a given hardware acceleration type.
+///
+/// @param hwAcceleration Requested hardware acceleration type.
+/// @return std::unique_ptr<VideoEncoderBackend> Created backend instance.
+///
+/// @throws std::runtime_error if the requested hardware acceleration type
+///         is not supported.
 struct VideoEncoderBackendFactory {
   static std::unique_ptr<VideoEncoderBackend> create(HardwareAcceleration hwAcceleration);
 };
