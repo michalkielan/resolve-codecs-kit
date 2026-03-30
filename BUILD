@@ -1,6 +1,6 @@
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@rules_cc//cc:cc_import.bzl", "cc_import")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_shared_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
 package(default_visibility = ["//visibility:public"])
@@ -82,8 +82,8 @@ copy $(location :resolve_codecs_kit) bundle/resolve_codecs_kit.dvcp.bundle/Conte
 tar -czf $@ -C bundle resolve_codecs_kit.dvcp.bundle
 """
 
-cc_library(
-    name = "resolve_codecs_kit_lib",
+cc_binary(
+    name = "resolve_codecs_kit",
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
@@ -130,21 +130,7 @@ cc_library(
         "//conditions:default": [],
     }),
     includes = ["include"],
-    visibility = ["//visibility:public"],
-    deps = [
-        "//common",
-        "//logger",
-        "//wrapper",
-        "@ffmpeg",
-        "@scope_guard",
-    ],
-)
-
-cc_shared_library(
-    name = "resolve_codecs_kit",
-    # TODO: Rename here instead of genrule script
-    #shared_lib_name = "resolve_codecs_kit.dvcp",
-    user_link_flags = select({
+    linkopts = select({
         "@platforms//os:linux": [
             "-shared",
             "-Wl,-rpath,$$ORIGIN",
@@ -159,8 +145,15 @@ cc_shared_library(
         ],
         "//conditions:default": [],
     }),
+    linkstatic = False,
     visibility = ["//visibility:public"],
-    deps = [":resolve_codecs_kit_lib"],
+    deps = [
+        "//common",
+        "//logger",
+        "//wrapper",
+        "@ffmpeg",
+        "@scope_guard",
+    ],
 )
 
 cc_library(
