@@ -1,7 +1,13 @@
+// Based on / portions copied from: https://github.com/EdvinNilsson/ffmpeg_encoder_plugin
+// Licensed under GPLv3
+
 #pragma once
 
-#include <memory>
-
+#include "IOPluginDefs.h"
+#include "av_util.h"
+#include "encoder_info.h"
+#include "host_api.h"
+#include "ui_video_settings_controller.h"
 #include "wrapper/plugin_api.h"
 
 extern "C" {
@@ -9,51 +15,42 @@ extern "C" {
 #include <libavutil/imgutils.h>
 }
 
-using namespace IOPlugin;
+class VideoEncoderBackend;
 
-// fwd decl
-struct x264_t;
-struct x264_param_t;
-class UISettingsController;
-
-class X264Encoder : public IPluginCodecRef {
+class VideoEncoder : public IPluginCodecRef {
  public:
-  static const uint8_t kUUID[];
+  VideoEncoder(const EncoderInfo& encoderInfo);
+  ~VideoEncoder() = default;
 
- public:
-  X264Encoder();
-  ~X264Encoder();
-
-  static StatusCode registerCodecs(HostListRef* hostList);
-  static StatusCode getEncoderSettings(HostPropertyCollectionRef* hostProps,
-                                       HostListRef* hostSettings);
-
-  bool IsNeedNextPass() override {
-    return (isMultiPass_ && (passesDone_ < 2));
-  }
-
-  bool IsAcceptingFrame(int64_t p_PTS) override {
-    // accepts every frame in multipass, PTS is the frame number in track fps
-    // return false after all passes finished
-    return (isMultiPass_ && (passesDone_ < 3));
-  }
+  static StatusCode registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo);
+  static StatusCode getEncoderSettings(HostPropertyCollectionRef* values,
+                                       HostListRef* settingsList,
+                                       const EncoderInfo& encoderInfo);
 
  protected:
+  StatusCode DoInit(HostPropertyCollectionRef* properties) override;
+  StatusCode DoOpen(HostBufferRef* hostBuffer) override;
+  StatusCode DoProcess(HostBufferRef* hostBuffer) override;
   void DoFlush() override;
-  StatusCode DoInit(HostPropertyCollectionRef* p_pProps) override;
-  StatusCode DoOpen(HostBufferRef* p_pBuff) override;
-  StatusCode DoProcess(HostBufferRef* p_pBuff) override;
 
  private:
-  void SetupContext(bool p_IsFinalPass);
+  StatusCode sendOutputPacket();
+  StatusCode drainPackets();
+  StatusCode sendFrame(HostBufferRef* hostBuffer);
 
- private:
-  x264_t* context_;
-  int colorModel_;
-  std::unique_ptr<UISettingsController> uiSettingsController_;
-  HostCodecConfigCommon commonProps_;
+  std::unique_ptr<UIVideoSettingsController> uiSettingsController_{nullptr};
 
-  bool isMultiPass_;
-  uint32_t passesDone_;
-  StatusCode statusCode_;
+  uint32_t height_{};
+  uint32_t width_{};
+  uint32_t frameRateDen_{};
+  uint32_t frameRateNum_{};
+
+  const EncoderInfo& encoderInfo_{};
+  HostCodecConfigCommon commonProps_{};
+
+  AVPixelFormat pixelFormat_{};
+  UniqueAVCodecContext codecContext_{nullptr};
+  UniqueAVPacket packet_{nullptr};
+  UniqueAVFrame frame_{nullptr};
+  std::unique_ptr<VideoEncoderBackend> video_encoder_backend_;
 };

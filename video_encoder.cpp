@@ -1,745 +1,314 @@
+// Based on / portions copied from: https://github.com/EdvinNilsson/ffmpeg_encoder_plugin
+// Licensed under GPLv3
+
 #include "video_encoder.h"
 
-#include <assert.h>
-#include <cstring>
-#include <stdint.h>
-#include <vector>
+#include "av_util.h"
+#include "encoder_info.h"
+#include "logger/logger.h"
+#include "plugin_utils.h"
+#include "scoped_buffer_lock.h"
+#include "ui_video_settings_controller.h"
+#include "video_encoder_backend_factory.h"
+#include "wrapper/host_api.h"
 
-#include <algorithm>
-
-#include "x264.h"
-
-// NOTE: When creating a plugin for release, please generate a new Codec UUID in
-// order to prevent conflicts with other third-party plugins.
-const uint8_t X264Encoder::kUUID[] = {0x6a, 0x88, 0xe8, 0x42, 0xd8, 0xe4, 0x40, 0x4b,
-                                      0x17, 0x9e, 0xa4, 0x80, 0xfc, 0x90, 0xda, 0xb4};
-
-static std::string s_TmpFileName = "/tmp/x264_multipass.log";
-
-class UISettingsController {
- public:
-  UISettingsController() {
-    InitDefaults();
-  }
-
-  explicit UISettingsController(const HostCodecConfigCommon& commonProps) :
-    commonProps_{commonProps} {
-    InitDefaults();
-  }
-
-  ~UISettingsController() {}
-
-  void Load(IPropertyProvider* p_pValues) {
-    uint8_t val8 = 0;
-    p_pValues->GetUINT8("x264_reset", val8);
-    if (val8 != 0) {
-      *this = UISettingsController();
-      return;
-    }
-
-    p_pValues->GetINT32("x264_enc_preset", m_EncPreset);
-    p_pValues->GetINT32("x264_tune", m_Tune);
-    p_pValues->GetINT32("x264_profile", m_Profile);
-
-    p_pValues->GetINT32("x264_num_passes", m_NumPasses);
-    p_pValues->GetINT32("x264_q_mode", m_QualityMode);
-    p_pValues->GetINT32("x264_qp", m_QP);
-    p_pValues->GetINT32("x264_bitrate", m_BitRate);
-    p_pValues->GetString("x264_enc_markers", m_MarkerColor);
-  }
-
-  StatusCode Render(HostListRef* p_pSettingsList) {
-    StatusCode err = RenderGeneral(p_pSettingsList);
-    if (err != errNone) {
-      return err;
-    }
-
-    {
-      HostUIConfigEntryRef item("x264_separator");
-      item.MakeSeparator();
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to add a separator entry");
-        return errFail;
-      }
-    }
-
-    err = RenderQuality(p_pSettingsList);
-    if (err != errNone) {
-      return err;
-    }
-
-    {
-      HostUIConfigEntryRef item("x264_reset");
-      item.MakeButton("Reset");
-      item.SetTriggersUpdate(true);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate the button entry");
-        return errFail;
-      }
-    }
-
-    return errNone;
-  }
-
- private:
-  void InitDefaults() {
-    m_EncPreset = 1;
-    m_Tune = 1;
-    m_Profile = 0;
-    m_NumPasses = 1;
-    m_QualityMode = X264_RC_CQP;
-    m_QP = 25;
-    m_BitRate = 0;
-  }
-
-  StatusCode RenderGeneral(HostListRef* p_pSettingsList) {
-    if (0) {
-      HostUIConfigEntryRef item("x264_lbl_general");
-      item.MakeLabel("General Settings");
-
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate general label entry");
-        return errFail;
-      }
-    }
-
-    // Markers selection
-    if (commonProps_.GetContainer().size() >= 32) {
-      // plugin container in string "plugin_UUID:container_UUID" or
-      // "container_UUID" with UUID 32 characters or "mov", "mp4" etc if
-      // non-plugin container
-      HostUIConfigEntryRef item("x264_enc_markers");
-      item.MakeMarkerColorSelector("Chapter Marker", "Marker 1", m_MarkerColor);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate encoder preset UI entry");
-        assert(false);
-        return errFail;
-      }
-    }
-
-    // Preset combobox
-    {
-      HostUIConfigEntryRef item("x264_enc_preset");
-
-      std::vector<std::string> textsVec;
-      std::vector<int> valuesVec;
-
-      int32_t curVal = 1;
-      const char* const* pPresets = x264_preset_names;
-      while (*pPresets != 0) {
-        valuesVec.push_back(curVal++);
-        textsVec.push_back(*pPresets);
-        ++pPresets;
-      }
-
-      item.MakeComboBox("Encoder Preset", textsVec, valuesVec, m_EncPreset);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate encoder preset UI entry");
-        return errFail;
-      }
-    }
-
-    // Tune combobox
-    {
-      HostUIConfigEntryRef item("x264_tune");
-
-      std::vector<std::string> textsVec;
-      std::vector<int> valuesVec;
-
-      int32_t curVal = 1;
-      const char* const* pPresets = x264_tune_names;
-      while (*pPresets != 0) {
-        valuesVec.push_back(curVal++);
-        textsVec.push_back(*pPresets);
-        ++pPresets;
-      }
-
-      item.MakeComboBox("Tune", textsVec, valuesVec, m_Tune);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate tune UI entry");
-        return errFail;
-      }
-    }
-
-    // Profile combobox
-    {
-      HostUIConfigEntryRef item("x264_profile");
-
-      std::vector<std::string> textsVec;
-      std::vector<int> valuesVec;
-
-      textsVec.push_back("Auto");
-      valuesVec.push_back(3);
-      textsVec.push_back("Baseline");
-      valuesVec.push_back(1);
-      textsVec.push_back("Main");
-      valuesVec.push_back(2);
-      textsVec.push_back("High");
-      valuesVec.push_back(3);
-      textsVec.push_back("High 422");
-      valuesVec.push_back(4);
-
-      item.MakeComboBox("h264 Profile", textsVec, valuesVec, m_Profile);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate profile UI entry");
-        return errFail;
-      }
-    }
-
-    return errNone;
-  }
-
-  StatusCode RenderQuality(HostListRef* p_pSettingsList) {
-    if (0) {
-      HostUIConfigEntryRef item("x264_lbl_quality");
-      item.MakeLabel("Quality Settings");
-
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate quality label entry");
-        return errFail;
-      }
-    }
-
-    {
-      HostUIConfigEntryRef item("x264_num_passes");
-
-      std::vector<std::string> textsVec;
-      std::vector<int> valuesVec;
-
-      textsVec.push_back("1-Pass");
-      valuesVec.push_back(1);
-      textsVec.push_back("2-Pass");
-      valuesVec.push_back(2);
-
-      item.MakeComboBox("Passes", textsVec, valuesVec, m_NumPasses);
-      item.SetTriggersUpdate(true);
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate passes UI entry");
-        return errFail;
-      }
-    }
-
-    if (m_NumPasses < 2) {
-      HostUIConfigEntryRef item("x264_q_mode");
-
-      std::vector<std::string> textsVec;
-      std::vector<int> valuesVec;
-
-      textsVec.push_back("Constant Quality");
-      valuesVec.push_back(X264_RC_CQP);
-      textsVec.push_back("Constant Rate Factor");
-      valuesVec.push_back(X264_RC_CRF);
-
-      textsVec.push_back("Variable Rate");
-      valuesVec.push_back(X264_RC_ABR);
-
-      item.MakeRadioBox("Quality Control", textsVec, valuesVec, GetQualityMode());
-      item.SetTriggersUpdate(true);
-
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate quality UI entry");
-        return errFail;
-      }
-    }
-
-    {
-      HostUIConfigEntryRef item("x264_qp");
-      const char* pLabel = NULL;
-      if (m_QP < 17) {
-        pLabel = "(high)";
-      } else if (m_QP < 34) {
-        pLabel = "(medium)";
-      } else {
-        pLabel = "(low)";
-      }
-      item.MakeSlider("Factor", pLabel, m_QP, 1, 51, 25);
-      item.SetTriggersUpdate(true);
-      item.SetHidden((m_QualityMode == X264_RC_ABR) || (m_NumPasses > 1));
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate qp slider UI entry");
-        return errFail;
-      }
-    }
-
-    {
-      HostUIConfigEntryRef item("x264_bitrate");
-      item.MakeSlider("Bit Rate", "KBps", m_BitRate, 100, 3000, 1);
-      item.SetHidden((m_QualityMode != X264_RC_ABR) && (m_NumPasses < 2));
-
-      if (!item.IsSuccess() || !p_pSettingsList->Append(&item)) {
-        g_Log(logLevelError, "X264 Plugin :: Failed to populate bitrate slider UI entry");
-        return errFail;
-      }
-    }
-
-    return errNone;
-  }
-
- public:
-  int32_t GetNumPasses() {
-    return m_NumPasses;
-  }
-
-  const char* GetEncPreset() const {
-    return x264_preset_names[m_EncPreset];
-  }
-
-  const char* GetTune() const {
-    return x264_tune_names[m_Tune];
-  }
-
-  const char* GetProfile() const {
-    const char* pProfile = NULL;
-    switch (m_Profile) {
-    case 1:
-      pProfile = x264_profile_names[0];
-      break;
-    case 2:
-      pProfile = x264_profile_names[1];
-      break;
-    case 3:
-      pProfile = x264_profile_names[2];
-      break;
-    case 4:
-      pProfile = x264_profile_names[4];
-    default:
-      break;
-    }
-
-    return pProfile;
-  }
-
-  int32_t GetQualityMode() const {
-    return (m_NumPasses == 2) ? X264_RC_ABR : m_QualityMode;
-  }
-
-  int32_t GetQP() const {
-    return std::max<int>(0, m_QP);
-  }
-
-  int32_t GetBitRate() const {
-    return m_BitRate * 8;
-  }
-
-  const std::string& GetMarkerColor() const {
-    return m_MarkerColor;
-  }
-
- private:
-  HostCodecConfigCommon commonProps_;
-  std::string m_MarkerColor;
-  int32_t m_EncPreset;
-  int32_t m_Tune;
-  int32_t m_Profile;
-
-  int32_t m_NumPasses;
-  int32_t m_QualityMode;
-  int32_t m_QP;
-  int32_t m_BitRate;
-};
-
-StatusCode X264Encoder::getEncoderSettings(HostPropertyCollectionRef* hostProps,
-                                           HostListRef* hostSettings) {
-  HostCodecConfigCommon commonProps;
-  commonProps.Load(hostProps);
-
-  UISettingsController settings(commonProps);
-  settings.Load(hostProps);
-
-  return settings.Render(hostSettings);
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavutil/error.h>
+#include <libavutil/mem.h>
+#include <libavutil/opt.h>
 }
 
-StatusCode X264Encoder::registerCodecs(HostListRef* hostList) {
-  // add x264 encoder
-  HostPropertyCollectionRef codecInfo;
+#include <cstring>
+#include <experimental/scope>
+
+constexpr const int16_t kColorMatrixDefault = 1;
+constexpr const int16_t kColorPrimariesDefault = 1;
+constexpr const int16_t kTransferFunctionDefault = 1;
+
+constexpr const uint8_t kVideoRange{0};
+constexpr const uint8_t kFullRange{1};
+constexpr const std::array<uint8_t, 2> kDataRange{kVideoRange, kFullRange};
+
+VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
+  encoderInfo_{encoderInfo},
+  video_encoder_backend_{
+      VideoEncoderBackendFactory::create(encoderInfo_.videoInfo().hwAcceleration)} {}
+
+StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* properties) {
+  return StatusCode::errNone;
+}
+
+StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
+  HostPropertyCollectionRef codecInfo{};
   if (!codecInfo.IsValid()) {
-    return errAlloc;
+    return StatusCode::errAlloc;
   }
 
-  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, X264Encoder::kUUID, 16);
+  LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
+  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
+                        encoderInfo.uuid.size());
 
-  const char* pCodecName = "x264 (resolve-codecs-kit)";
-  codecInfo.SetProperty(pIOPropName, propTypeString, pCodecName, strlen(pCodecName));
+  codecInfo.SetProperty(pIOPropGroup, propTypeString, encoderInfo.codecGroup.data(),
+                        encoderInfo.codecGroup.size());
 
-  const char* pCodecGroup = "resolve-codecs-kit";
-  codecInfo.SetProperty(pIOPropGroup, propTypeString, pCodecGroup, strlen(pCodecGroup));
+  codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
+                        encoderInfo.codecName.size());
 
-  uint32_t val = 'avc1';
-  codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &val, 1);
+  codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, 1);
 
-  val = mediaVideo;
-  codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &val, 1);
+  uint32_t mediaVideo = MediaType::mediaVideo;
+  codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaVideo, 1);
 
-  val = dirEncode;
-  codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &val, 1);
+  uint32_t direction = CodecDirection::dirEncode;
+  codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, 1);
 
-  val = clrUYVY;
-  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &val, 1);
+  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &encoderInfo.videoInfo().colorModel, 1);
+  codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &encoderInfo.videoInfo().hSubsampling,
+                        1);
+  codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8, &encoderInfo.videoInfo().vSubsampling,
+                        1);
 
-  // Optionally enable both Data Ranges, Video will be default for "Auto" thus
-  // "0" value goes first
-  std::vector<uint8_t> dataRangeVec;
-  dataRangeVec.push_back(0);
-  dataRangeVec.push_back(1);
-  codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, dataRangeVec.data(), dataRangeVec.size());
+  codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, kDataRange.data(),
+                        static_cast<int>(kDataRange.size()));
 
-  uint8_t hSampling = 2;
-  uint8_t vSampling = 1;
-  codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &hSampling, 1);
-  codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8, &vSampling, 1);
-
-  val = 8;
+  int val = 8;
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &val, 1);
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &val, 1);
 
-  const uint32_t temp = 0;
+  uint32_t temp = 0;
   codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temp, 1);
 
-  const uint8_t fieldSupport = (fieldProgressive | fieldTop | fieldBottom);
+  uint8_t fieldSupport = fieldProgressive | fieldTop | fieldBottom;
   codecInfo.SetProperty(pIOPropFieldOrder, propTypeUInt8, &fieldSupport, 1);
 
-  // fill supported containers, would one need the plugin container to handle
-  // the encoding internally, just create a dummy passthrough codec which will
-  // pass the buffer for output unchanged but if nothing extraordinary is
-  // required let Resolve trigger the codec encode function and pass the output
-  // buffer to the writer
-  std::vector<std::string> containerVec;
-  containerVec.push_back("mp4");
-  containerVec.push_back("mov");
-  containerVec.push_back("ad903d5702f24ac19dde8faca3488051");
-  std::string valStrings;
-  for (size_t i = 0; i < containerVec.size(); ++i) {
-    valStrings.append(containerVec[i]);
-    if (i < (containerVec.size() - 1)) {
-      valStrings.append(1, '\0');
-    }
-  }
+  uint8_t threadSafe = 1;
+  codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &threadSafe, 1);
 
-  codecInfo.SetProperty(pIOPropContainerList, propTypeString, valStrings.c_str(),
-                        valStrings.size());
+  codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration, 1);
 
-  if (!hostList->Append(&codecInfo)) {
+  const std::string supportedContainers =
+      makeSupportedContainersString(encoderInfo.supportedContainers);
+
+  codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
+                        static_cast<int>(supportedContainers.size()));
+
+  if (!codecList->Append(&codecInfo)) {
     return errFail;
   }
 
   return errNone;
 }
 
-X264Encoder::X264Encoder() :
-  context_(0), colorModel_(-1), isMultiPass_(false), passesDone_(0), statusCode_(errNone) {}
+StatusCode VideoEncoder::getEncoderSettings(HostPropertyCollectionRef* properties,
+                                            HostListRef* settingsList,
+                                            const EncoderInfo& encoderInfo) {
+  HostCodecConfigCommon commonProps{};
+  commonProps.Load(properties);
 
-X264Encoder::~X264Encoder() {
-  if (context_) {
-    x264_encoder_close(context_);
-    context_ = 0;
-  }
+  UIVideoSettingsController settings{{}, encoderInfo};
+  settings.load(properties);
+
+  return settings.render(settingsList);
 }
 
-void X264Encoder::DoFlush() {
-  if (statusCode_ != errNone) {
-    return;
-  }
+StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
+  commonProps_.Load(hostBuffer);
 
-  StatusCode sts = DoProcess(NULL);
-  while (sts == errNone) {
-    sts = DoProcess(NULL);
-  }
+  uiSettingsController_ = std::make_unique<UIVideoSettingsController>(commonProps_, encoderInfo_);
+  uiSettingsController_->load(hostBuffer);
 
-  ++passesDone_;
+  int16_t colorMatrix = kColorMatrixDefault;
+  hostBuffer->SetProperty(pIOColorMatrix, propTypeInt16, &colorMatrix, 1);
 
-  if (!isMultiPass_ || (passesDone_ > 1)) {
-    // no need to do anything
-    return;
-  }
+  int16_t colorPrimaries = kColorPrimariesDefault;
+  hostBuffer->SetProperty(pIOPropColorPrimaries, propTypeInt16, &colorPrimaries, 1);
 
-  if (passesDone_ == 1) {
-    // setup new pass
-    SetupContext(true /* isFinalPass */);
-  }
-}
-
-StatusCode X264Encoder::DoInit(HostPropertyCollectionRef* p_pProps) {
-  // fill average frame size if have byte rate
-  uint32_t val = clrUYVY;
-  p_pProps->SetProperty(pIOPropColorModel, propTypeUInt32, &val, 1);
-
-  uint8_t hSampling = 2;
-  uint8_t vSampling = 1;
-  p_pProps->SetProperty(pIOPropHSubsampling, propTypeUInt8, &hSampling, 1);
-  p_pProps->SetProperty(pIOPropVSubsampling, propTypeUInt8, &vSampling, 1);
-
-  return errNone;
-}
-
-void X264Encoder::SetupContext(bool p_IsFinalPass) {
-  if (context_) {
-    x264_encoder_close(context_);
-    context_ = 0;
-  }
-
-  x264_param_t param;
-
-  const char* pProfile = uiSettingsController_->GetProfile();
-  colorModel_ =
-      (((pProfile != NULL) && (strcmp(pProfile, "high422") == 0)) ? X264_CSP_UYVY : X264_CSP_NV12);
-
-  x264_param_default_preset(&param, uiSettingsController_->GetEncPreset(),
-                            uiSettingsController_->GetTune());
-  param.i_csp = colorModel_;
-  param.i_width = commonProps_.GetWidth();
-  param.i_height = commonProps_.GetHeight();
-  param.b_vfr_input = 0;
-  param.i_bitdepth = 8;
-  param.i_bframe = 2;
-  param.i_bframe_adaptive = X264_B_ADAPT_NONE;
-  param.i_bframe_pyramid = X264_B_PYRAMID_NORMAL;
-  param.b_open_gop = 1;
-  param.i_keyint_max = 12;
-  param.i_fps_num = commonProps_.GetFrameRateNum();
-  param.i_fps_den = commonProps_.GetFrameRateDen();
-  param.b_repeat_headers = 0;
-  param.b_annexb = 0;
-  param.b_stitchable = 1;
-  param.vui.b_fullrange = commonProps_.IsFullRange();
-
-  if (strcmp(pProfile, "baseline") != 0) {
-    const uint8_t fieldOrder = commonProps_.GetFieldOrder();
-    param.b_interlaced = ((fieldOrder == fieldTop) || (fieldOrder == fieldBottom));
-  }
-
-  param.rc.i_rc_method = uiSettingsController_->GetQualityMode();
-  if (!isMultiPass_ && (param.rc.i_rc_method != X264_RC_ABR)) {
-    const int qp = uiSettingsController_->GetQP();
-
-    param.rc.i_qp_constant = qp;
-    param.rc.f_rf_constant = std::min<int>(50, qp);
-    param.rc.f_rf_constant_max = std::min<int>(51, qp + 5);
-  } else if (param.rc.i_rc_method == X264_RC_ABR) {
-    param.rc.i_bitrate = uiSettingsController_->GetBitRate();
-    param.rc.i_vbv_buffer_size = uiSettingsController_->GetBitRate();
-    param.rc.i_vbv_max_bitrate = uiSettingsController_->GetBitRate();
-  }
-
-  if (isMultiPass_) {
-    if (p_IsFinalPass && (passesDone_ > 0)) {
-      param.rc.b_stat_read = 1;
-      param.rc.b_stat_write = 0;
-      x264_param_apply_fastfirstpass(&param);
-    } else if (!p_IsFinalPass) {
-      param.rc.b_stat_read = 0;
-      param.rc.b_stat_write = 1;
-    }
-
-    param.rc.psz_stat_out = &s_TmpFileName[0];
-    param.rc.psz_stat_in = &s_TmpFileName[0];
-  }
-
-  if (pProfile != NULL) {
-    int resCode = x264_param_apply_profile(&param, pProfile);
-    if (resCode != 0) {
-      statusCode_ = errFail;
-      return;
-    }
-  }
-
-  context_ = x264_encoder_open(&param);
-  statusCode_ = ((context_ != NULL) ? errNone : errFail);
-}
-
-StatusCode X264Encoder::DoOpen(HostBufferRef* p_pBuff) {
-  assert(context_ == NULL);
-
-  commonProps_.Load(p_pBuff);
-
-  const std::string& path = commonProps_.GetPath();
-  if (!path.empty()) {
-    s_TmpFileName = path;
-    s_TmpFileName.append(".pass.log");
-  } else {
-    s_TmpFileName = "/tmp/x264_multipass.log";
-  }
-
-  uiSettingsController_.reset(new UISettingsController(commonProps_));
-  uiSettingsController_->Load(p_pBuff);
+  int16_t transferFunction = kTransferFunctionDefault;
+  hostBuffer->SetProperty(pIOTransferCharacteristics, propTypeInt16, &transferFunction, 1);
 
   uint8_t isMultiPass = 0;
-  if (uiSettingsController_->GetNumPasses() == 2) {
-    isMultiPass_ = true;
-    isMultiPass = 1;
+  hostBuffer->SetProperty(pIOPropMultiPass, propTypeUInt8, &isMultiPass, 1);
+
+  width_ = commonProps_.GetWidth();
+  height_ = commonProps_.GetHeight();
+  frameRateNum_ = commonProps_.GetFrameRateNum();
+  frameRateDen_ = commonProps_.GetFrameRateDen();
+  pixelFormat_ = static_cast<AVPixelFormat>(encoderInfo_.videoInfo().pixelFormat);
+
+  const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
+  if (!codec) {
+    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName);
+    return StatusCode::errNoCodec;
   }
 
-  // @TODO: Need to fill maximum output size pIOPropInitFrameBytes if know or
-  // otherwise can be larger than an image
-  StatusCode sts = p_pBuff->SetProperty(pIOPropMultiPass, propTypeUInt8, &isMultiPass, 1);
-  if (sts != errNone) {
-    return sts;
+  codecContext_.reset(avcodec_alloc_context3(codec));
+  if (codecContext_ == nullptr) {
+    LogWithContext(logLevelError, "Could not allocate AVCodecContext");
+    return StatusCode::errFail;
   }
 
-  // setup context for cookie
-  SetupContext(true /* isFinalPass */);
-  if (statusCode_ != errNone) {
-    return statusCode_;
+  codecContext_->width = static_cast<int>(width_);
+  codecContext_->height = static_cast<int>(height_);
+  codecContext_->time_base = {static_cast<int>(frameRateDen_), static_cast<int>(frameRateNum_)};
+  codecContext_->framerate = {static_cast<int>(frameRateNum_), static_cast<int>(frameRateDen_)};
+  codecContext_->thread_count = 0;
+  codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+
+  video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_);
+  video_encoder_backend_->init(codecContext_, width_, height_, pixelFormat_);
+
+  const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to open encoder context. {}", avMakeErrorString(ret));
+    return StatusCode::errNoCodec;
   }
 
-  x264_nal_t* pNals = 0;
-  int numNals = 0;
-  int hdrBytes = x264_encoder_headers(context_, &pNals, &numNals);
-  if (hdrBytes > 0) {
-    std::vector<uint8_t> cookie;
-    for (int i = 0; i < numNals; ++i) {
-      if (pNals[i].i_type == NAL_SEI) {
-        continue;
-      }
+  packet_.reset(av_packet_alloc());
 
-      pNals[i].p_payload[0] = 0;
-      pNals[i].p_payload[1] = 0;
-      pNals[i].p_payload[2] = 0;
-      pNals[i].p_payload[3] = 1;
-      cookie.insert(cookie.end(), pNals[i].p_payload, pNals[i].p_payload + pNals[i].i_payload);
-    }
+  frame_.reset(av_frame_alloc());
+  if (frame_ == nullptr) {
+    LogWithContext(logLevelError, "Failed to allocate frame");
+    return StatusCode::errAlloc;
+  };
+  frame_->format = pixelFormat_;
+  frame_->width = static_cast<int>(width_);
+  frame_->height = static_cast<int>(height_);
 
-    if (!cookie.empty()) {
-      p_pBuff->SetProperty(pIOPropMagicCookie, propTypeUInt8, &cookie[0], cookie.size());
-      uint32_t fourCC = 0;
-      p_pBuff->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
-    }
+  av_image_fill_linesizes(frame_->linesize, pixelFormat_, static_cast<int>(width_));
+
+  if (codecContext_->extradata != nullptr && codecContext_->extradata_size != 0) {
+    hostBuffer->SetProperty(pIOPropMagicCookie, propTypeUInt8, codecContext_->extradata,
+                            codecContext_->extradata_size);
   }
+  const uint32_t fourCC = encoderInfo_.fourCC == kAvc1FourCc ? kAvcCFourCc : 0;
+  hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
 
-  uint32_t temporal = 2;
-  p_pBuff->SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporal, 1);
+  const uint32_t temporal = codecContext_->has_b_frames;
+  hostBuffer->SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporal, 1);
 
-  if (isMultiPass) {
-    SetupContext(false /* isFinalPass */);
-    if (statusCode_ != errNone) {
-      return statusCode_;
-    }
-  }
-
-  return errNone;
+  return StatusCode::errNone;
 }
 
-StatusCode X264Encoder::DoProcess(HostBufferRef* p_pBuff) {
-  if (statusCode_ != errNone) {
-    return statusCode_;
+StatusCode VideoEncoder::sendOutputPacket() {
+  auto packetGuard = std::experimental::scope_exit([this] { av_packet_unref(packet_.get()); });
+
+  HostBufferRef outBuf{/*IsPinned=*/false};
+  if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
+    LogWithContext(logLevelError, "Failed to resize output buffer");
+    return StatusCode::errAlloc;
   }
 
-  const int numDelayedFrames = x264_encoder_delayed_frames(context_);
-  if (((p_pBuff == NULL) || !p_pBuff->IsValid()) && (numDelayedFrames == 0)) {
-    return errMoreData;
-  }
-
-  x264_picture_t outPic;
-  x264_picture_init(&outPic);
-  x264_nal_t* pNals = 0;
-  int numNals = 0;
-  int bytes = 0;
-  int64_t pts = -1;
-  if ((p_pBuff == NULL) || !p_pBuff->IsValid()) {
-    // flushing
-    bytes = x264_encoder_encode(context_, &pNals, &numNals, 0, &outPic);
-  } else {
-    char* pBuf = NULL;
-    size_t bufSize = 0;
-    if (!p_pBuff->LockBuffer(&pBuf, &bufSize)) {
-      g_Log(logLevelError, "X264 Plugin :: Failed to lock the buffer");
-      return errFail;
+  char* outBufPtr{nullptr};
+  size_t outBufSize{0};
+  {
+    ScopedBufferLock outBufLocked{&outBuf, &outBufPtr, &outBufSize};
+    if (!outBufLocked.isLocked()) {
+      LogWithContext(logLevelError, "Failed to lock the output buffer");
+      return StatusCode::errAlloc;
     }
 
-    if (pBuf == NULL || bufSize == 0) {
-      g_Log(logLevelError, "X264 Plugin :: No data to encode");
-      p_pBuff->UnlockBuffer();
-      return errUnsupported;
+    if (outBufSize < static_cast<size_t>(packet_->size)) [[unlikely]] {
+      LogWithContext(logLevelError, "Failed to copy output buffer");
+      return StatusCode::errAlloc;
     }
-
-    uint32_t width = 0;
-    uint32_t height = 0;
-    if (!p_pBuff->GetUINT32(pIOPropWidth, width) || !p_pBuff->GetUINT32(pIOPropHeight, height)) {
-      g_Log(logLevelError, "X264 Plugin :: Width/Height not set when encoding the frame");
-      return errNoParam;
-    }
-
-    if (!p_pBuff->GetINT64(pIOPropPTS, pts)) {
-      g_Log(logLevelError, "X264 Plugin :: PTS not set when encoding the frame");
-      return errNoParam;
-    }
-
-    x264_picture_t inPic;
-    x264_picture_init(&inPic);
-    inPic.i_pts = pts;
-    inPic.img.plane[1] = 0;
-    inPic.img.plane[2] = 0;
-    inPic.img.plane[3] = 0;
-    inPic.img.i_csp = colorModel_;
-    if (colorModel_ == X264_CSP_UYVY) {
-      inPic.img.i_plane = 1;
-      inPic.img.i_stride[0] = width * 2;
-      inPic.img.plane[0] = reinterpret_cast<uint8_t*>(const_cast<char*>(pBuf));
-      bytes = x264_encoder_encode(context_, &pNals, &numNals, &inPic, &outPic);
-      p_pBuff->UnlockBuffer();
-    } else {
-      // repack
-      std::vector<uint8_t> yPlane;
-      yPlane.reserve(width * height);
-      std::vector<uint8_t> uvPlane;
-      uvPlane.reserve(width * height / 2);
-      const uint8_t* pSrc = reinterpret_cast<uint8_t*>(const_cast<char*>(pBuf));
-
-      for (int h = 0; h < height; ++h) {
-        for (int w = 0; w < width; w += 2) {
-          yPlane.push_back(pSrc[1]);
-          yPlane.push_back(pSrc[3]);
-          if ((h % 2) == 0) {
-            uvPlane.push_back(pSrc[0]);
-            uvPlane.push_back(pSrc[2]);
-          }
-
-          pSrc += 4;
-        }
-      }
-
-      p_pBuff->UnlockBuffer();
-
-      inPic.img.i_plane = 2;
-      inPic.img.i_stride[0] = width;
-      inPic.img.plane[0] = yPlane.data();
-      inPic.img.i_stride[1] = width;
-      inPic.img.plane[1] = uvPlane.data();
-      bytes = x264_encoder_encode(context_, &pNals, &numNals, &inPic, &outPic);
-    }
+    std::memcpy(outBufPtr, packet_->data, packet_->size);
   }
 
-  if (bytes < 0) {
-    return errFail;
-  } else if (bytes == 0) {
-    return errMoreData;
-  } else if (isMultiPass_ && (passesDone_ == 0)) {
-    return errNone;
-  }
-
-  // fill the out buffer and info
-  HostBufferRef outBuf(false);
-  if (!outBuf.IsValid() || !outBuf.Resize(bytes)) {
-    return errAlloc;
-  }
-
-  char* pOutBuf = NULL;
-  size_t outBufSize = 0;
-  if (!outBuf.LockBuffer(&pOutBuf, &outBufSize)) {
-    return errAlloc;
-  }
-
-  assert(outBufSize == bytes);
-
-  memcpy(pOutBuf, pNals[0].p_payload, bytes);
-
-  int64_t ts = outPic.i_pts;
-  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &ts, 1);
-
-  ts = outPic.i_dts;
-  outBuf.SetProperty(pIOPropDTS, propTypeInt64, &ts, 1);
-
-  uint8_t isKeyFrame = IS_X264_TYPE_I(outPic.i_type) ? 1 : 0;
+  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packet_->pts, 1);
+  outBuf.SetProperty(pIOPropDTS, propTypeInt64, &packet_->dts, 1);
+  const uint8_t isKeyFrame = packet_->flags & AV_PKT_FLAG_KEY ? 1 : 0;
   outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, 1);
 
-  return m_pCallback->SendOutput(&outBuf);
+  m_pCallback->SendOutput(&outBuf);
+  return StatusCode::errNone;
+}
+
+StatusCode VideoEncoder::drainPackets() {
+  while (true) {
+    const int ret = avcodec_receive_packet(codecContext_.get(), packet_.get());
+
+    if (ret == AVERROR(EAGAIN)) {
+      return StatusCode::errMoreData;
+    }
+    if (ret == AVERROR_EOF) {
+      av_packet_unref(packet_.get());
+      return StatusCode::errNone;
+    }
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to read encoded data. {}", avMakeErrorString(ret));
+      av_packet_unref(packet_.get());
+      return StatusCode::errFail;
+    }
+
+    const auto status = sendOutputPacket();
+    if (status != StatusCode::errNone) {
+      return status;
+    }
+  }
+}
+
+StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
+  if (hostBuffer == nullptr || !hostBuffer->IsValid()) {
+    const int ret = avcodec_send_frame(codecContext_.get(), nullptr);
+
+    if (ret == AVERROR(EAGAIN)) {
+      return drainPackets();
+    }
+
+    if (ret < 0 && ret != AVERROR_EOF) {
+      LogWithContext(logLevelError, "Failed to send flush frame. {}", avMakeErrorString(ret));
+      return StatusCode::errFail;
+    }
+    return StatusCode::errNone;
+  }
+
+  char* buffer{nullptr};
+  size_t bufSize{0};
+  ScopedBufferLock bufferLocked{hostBuffer, &buffer, &bufSize};
+  if (!bufferLocked.isLocked()) {
+    LogWithContext(logLevelError, "Failed to lock the buffer");
+    return StatusCode::errFail;
+  }
+
+  if (hostBuffer == nullptr || bufSize == 0) {
+    LogWithContext(logLevelError, "No data to encode");
+    return StatusCode::errUnsupported;
+  }
+
+  uint32_t width{}, height{};
+  if (!hostBuffer->GetUINT32(pIOPropWidth, width) ||
+      !hostBuffer->GetUINT32(pIOPropHeight, height)) {
+    LogWithContext(logLevelError, "Width/height not set when encoding the frame");
+    return StatusCode::errNoParam;
+  }
+
+  const int ret = av_image_fill_pointers(frame_->data, pixelFormat_, static_cast<int>(height),
+                                         reinterpret_cast<uint8_t*>(buffer), frame_->linesize);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to populate the frame");
+    return StatusCode::errFail;
+  }
+
+  int64_t pts{};
+  if (!hostBuffer->GetINT64(pIOPropPTS, pts)) {
+    LogWithContext(logLevelError, "PTS not set when encoding the frame");
+    return StatusCode::errNoParam;
+  }
+  return video_encoder_backend_->sendFrame(codecContext_, frame_.get(), pts);
+}
+
+StatusCode VideoEncoder::DoProcess(HostBufferRef* hostBuffer) {
+  const auto status = sendFrame(hostBuffer);
+  if (status != StatusCode::errNone) {
+    return status;
+  }
+  return drainPackets();
+}
+
+void VideoEncoder::DoFlush() {
+  const StatusCode status = DoProcess(nullptr);
+  if (status != StatusCode::errNone) {
+    LogWithContext(logLevelError, "Flush failed with status {}", static_cast<int>(status));
+  }
 }

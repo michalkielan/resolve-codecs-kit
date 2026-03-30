@@ -3,16 +3,90 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <string>
 #include <string_view>
 #include <variant>
 
 #include "common/constants.h"
 
-enum class AudioEncoderCodecType { Aac, FdkAac, AacAt, Unknown };
+/// @brief Type of audio sample format.
+enum class AudioSampleFormat {
+  /// Planar format.
+  FloatPlanar,
 
-enum class AudioSampleFormat { FloatPlanar, Int16Interleaved };
+  /// Interleaved format.
+  Int16Interleaved
+};
 
-struct VideoEncoderExtra {};
+/// @brief Type of audio encoder codec.
+enum class AudioEncoderCodecType {
+  /// Native AAC encoder
+  Aac,
+
+  /// Fraunhofer FDK AAC encoder
+  FdkAac,
+
+  /// AudioToolbox AAC encoder
+  AacAt,
+
+  /// Unknown or unsupported codec
+  Unknown
+};
+
+/// @brief Type of video encoder codec.
+enum class VidoeEncoderCodecType {
+  /// libx264 H.264 encoder
+  X264,
+
+  /// Unknown or unsupported codec
+  Unknown
+};
+
+constexpr const uint32_t kAvc1FourCc{'avc1'};
+constexpr const uint32_t kAvcCFourCc{'avcC'};
+constexpr const uint32_t kAv01FourCc{'av01'};
+
+/// @brief Hardware acceleration backend used for encoding.
+enum class HardwareAcceleration {
+  /// Software encoding, no hardware acceleration
+  None,
+
+  /// VA-API hardware acceleration (Intel/AMD on Linux)
+  Vaapi,
+
+  /// NVENC hardware acceleration (Nvidia)
+  Nvenc
+};
+
+/// @brief Extra parameters specific to a video encoder.
+struct VideoEncoderExtra {
+  /// @brief Hardware acceleration backend to use for this encoder.
+  HardwareAcceleration hwAcceleration{};
+
+  /// @brief Pixel format used by the encoder (e.g. AV_PIX_FMT_NV12 = 42).
+  int pixelFormat{};
+
+  /// @brief Color model used by the encoder (e.g. clrNV12 = 42).
+  uint32_t colorModel{};
+
+  /// @brief Horizontal chroma subsampling factor.
+  uint8_t hSubsampling{};
+
+  /// @brief Vertical chroma subsampling factor.
+  uint8_t vSubsampling{};
+
+  /// @brief Bitmask of supported quality modes (e.g. CQP | VBR).
+  int32_t qualityModes{};
+
+  /// @brief QP range: {min, default, max}.
+  std::array<uint8_t, 3> qp;
+
+  /// @brief Available encoder presets as index-name pairs.
+  std::span<const std::string_view> presets{};
+
+  /// @brief Index of the default preset within the presets span.
+  int defaultPreset{};
+};
 
 struct AudioEncoderExtra {
   /// Default audio bitrate in bits per second.

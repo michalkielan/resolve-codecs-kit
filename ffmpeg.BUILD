@@ -7,7 +7,6 @@ filegroup(
 
 configure_make(
     name = "ffmpeg",
-    lib_source = ":sources",
     configure_options = [
         "--disable-debug",
         "--disable-doc",
@@ -21,12 +20,19 @@ configure_make(
         "--disable-autodetect",
         "--disable-programs",
     ] + select({
-    "@platforms//os:macos": [
-        "--enable-audiotoolbox",
-        "--enable-encoder=aac_at",
-    ],
-    "//conditions:default": [],
-}),
+        "@platforms//os:macos": [
+            "--enable-audiotoolbox",
+            "--enable-encoder=aac_at",
+        ],
+        "@platforms//os:linux": [
+            "--enable-encoder=av1_vaapi",
+            "--enable-encoder=h264_vaapi",
+            "--enable-encoder=hevc_vaapi",
+            "--enable-libdrm",
+            "--enable-vaapi",
+        ],
+        "//conditions:default": [],
+    }),
     env = select({
         "@platforms//os:macos": {
             # PKG_CONFIG_PATH tells pkg-config where to find .pc files for dependencies
@@ -42,6 +48,7 @@ configure_make(
         },
         "//conditions:default": {},
     }),
+    lib_source = ":sources",
     out_shared_libs = select({
         "@platforms//os:macos": [
             "libavcodec.dylib",
@@ -73,7 +80,7 @@ configure_make(
     #        install_name_tool -id @loader_path/$$(basename $$lib) $$lib
     #    done
     #""",
-   postfix_script = """
+    postfix_script = """
         for lib in $$INSTALLDIR/lib/*.dylib; do
             install_name_tool -id @rpath/$$(basename $$lib) $$lib 2>/dev/null || true
             for dep in $$(otool -L $$lib | awk 'NR>1 {print $$1}' | grep 'ffmpeg'); do
@@ -81,13 +88,13 @@ configure_make(
                 install_name_tool -change $$dep $$newname $$lib 2>/dev/null || true
             done
         done
-    """, 
+    """,
+    visibility = ["//visibility:public"],
     deps = [
         "@fdk_aac",
         #"@opus",
         "@x264",
     ],
-    visibility = ["//visibility:public"],
 )
 
 filegroup(

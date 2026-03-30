@@ -1,0 +1,184 @@
+#include "ui_video_settings_controller.h"
+
+#include "IOPluginDefs.h"
+#include "logger/logger.h"
+
+UIVideoSettingsController::UIVideoSettingsController(const EncoderInfo& encoderInfo) :
+  encoderInfo_{encoderInfo} {
+  initDefaults();
+}
+
+UIVideoSettingsController::UIVideoSettingsController(const HostCodecConfigCommon& commonProps,
+                                                     const EncoderInfo& encoderInfo) :
+  commonProps_{commonProps}, encoderInfo_{encoderInfo} {
+  initDefaults();
+}
+
+void UIVideoSettingsController::load(IPropertyProvider* values) {
+  uint8_t reset = 0;
+  values->GetUINT8(makeConfigEntryName("reset").c_str(), reset);
+  if (reset != 0) {
+    *this = UIVideoSettingsController(encoderInfo_);
+    return;
+  }
+
+  int32_t qualityMode = 0;
+  values->GetINT32(qualityModeId_.c_str(), qualityMode);
+  qualityMode_ = static_cast<QualityMode>(qualityMode);
+  setFirstSupportedQualityMode();
+
+  values->GetINT32(qpId_.c_str(), qp_);
+  values->GetINT32(bitrateId_.c_str(), bitRate_);
+  values->GetINT32(presetId_.c_str(), preset_);
+}
+
+StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
+  StatusCode err = renderQuality(settingsList);
+  if (err != errNone) {
+    return err;
+  }
+
+  {
+    HostUIConfigEntryRef item(makeConfigEntryName("reset"));
+    item.MakeButton("Reset");
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate the button entry");
+      return errFail;
+    }
+  }
+
+  return errNone;
+}
+
+void UIVideoSettingsController::initDefaults() {
+  qualityMode_ = QualityMode::CRF;
+  setFirstSupportedQualityMode();
+
+  qp_ = encoderInfo_.videoInfo().qp[1];
+  bitRate_ = 6000;
+  preset_ = encoderInfo_.videoInfo().defaultPreset;
+
+  qualityModeId_ = makeConfigEntryName("q_mode");
+  qpId_ = makeConfigEntryName("qp");
+  bitrateId_ = makeConfigEntryName("bitrate");
+  presetId_ = makeConfigEntryName("preset");
+}
+
+void UIVideoSettingsController::setFirstSupportedQualityMode() {
+  if (!(static_cast<int32_t>(qualityMode_) & encoderInfo_.videoInfo().qualityModes)) {
+    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF))
+      qualityMode_ = QualityMode::CRF;
+    else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP))
+      qualityMode_ = QualityMode::CQP;
+    else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR))
+      qualityMode_ = QualityMode::VBR;
+  }
+}
+
+StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) const {
+  {
+    HostUIConfigEntryRef item(presetId_);
+
+    std::vector<std::string> textsVec;
+    std::vector<int> valuesVec;
+
+    for (int i = 0; i < encoderInfo_.videoInfo().presets.size(); i++) {
+      valuesVec.push_back(i);
+      textsVec.emplace_back(encoderInfo_.videoInfo().presets[i]);
+    }
+
+    item.MakeComboBox("Encoder Preset", textsVec, valuesVec, preset_);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate encoder preset UI entry");
+      return errFail;
+    }
+  }
+
+  {
+    HostUIConfigEntryRef item(qualityModeId_);
+
+    std::vector<std::string> textsVec;
+    std::vector<int32_t> valuesVec;
+
+    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) {
+      textsVec.emplace_back("Constant Rate Factor");
+      valuesVec.push_back(asInt(QualityMode::CRF));
+    }
+
+    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) {
+      textsVec.emplace_back("Constant Quality");
+      valuesVec.push_back(asInt(QualityMode::CQP));
+    }
+
+    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) {
+      textsVec.emplace_back("Variable Rate");
+      valuesVec.push_back(asInt(QualityMode::VBR));
+    }
+
+    int32_t qualityMode = asInt(qualityMode_);
+    item.MakeRadioBox("Quality Control", textsVec, valuesVec, qualityMode);
+    item.SetTriggersUpdate(true);
+
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate quality UI entry");
+      return errFail;
+    }
+  }
+
+  {
+    HostUIConfigEntryRef item{qpId_};
+    std::string label{};
+    if (encoderInfo_.videoInfo().hwAcceleration == HardwareAcceleration::Nvenc && qp_ == 0) {
+      label = "(automatic)";
+    } else if (qp_ < encoderInfo_.videoInfo().qp[2] / 3) {
+      label = "(high)";
+    } else if (qp_ < encoderInfo_.videoInfo().qp[2] * 2 / 3) {
+      label = "(medium)";
+    } else {
+      label = "(low)";
+    }
+    item.MakeSlider("Factor", label, qp_, encoderInfo_.videoInfo().qp[0],
+                    encoderInfo_.videoInfo().qp[2], encoderInfo_.videoInfo().qp[1]);
+    item.SetTriggersUpdate(true);
+    item.SetHidden(qualityMode_ == QualityMode::VBR);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      g_Log(logLevelError, "FFmpeg Plugin :: Failed to populate qp slider UI entry");
+      return errFail;
+    }
+  }
+
+  {
+    HostUIConfigEntryRef item{bitrateId_};
+    item.MakeSlider("Bit Rate", "kb/s", bitRate_, 100, 100000, 1);
+    item.SetHidden(qualityMode_ != QualityMode::VBR);
+
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      g_Log(logLevelError, "FFmpeg Plugin :: Failed to populate bitrate slider UI entry");
+      return errFail;
+    }
+  }
+
+  return StatusCode::errNone;
+}
+
+QualityMode UIVideoSettingsController::getQualityMode() const noexcept {
+  return qualityMode_;
+}
+
+int32_t UIVideoSettingsController::getQP() const noexcept {
+  return std::max<int>(0, qp_);
+}
+
+int32_t UIVideoSettingsController::getBitRate() const noexcept {
+  return bitRate_ * 1000;
+}
+
+int32_t UIVideoSettingsController::getPreset() const noexcept {
+  return preset_;
+}
+
+std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {
+  return std::string(kPluginPrefix) + "_" + std::string(encoderInfo_.encoderName) + "_" +
+         std::string(configEntryName);
+}

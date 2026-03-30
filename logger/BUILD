@@ -10,8 +10,10 @@ cc_library(
     ],
     copts = CPP_STD,
     includes = ["include"],
+    linkstatic = True,
     visibility = ["//visibility:public"],
     deps = [
         "//common",
+        "//wrapper",
     ],
 )

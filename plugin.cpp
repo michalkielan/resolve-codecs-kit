@@ -1,5 +1,6 @@
 #include "plugin.h"
 
+#include "gtest/gtest.h"
 #include <algorithm>
 #include <cassert>
 #include <cstring>
@@ -10,18 +11,18 @@
 #include "audio_encoders_registry.h"
 #include "common/constants.h"
 #include "dummy_container.h"
+#include "logger/logger.h"
 #include "video_encoder.h"
+#include "video_encoders_registry.h"
 
 static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0xf4, 0x31, 0x7f, 0x72, 0x33, 0xe5, 0xd4, 0xeb, 0x24, 0xd2, 0xa9, 0xe5, 0x58, 0x60, 0x62, 0xb5};
 
-static constexpr const std::array kEncoders = {
-    &kAacInfo,
-    &kFdkAacInfo,
+static constexpr const std::array kEncoders = {&kAacInfo, &kFdkAacInfo,
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-    &kAacAtInfo,
+                                               &kAacAtInfo,
 #endif
-};
+                                               &kLibX264Info, &kH264VaapiInfo};
 
 /// @brief Provides plugin metadata to the host.
 ///
@@ -52,25 +53,22 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* properties) {
 ///
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
-  // TODO Remove memcmp and use object list
-  if (std::memcmp(uuid, X264Encoder::kUUID, kUuidLength) == 0) {
-    *pluginObj = new X264Encoder();
-    return StatusCode::errNone;
-  } else if (std::memcmp(uuid, DummyContainer::kUUID, kUuidLength) == 0) {
-    *pluginObj = new DummyContainer();
-    return StatusCode::errNone;
-  }
-
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
-    return std::ranges::equal(encoderInfo->uuid, std::span<const uint8_t>(uuid, kUuidLength));
+  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* info) {
+    return std::ranges::equal(info->uuid, std::span<const uint8_t>(uuid, kUuidLength));
   });
 
   if (it != kEncoders.end()) {
-    *pluginObj = new AudioEncoder(**it);
+    const auto& encoder = **it;
+    if (encoder.isAudio()) {
+      *pluginObj = new AudioEncoder(encoder);
+    }
+    if (encoder.isVideo()) {
+      *pluginObj = new VideoEncoder(encoder);
+    }
     return StatusCode::errNone;
   }
 
-  return errUnsupported;
+  return StatusCode::errUnsupported;
 }
 
 StatusCode g_HandlePluginStart() {
@@ -91,26 +89,29 @@ StatusCode g_HandlePluginTerminate() {
 StatusCode g_ListCodecs(HostListRef* codecList) {
   const auto version = GetHostAPI()->version;
   if (version < 1) {
-    g_Log(logLevelError, "%s: Unsupported host API version: %d", kPluginName.data(), version);
+    LogWithContext(logLevelError, "Unsupported host API version: {}", version);
     return errUnsupported;
   }
 
-  StatusCode ret = X264Encoder::registerCodecs(codecList);
-  if (ret != StatusCode::errNone) {
-    return ret;
-  }
-
-  for (const EncoderInfo* encoderInfo : kEncoders) {
-    ret = AudioEncoder::registerCodecs(codecList, *encoderInfo);
-    if (ret != StatusCode::errNone) {
-      return ret;
+  for (const EncoderInfo* info : kEncoders) {
+    StatusCode ret = StatusCode::errNone;
+    if (info->isAudio()) {
+      ret = AudioEncoder::registerCodecs(codecList, *info);
+      if (ret != StatusCode::errNone) {
+        return ret;
+      }
+    }
+    if (info->isVideo()) {
+      ret = VideoEncoder::registerCodecs(codecList, *info);
+      if (ret != StatusCode::errNone) {
+        return ret;
+      }
     }
   }
-
   return StatusCode::errNone;
 }
 
-StatusCode g_ListContainers(HostListRef* containerList) {
+StatusCode g_ListContainers(HostListRef* p_pList) {
   return StatusCode::errNone;
 
   // Register dummy container if you want to try it, which only prints to the
@@ -126,20 +127,21 @@ StatusCode g_ListContainers(HostListRef* containerList) {
 /// @param settingsList  Output list of UI entries to render in Resolve's render settings panel.
 ///
 /// @return errNone on success, errNoCodec if no encoder matches the UUID.
-
 StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostPropertyCollectionRef* currentValues,
                                 HostListRef* settingsList) {
-  if (std::memcmp(uuid, X264Encoder::kUUID, kUuidLength) == 0) {
-    return X264Encoder::getEncoderSettings(currentValues, settingsList);
-  }
-
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
-    return std::memcmp(encoderInfo->uuid.data(), uuid, kUuidLength) == 0;
+  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* info) {
+    return memcmp(info->uuid.data(), uuid, kUuidLength) == 0;
   });
 
   if (it != kEncoders.end()) {
-    return AudioEncoder::getEncoderSettings(currentValues, settingsList, **it);
+    const auto& encoder = **it;
+    if (encoder.isAudio()) {
+      return AudioEncoder::getEncoderSettings(currentValues, settingsList, encoder);
+    }
+    if (encoder.isVideo()) {
+      return VideoEncoder::getEncoderSettings(currentValues, settingsList, encoder);
+    }
   }
-  return errNoCodec;
+  return StatusCode::errNoCodec;
 }

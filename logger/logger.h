@@ -18,7 +18,6 @@ inline void LogWithContextImpl(int level,
 
   const std::string finalMessage =
       std::format("{} [{}:{}] {}", kPluginName, fileName, location.line(), std::move(message));
-
   g_Log(level, "%s", finalMessage.c_str());
 }
 
