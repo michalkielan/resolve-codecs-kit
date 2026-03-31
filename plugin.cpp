@@ -83,6 +83,7 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
 
 StatusCode g_HandlePluginStart() {
   // perform libs initialization if needed
+  LogWithContext(logLevelInfo, "Version: {}", kVersion);
   return StatusCode::errNone;
 }
 
