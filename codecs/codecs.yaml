@@ -71,7 +71,6 @@ encoders:
       color_model: IOPlugin::ComponentOrder::clrNV12
       h_subsampling: 2
       v_subsampling: 2
-      quality_modes: "asInt(QualityMode::CQP) | asInt(QualityMode::VBR)"
       quality_modes: [CQP, VBR]
       qp: [1, 25, 51]
       presets: ["Speed", "Balanced", "Quality"]
