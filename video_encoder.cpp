@@ -198,6 +198,10 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   }
 
   packet_.reset(av_packet_alloc());
+  if (packet_ == nullptr) {
+    LogWithContext(logLevelError, "Failed to allocate acket");
+    return StatusCode::errAlloc;
+  }
 
   frame_.reset(av_frame_alloc());
   if (frame_ == nullptr) {
