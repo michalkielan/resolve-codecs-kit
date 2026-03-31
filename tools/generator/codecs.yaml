@@ -9,7 +9,7 @@ encoders:
     extra:
       default_bit_rate_bps: 128000
       audio_encoder_codec_type: AudioEncoderCodecType::Aac
-      sample_format: AudioSampleFormat::Int16Interleaved
+      sample_format: AudioSampleFormat::FloatPlanar
       supported_after_burner: false
       supported_dithering: false
 
