@@ -86,10 +86,13 @@ cc_binary(
     srcs = [
         "audio_encoder.cpp",
         "audio_encoder.h",
-        "audio_encoders_registry.h",
         "av_util.cpp",
         "av_util.h",
+        "codecs/audio/aac.h",
+        "codecs/audio/fdk_aac.h",
+        "codecs/video/x264.h",
         "encoder_info.h",
+        "encoder_registry.h",
         "nvenc_encoder_backend.cpp",
         "nvenc_encoder_backend.h",
         "pcm_frame_buffer.cpp",
@@ -111,11 +114,14 @@ cc_binary(
         "video_encoder_backend.h",
         "video_encoder_backend_factory.cpp",
         "video_encoder_backend_factory.h",
-        "video_encoders_registry.h",
     ] + select({
         "@platforms//os:linux": [
+            "codecs/video/linux/h264_vaapi.h",
             "vaapi_encoder_backend.cpp",
             "vaapi_encoder_backend.h",
+        ],
+        "@platforms//os:macos": [
+            "codecs/audio/macos/aac_at.h",
         ],
         "//conditions:default": [],
     }),

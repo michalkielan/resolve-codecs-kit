@@ -1,0 +1,49 @@
+#pragma once
+
+#include "codecs/audio/aac.h"
+#include "codecs/audio/fdk_aac.h"
+#include "codecs/video/x264.h"
+
+#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
+#include "codecs/audio/macos/aac_at.h"
+#elif defined(__linux__)
+#include "codecs/video/linux/h264_vaapi.h"
+#endif
+
+#include <array>
+
+/// @brieg Software encoders available on all platforms
+static constexpr std::array kSoftwareEncoders = {
+    &kFdkAacInfo,
+    &kLibX264Info,
+};
+
+#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
+static constexpr std::array kPlatformEncoders = {
+    &kAacAtInfo,
+};
+#elif defined(__linux__)
+static constexpr std::array kPlatformEncoders = {
+    &kH264VaapiInfo,
+};
+#elif defined(_WIN32)
+static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
+#endif
+
+namespace {
+/// @brief Concatenate arrays at compile time
+template<typename T, std::size_t N1, std::size_t N2>
+constexpr std::array<T, N1 + N2> concatArrays(std::array<T, N1> a, std::array<T, N2> b) {
+  std::array<T, N1 + N2> result{};
+  for (std::size_t i = 0; i < N1; ++i)
+    result[i] = a[i];
+  for (std::size_t i = 0; i < N2; ++i)
+    result[N1 + i] = b[i];
+  return result;
+}
+} // namespace
+
+/// @brief List of all available plugin encoders.
+///
+/// Contains both hardware and software encoders.
+static constexpr auto kEncoders = concatArrays(kPlatformEncoders, kSoftwareEncoders);

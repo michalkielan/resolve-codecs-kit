@@ -5,12 +5,11 @@
 
 #include "IOPluginDefs.h"
 #include "audio_encoder.h"
-#include "audio_encoders_registry.h"
 #include "common/constants.h"
 #include "encoder_info.h"
+#include "encoder_registry.h"
 #include "logger/logger.h"
 #include "video_encoder.h"
-#include "video_encoders_registry.h"
 
 /// @brief Minimum supported API version.
 static constexpr const unsigned int kMinApiVersion = 1;
@@ -18,18 +17,6 @@ static constexpr const unsigned int kMinApiVersion = 1;
 /// @brief Plugin UUID.
 static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0xf4, 0x31, 0x7f, 0x72, 0x33, 0xe5, 0xd4, 0xeb, 0x24, 0xd2, 0xa9, 0xe5, 0x58, 0x60, 0x62, 0xb5};
-
-/// @brief List of all available plugin encoders.
-///
-/// Contains both hardware and software encoders
-static constexpr const std::array kEncoders = {
-#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-    &kAacAtInfo,
-#elif defined(__linux__)
-    &kH264VaapiInfo,
-#elif defined(_WIN32)
-#endif
-    &kAacInfo, &kFdkAacInfo, &kLibX264Info};
 
 /// @brief Finds an encoder matching the given UUID.
 ///
