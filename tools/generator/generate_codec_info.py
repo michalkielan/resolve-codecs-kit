@@ -55,7 +55,7 @@ def output_path_for(enc: dict, output_dir: Path) -> Path:
     platform = enc.get("platform")
     codec_type = enc["type"]
     subdir = f"{codec_type}/{platform}" if platform else codec_type
-    return output_dir / subdir / f"{to_snake_case(enc['name'])}.h"
+    return output_dir / subdir / f"{to_snake_case(enc['name']).removeprefix('lib_')}.h"
 
 
 def generate(yaml_path: Path, output_dir: Path):
