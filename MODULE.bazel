@@ -3,6 +3,8 @@ module(
     version = "1.0",
 )
 
+bazel_dep(name = "abseil-cpp", version = "20260107.1")
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
 
 bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
@@ -52,22 +54,6 @@ http_archive(
     sha256 = "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50",
     strip_prefix = "x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee",
     url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
-)
-
-http_archive(
-    name = "scope_guard",
-    build_file_content = """
-load("@rules_cc//cc:defs.bzl", "cc_library")
-cc_library(
-    name = "scope_guard",
-    hdrs = ["scope_guard.hpp"],
-    include_prefix = "scope_guard",
-    visibility = ["//visibility:public"],
-)
-""",
-    strip_prefix = "scope_guard-1.1.0",
-    sha256 = "ddaf22ccd07e59af4698e2b9f912171adb664dc88f34b317f39dde3b88de4507",
-    url = "https://github.com/ricab/scope_guard/archive/refs/tags/v1.1.0.tar.gz",
 )
 
 register_toolchains(

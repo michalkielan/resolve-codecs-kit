@@ -4,9 +4,9 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/buffer.h>
 }
+#include "absl/container/flat_hash_map.h"
 
 #include <array>
-#include <unordered_map>
 
 void AVBufferRefDeleter::operator()(AVBufferRef* bufferRef) const noexcept {
   av_buffer_unref(&bufferRef);
@@ -36,7 +36,7 @@ void setAvLogLevel() {
     return;
   }
 
-  const std::unordered_map<std::string_view, int> levels = {
+  static const absl::flat_hash_map<std::string_view, int> levels = {
       {"0", AV_LOG_QUIET}, {"1", AV_LOG_ERROR},   {"2", AV_LOG_WARNING},
       {"3", AV_LOG_INFO},  {"4", AV_LOG_VERBOSE}, {"5", AV_LOG_DEBUG},
   };

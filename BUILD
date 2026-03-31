@@ -156,8 +156,9 @@ cc_binary(
         "//common",
         "//logger",
         "//wrapper",
+        "@abseil-cpp//absl/cleanup",
+        "@abseil-cpp//absl/container:flat_hash_map",
         "@ffmpeg",
-        "@scope_guard",
     ],
 )
 

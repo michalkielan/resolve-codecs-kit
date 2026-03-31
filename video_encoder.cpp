@@ -7,12 +7,10 @@
 #include "encoder_info.h"
 #include "logger/logger.h"
 #include "plugin_utils.h"
-#include "scope_guard/scope_guard.hpp"
 #include "scoped_buffer_lock.h"
 #include "ui_video_settings_controller.h"
 #include "video_encoder_backend_factory.h"
 #include "wrapper/host_api.h"
-#include <utility>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -20,8 +18,10 @@ extern "C" {
 #include <libavutil/mem.h>
 #include <libavutil/opt.h>
 }
+#include "absl/cleanup/cleanup.h"
 
 #include <cstring>
+#include <utility>
 
 constexpr const int16_t kColorMatrixDefault = 1;
 constexpr const int16_t kColorPrimariesDefault = 1;
@@ -224,7 +224,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 }
 
 StatusCode VideoEncoder::sendOutputPacket() {
-  auto packetGuard = sg::make_scope_guard([this] { av_packet_unref(packet_.get()); });
+  auto packetGuard = absl::MakeCleanup([this] { av_packet_unref(packet_.get()); });
 
   HostBufferRef outBuf{/*IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
