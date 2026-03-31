@@ -35,7 +35,6 @@ constexpr const EncoderInfo k{{ enc.name }} = {
     .supportedContainers = k{{ enc.name }}SupportedContainers,
     .extra = AudioEncoderExtra{
         .defaultBitRateBps = {{ enc.extra.default_bit_rate_bps }},
-        .audioEncoderCodecType = {{ enc.extra.audio_encoder_codec_type }},
         .sampleFormat = {{ enc.extra.sample_format }},
         .supportedAfterBurner = {{ enc.extra.supported_after_burner | cpp_bool }},
         .supportedDithering = {{ enc.extra.supported_dithering | cpp_bool }},

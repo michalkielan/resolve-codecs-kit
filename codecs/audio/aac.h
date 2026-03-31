@@ -20,7 +20,6 @@ constexpr const EncoderInfo kAacInfo = {
     .supportedContainers = kAacInfoSupportedContainers,
     .extra = AudioEncoderExtra{
         .defaultBitRateBps = 128000,
-        .audioEncoderCodecType = AudioEncoderCodecType::Aac,
         .sampleFormat = AudioSampleFormat::FloatPlanar,
         .supportedAfterBurner = false,
         .supportedDithering = false,

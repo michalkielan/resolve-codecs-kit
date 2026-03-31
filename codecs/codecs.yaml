@@ -8,7 +8,6 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      audio_encoder_codec_type: AudioEncoderCodecType::Aac
       sample_format: AudioSampleFormat::FloatPlanar
       supported_after_burner: false
       supported_dithering: false
@@ -22,7 +21,6 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      audio_encoder_codec_type: AudioEncoderCodecType::FdkAac
       sample_format: AudioSampleFormat::Int16Interleaved
       supported_after_burner: true
       supported_dithering: true
@@ -37,7 +35,6 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      audio_encoder_codec_type: AudioEncoderCodecType::AacAt
       sample_format: AudioSampleFormat::Int16Interleaved
       supported_after_burner: false
       supported_dithering: true

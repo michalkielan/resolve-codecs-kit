@@ -18,21 +18,6 @@ enum class AudioSampleFormat {
   Int16Interleaved
 };
 
-/// @brief Type of audio encoder codec.
-enum class AudioEncoderCodecType {
-  /// Native AAC encoder
-  Aac,
-
-  /// Fraunhofer FDK AAC encoder
-  FdkAac,
-
-  /// AudioToolbox AAC encoder
-  AacAt,
-
-  /// Unknown or unsupported codec
-  Unknown
-};
-
 /// @brief Type of video encoder codec.
 enum class VidoeEncoderCodecType {
   /// libx264 H.264 encoder
@@ -91,9 +76,6 @@ struct VideoEncoderExtra {
 struct AudioEncoderExtra {
   /// Default audio bitrate in bits per second.
   int defaultBitRateBps;
-
-  /// Codec identifier.
-  AudioEncoderCodecType audioEncoderCodecType;
 
   /// Sample format.
   AudioSampleFormat sampleFormat;
