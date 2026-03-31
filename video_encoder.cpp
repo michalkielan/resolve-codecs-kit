@@ -186,8 +186,8 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   codecContext_->thread_count = 0;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
-  video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_);
   video_encoder_backend_->init(codecContext_, width_, height_, pixelFormat_);
+  video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_);
 
   const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
   if (ret < 0) {
