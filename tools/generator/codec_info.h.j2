@@ -1,0 +1,63 @@
+// AUTO-GENERATED - DO NOT EDIT
+// Generated from {{ source }} by generate_codec_info.py
+#pragma once
+#include "encoder_info.h"
+{% if enc.type == "video" %}
+#include "IOPluginProps.h"
+#include "ui_video_settings_controller.h"
+extern "C" {
+#include <libavutil/pixfmt.h>
+}
+{% endif %}
+
+namespace {
+
+constexpr const std::array<std::string_view, {{ enc.supported_containers | length }}> k{{ enc.name }}SupportedContainers = {
+    {% for c in enc.supported_containers %}"{{ c }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% if enc.type == "video" and enc.extra.presets is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.presets | length }}> k{{ enc.name }}Presets = {
+    {% for preset in enc.extra.presets %}"{{ preset }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% endif %}
+
+} // namespace
+
+{% if enc.type == "audio" %}
+constexpr const EncoderInfo k{{ enc.name }} = {
+    .uuid = {{ enc.uuid | format_uuid }},
+    .codecGroup = "{{ enc.codec_group }}",
+    .codecName = "{{ enc.codec_name }}",
+    .fourCC = '{{ enc.four_cc }}',
+    .encoderName = "{{ enc.encoder_name }}",
+    .supportedContainers = k{{ enc.name }}SupportedContainers,
+    .extra = AudioEncoderExtra{
+        .defaultBitRateBps = {{ enc.extra.default_bit_rate_bps }},
+        .audioEncoderCodecType = {{ enc.extra.audio_encoder_codec_type }},
+        .sampleFormat = {{ enc.extra.sample_format }},
+        .supportedAfterBurner = {{ enc.extra.supported_after_burner | cpp_bool }},
+        .supportedDithering = {{ enc.extra.supported_dithering | cpp_bool }},
+    }
+};
+{% elif enc.type == "video" %}
+constexpr const EncoderInfo k{{ enc.name }} = {
+    .uuid = {{ enc.uuid | format_uuid }},
+    .codecGroup = "{{ enc.codec_group }}",
+    .codecName = "{{ enc.codec_name }}",
+    .fourCC = '{{ enc.four_cc }}',
+    .encoderName = "{{ enc.encoder_name }}",
+    .supportedContainers = k{{ enc.name }}SupportedContainers,
+    .extra = VideoEncoderExtra{
+        .hwAcceleration = {{ enc.extra.hw_acceleration }},
+        .pixelFormat = {{ enc.extra.pixel_format }},
+        .colorModel = {{ enc.extra.color_model }},
+        .hSubsampling = {{ enc.extra.h_subsampling }},
+        .vSubsampling = {{ enc.extra.v_subsampling }},
+        .qualityModes = {{ enc.extra.quality_modes | map('quality_mode') | join(' | ') }},
+        .qp = {{ enc.extra.qp | format_qp }},
+        .presets = k{{ enc.name }}Presets,
+        .defaultPreset = {{ enc.extra.default_preset }},
+    }
+};
+{% endif %}
