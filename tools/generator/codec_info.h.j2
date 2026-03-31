@@ -35,7 +35,7 @@ constexpr const EncoderInfo k{{ enc.name }} = {
     .supportedContainers = k{{ enc.name }}SupportedContainers,
     .extra = AudioEncoderExtra{
         .defaultBitRateBps = {{ enc.extra.default_bit_rate_bps }},
-        .sampleFormat = {{ enc.extra.sample_format }},
+        .sampleFormat = AudioSampleFormat::{{ enc.extra.sample_format }},
         .supportedAfterBurner = {{ enc.extra.supported_after_burner | cpp_bool }},
         .supportedDithering = {{ enc.extra.supported_dithering | cpp_bool }},
     }
@@ -49,7 +49,7 @@ constexpr const EncoderInfo k{{ enc.name }} = {
     .encoderName = "{{ enc.encoder_name }}",
     .supportedContainers = k{{ enc.name }}SupportedContainers,
     .extra = VideoEncoderExtra{
-        .hwAcceleration = {{ enc.extra.hw_acceleration }},
+        .hwAcceleration = HardwareAcceleration::{{ enc.extra.hw_acceleration }},
         .pixelFormat = {{ enc.extra.pixel_format }},
         .colorModel = {{ enc.extra.color_model }},
         .hSubsampling = {{ enc.extra.h_subsampling }},

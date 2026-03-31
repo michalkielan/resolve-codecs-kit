@@ -8,7 +8,7 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      sample_format: AudioSampleFormat::FloatPlanar
+      sample_format: FloatPlanar
       supported_after_burner: false
       supported_dithering: false
 
@@ -21,7 +21,7 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      sample_format: AudioSampleFormat::Int16Interleaved
+      sample_format: Int16Interleaved
       supported_after_burner: true
       supported_dithering: true
 
@@ -35,7 +35,7 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov"]
     extra:
       default_bit_rate_bps: 128000
-      sample_format: AudioSampleFormat::Int16Interleaved
+      sample_format: Int16Interleaved
       supported_after_burner: false
       supported_dithering: true
 
@@ -47,7 +47,7 @@ encoders:
     encoder_name: "libx264"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
-      hw_acceleration: HardwareAcceleration::None
+      hw_acceleration: None
       pixel_format: AVPixelFormat::AV_PIX_FMT_NV12
       color_model: IOPlugin::ComponentOrder::clrNV12
       h_subsampling: 2
@@ -66,7 +66,7 @@ encoders:
     encoder_name: "h264_vaapi"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
-      hw_acceleration: HardwareAcceleration::Vaapi
+      hw_acceleration: Vaapi
       pixel_format: AVPixelFormat::AV_PIX_FMT_NV12
       color_model: IOPlugin::ComponentOrder::clrNV12
       h_subsampling: 2
