@@ -27,9 +27,30 @@ enum class VidoeEncoderCodecType {
   Unknown
 };
 
+/// @brief FourCC code for AVC (H.264) video stream ('avc1').
 constexpr const uint32_t kAvc1FourCc{'avc1'};
+
+/// @brief FourCC code for AVC configuration box ('avcC').
 constexpr const uint32_t kAvcCFourCc{'avcC'};
+
+/// @brief FourCC code for AV1 video stream ('av01').
 constexpr const uint32_t kAv01FourCc{'av01'};
+
+/// @brief Encoding quality control modes (bit flags).
+///
+/// - CQP: Constant quantizer (fixed quality, variable bitrate)
+/// - CRF: Perceptual quality target
+/// - VBR: Variable bitrate target
+enum class QualityMode : int32_t {
+  /// @brief Constant quantizer
+  CQP = 1 << 0,
+
+  /// @brief Constant rate factor
+  CRF = 1 << 1,
+
+  /// @brief Variable bitrate
+  VBR = 1 << 2,
+};
 
 /// @brief Hardware acceleration backend used for encoding.
 enum class HardwareAcceleration {
@@ -145,3 +166,8 @@ struct EncoderInfo {
     return std::get<VideoEncoderExtra>(extra);
   }
 };
+
+/// @brief Returns in32_t from QualityMode enum.
+constexpr inline int32_t asInt(const QualityMode mode) {
+  return static_cast<int32_t>(mode);
+}

@@ -3,16 +3,6 @@
 #include "encoder_info.h"
 #include "wrapper/host_api.h"
 
-enum class QualityMode : int32_t {
-  CQP = 1 << 0,
-  CRF = 1 << 1,
-  VBR = 1 << 2,
-};
-
-constexpr inline int32_t asInt(const QualityMode mode) {
-  return static_cast<int32_t>(mode);
-}
-
 class UIVideoSettingsController {
  public:
   explicit UIVideoSettingsController(const EncoderInfo& encoderInfo);

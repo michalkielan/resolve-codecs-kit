@@ -4,7 +4,6 @@
 #pragma once
 #include "encoder_info.h"
 #include "IOPluginProps.h"
-#include "ui_video_settings_controller.h"
 extern "C" {
 #include <libavutil/pixfmt.h>
 }
