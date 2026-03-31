@@ -1,8 +1,8 @@
 encoders:
   - name: AacInfo
     type: audio
-    codec_group: "Audio (resolve-codecs-kit)"
-    codec_name: "AAC (resolve-codecs-kit)"
+    codec_group: "Audio"
+    codec_name: "AAC (rck)"
     four_cc: "aac "
     encoder_name: "aac"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -15,8 +15,8 @@ encoders:
 
   - name: FdkAacInfo
     type: audio
-    codec_group: "Audio (resolve-codecs-kit)"
-    codec_name: "FDK AAC (resolve-codecs-kit)"
+    codec_group: "Audio"
+    codec_name: "FDK AAC (rck)"
     four_cc: "aac "
     encoder_name: "libfdk_aac"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -30,8 +30,8 @@ encoders:
   - name: AacAtInfo
     type: audio
     platform: macos
-    codec_group: "Audio (resolve-codecs-kit)"
-    codec_name: "AAC AudioToolbox (resolve-codecs-kit)"
+    codec_group: "Audio"
+    codec_name: "AAC AudioToolbox (rck)"
     four_cc: "aac "
     encoder_name: "aac_at"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -45,7 +45,7 @@ encoders:
   - name: LibX264Info
     type: video
     codec_group: "H.264"
-    codec_name: "X264 (resolve-codecs-kit)"
+    codec_name: "X264 (rck)"
     four_cc: "avc1"
     encoder_name: "libx264"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -64,7 +64,7 @@ encoders:
     type: video
     platform: linux
     codec_group: "H.264"
-    codec_name: "H264 VAAPI (resolve-codecs-kit)"
+    codec_name: "H264 VAAPI (rck)"
     four_cc: "avc1"
     encoder_name: "h264_vaapi"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
