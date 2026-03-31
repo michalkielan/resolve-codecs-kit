@@ -3,10 +3,6 @@
 // Generated from codecs.yaml by generate_codec_info.py
 #pragma once
 #include "encoder_info.h"
-#include "IOPluginProps.h"
-extern "C" {
-#include <libavutil/pixfmt.h>
-}
 
 namespace {
 
@@ -27,8 +23,7 @@ constexpr const EncoderInfo kH264VaapiInfo = {
     .supportedContainers = kH264VaapiInfoSupportedContainers,
     .extra = VideoEncoderExtra{
         .hwAcceleration = HardwareAcceleration::Vaapi,
-        .pixelFormat = AVPixelFormat::AV_PIX_FMT_NV12,
-        .colorModel = IOPlugin::ComponentOrder::clrNV12,
+        .pixelFormat = PixelFormat::Nv12,
         .hSubsampling = 2,
         .vSubsampling = 2,
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),

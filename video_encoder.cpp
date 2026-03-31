@@ -12,6 +12,7 @@
 #include "ui_video_settings_controller.h"
 #include "video_encoder_backend_factory.h"
 #include "wrapper/host_api.h"
+#include <utility>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -29,6 +30,35 @@ constexpr const int16_t kTransferFunctionDefault = 1;
 constexpr const uint8_t kVideoRange{0};
 constexpr const uint8_t kFullRange{1};
 constexpr const std::array<uint8_t, 2> kDataRange{kVideoRange, kFullRange};
+
+static constexpr AVPixelFormat toAvPixelFormat(PixelFormat pixelFormat) {
+  switch (pixelFormat) {
+  case PixelFormat::Yuv420P:
+    return AV_PIX_FMT_YUV420P;
+  case PixelFormat::Nv12:
+    return AV_PIX_FMT_NV12;
+  case PixelFormat::Rgb24:
+    return AV_PIX_FMT_RGB24;
+  case PixelFormat::Rgba32:
+    return AV_PIX_FMT_RGBA;
+  }
+  return AV_PIX_FMT_NONE;
+}
+
+static constexpr IOPlugin::ComponentOrder toColorModel(PixelFormat pixelFormat) {
+  switch (pixelFormat) {
+  case PixelFormat::Yuv420P:
+    return IOPlugin::ComponentOrder::clrYUVp;
+  case PixelFormat::Nv12:
+    return IOPlugin::ComponentOrder::clrNV12;
+  case PixelFormat::Rgb24:
+    return IOPlugin::ComponentOrder::clrRGB;
+  case PixelFormat::Rgba32:
+    return IOPlugin::ComponentOrder::clrRGBA;
+  default:
+    std::unreachable();
+  }
+}
 
 VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo},
@@ -63,7 +93,8 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   uint32_t direction = CodecDirection::dirEncode;
   codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, 1);
 
-  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &encoderInfo.videoInfo().colorModel, 1);
+  uint32_t colorModel = toColorModel(encoderInfo.videoInfo().pixelFormat);
+  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, 1);
   codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &encoderInfo.videoInfo().hSubsampling,
                         1);
   codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8, &encoderInfo.videoInfo().vSubsampling,
@@ -134,7 +165,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   height_ = commonProps_.GetHeight();
   frameRateNum_ = commonProps_.GetFrameRateNum();
   frameRateDen_ = commonProps_.GetFrameRateDen();
-  pixelFormat_ = static_cast<AVPixelFormat>(encoderInfo_.videoInfo().pixelFormat);
+  pixelFormat_ = toAvPixelFormat(encoderInfo_.videoInfo().pixelFormat);
 
   const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
   if (!codec) {

@@ -3,12 +3,6 @@
 // Generated from {{ source }} by generate_codec_info.py
 #pragma once
 #include "encoder_info.h"
-{% if enc.type == "video" %}
-#include "IOPluginProps.h"
-extern "C" {
-#include <libavutil/pixfmt.h>
-}
-{% endif %}
 
 namespace {
 
@@ -49,8 +43,7 @@ constexpr const EncoderInfo k{{ enc.name }} = {
     .supportedContainers = k{{ enc.name }}SupportedContainers,
     .extra = VideoEncoderExtra{
         .hwAcceleration = HardwareAcceleration::{{ enc.extra.hw_acceleration }},
-        .pixelFormat = {{ enc.extra.pixel_format }},
-        .colorModel = {{ enc.extra.color_model }},
+        .pixelFormat = PixelFormat::{{ enc.extra.pixel_format }},
         .hSubsampling = {{ enc.extra.h_subsampling }},
         .vSubsampling = {{ enc.extra.v_subsampling }},
         .qualityModes = {{ enc.extra.quality_modes | map('quality_mode') | join(' | ') }},

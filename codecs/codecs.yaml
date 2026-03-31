@@ -48,8 +48,7 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
       hw_acceleration: None
-      pixel_format: AVPixelFormat::AV_PIX_FMT_NV12
-      color_model: IOPlugin::ComponentOrder::clrNV12
+      pixel_format: Nv12
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, CRF, VBR]
@@ -67,8 +66,7 @@ encoders:
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
       hw_acceleration: Vaapi
-      pixel_format: AVPixelFormat::AV_PIX_FMT_NV12
-      color_model: IOPlugin::ComponentOrder::clrNV12
+      pixel_format: Nv12
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, VBR]

@@ -18,6 +18,18 @@ enum class AudioSampleFormat {
   Int16Interleaved
 };
 
+/// @brief Type of pixel format.
+enum class PixelFormat {
+  /// @brief Planar YUV 4:2:0
+  Yuv420P,
+  /// @brief Semi-planar YUV 4:2:0 (Y + interleaved UV)
+  Nv12,
+  /// @brief Packed RGB 8:8:8
+  Rgb24,
+  /// @brief Packed RGBA 8:8:8:8
+  Rgba32,
+};
+
 /// @brief Type of video encoder codec.
 enum class VidoeEncoderCodecType {
   /// libx264 H.264 encoder
@@ -69,11 +81,8 @@ struct VideoEncoderExtra {
   /// @brief Hardware acceleration backend to use for this encoder.
   HardwareAcceleration hwAcceleration{};
 
-  /// @brief Pixel format used by the encoder (e.g. AV_PIX_FMT_NV12 = 42).
-  int pixelFormat{};
-
-  /// @brief Color model used by the encoder (e.g. clrNV12 = 42).
-  uint32_t colorModel{};
+  /// @brief Pixel format used by the encoder.
+  PixelFormat pixelFormat{};
 
   /// @brief Horizontal chroma subsampling factor.
   uint8_t hSubsampling{};
