@@ -26,7 +26,8 @@ extern "C" {
 constexpr const int16_t kColorMatrixDefault = 1;
 constexpr const int16_t kColorPrimariesDefault = 1;
 constexpr const int16_t kTransferFunctionDefault = 1;
-
+constexpr const int kDefaultBitDepth = 8;
+constexpr const uint32_t kTemporalReorderingOff = 0;
 constexpr const uint8_t kVideoRange{0};
 constexpr const uint8_t kFullRange{1};
 constexpr const std::array<uint8_t, 2> kDataRange{kVideoRange, kFullRange};
@@ -105,18 +106,18 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, kDataRange.data(),
                         static_cast<int>(kDataRange.size()));
 
-  int val = 8;
-  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &val, 1);
-  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &val, 1);
+  int bitDepth = kDefaultBitDepth;
+  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
+  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
 
-  uint32_t temp = 0;
-  codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temp, 1);
+  uint32_t temporalReordering = kTemporalReorderingOff;
+  codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporalReordering, 1);
 
   uint8_t fieldSupport = fieldProgressive | fieldTop | fieldBottom;
   codecInfo.SetProperty(pIOPropFieldOrder, propTypeUInt8, &fieldSupport, 1);
 
-  uint8_t threadSafe = 1;
-  codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &threadSafe, 1);
+  uint8_t isThreadSafe = 1;
+  codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &isThreadSafe, 1);
 
   codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration, 1);
 
