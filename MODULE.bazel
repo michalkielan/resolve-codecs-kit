@@ -65,8 +65,9 @@ cc_library(
     visibility = ["//visibility:public"],
 )
 """,
-    strip_prefix = "scope_guard-main",
-    url = "https://github.com/ricab/scope_guard/archive/refs/heads/main.tar.gz",
+    strip_prefix = "scope_guard-1.1.0",
+    sha256 = "ddaf22ccd07e59af4698e2b9f912171adb664dc88f34b317f39dde3b88de4507",
+    url = "https://github.com/ricab/scope_guard/archive/refs/tags/v1.1.0.tar.gz",
 )
 
 register_toolchains(
