@@ -3,6 +3,7 @@
 
 #include "video_encoder.h"
 
+#include "IOPluginDefs.h"
 #include "av_util.h"
 #include "encoder_info.h"
 #include "logger/logger.h"
@@ -128,10 +129,10 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
                         static_cast<int>(supportedContainers.size()));
 
   if (!codecList->Append(&codecInfo)) {
-    return errFail;
+    return StatusCode::errFail;
   }
 
-  return errNone;
+  return StatusCode::errNone;
 }
 
 StatusCode VideoEncoder::getEncoderSettings(HostPropertyCollectionRef* properties,
@@ -171,7 +172,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   pixelFormat_ = toAvPixelFormat(encoderInfo_.videoInfo().pixelFormat);
 
   const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
-  if (!codec) {
+  if (codec == nullptr) {
     LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName);
     return StatusCode::errNoCodec;
   }

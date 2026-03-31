@@ -58,7 +58,7 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
   }
 
   hwFramesContext_.reset(av_hwframe_ctx_alloc(tmpHwDeviceContext));
-  if (!hwFramesContext_) {
+  if (hwFramesContext_ == nullptr) {
     return StatusCode::errUnsupported;
   }
 
@@ -77,8 +77,9 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
   }
 
   codecContext->hw_frames_ctx = av_buffer_ref(hwFramesContext_.get());
-  if (!codecContext->hw_frames_ctx)
+  if (!codecContext->hw_frames_ctx) {
     return StatusCode::errUnsupported;
+  }
 
   return StatusCode::errNone;
 }
@@ -107,12 +108,14 @@ StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,
                                    AVFrame* frame,
                                    int64_t pts) {
   UniqueAVFrame hwFrame(av_frame_alloc());
-  if (!hwFrame)
+  if (hwFrame == nullptr) {
     return StatusCode::errAlloc;
+  }
 
   int ret = av_hwframe_get_buffer(codecContext->hw_frames_ctx, hwFrame.get(), 0);
-  if (ret < 0)
+  if (ret < 0) {
     return StatusCode::errAlloc;
+  }
 
   ret = av_hwframe_transfer_data(hwFrame.get(), frame, 0);
   if (ret < 0)
@@ -120,8 +123,9 @@ StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,
 
   hwFrame->pts = pts;
   ret = avcodec_send_frame(codecContext.get(), hwFrame.get());
-  if (ret < 0)
+  if (ret < 0) {
     return StatusCode::errFail;
+  }
 
   return StatusCode::errNone;
 }

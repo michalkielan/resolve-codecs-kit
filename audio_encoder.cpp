@@ -28,7 +28,7 @@ static constexpr const float kInt16Max{32768.0f};
 StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo;
   if (!codecInfo.IsValid()) {
-    return errAlloc;
+    return StatusCode::errAlloc;
   }
 
   LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
@@ -70,10 +70,10 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
                         supportedContainers.size());
 
   if (!codecList->Append(&codecInfo)) {
-    return errFail;
+    return StatusCode::errFail;
   }
 
-  return errNone;
+  return StatusCode::errNone;
 }
 
 StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* properties,
@@ -96,7 +96,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   properties->GetUINT32(pIOPropBitDepth, outputBitDepth);
   if (outputBitDepth != 16 && outputBitDepth != 24) {
     LogWithContext(logLevelError, "Only 16-bit or 24-bit PCM is supported, got {}", outputBitDepth);
-    return errFail;
+    return StatusCode::errFail;
   }
   uint8_t isFloat = 0;
   properties->GetUINT8(pIOPropIsFloat, isFloat);
@@ -121,14 +121,14 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   }
 
   const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
-  if (!codec) {
+  if (codec == nullptr) {
     LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName.data());
-    return errFail;
+    return StatusCode::errFail;
   }
   codecContext_.reset(avcodec_alloc_context3(codec));
   if (codecContext_ == nullptr) {
     LogWithContext(logLevelError, "Could not allocate AVCodecContext");
-    return errFail;
+    return StatusCode::errFail;
   }
   codecContext_->bit_rate = bitRateBps;
   switch (audioInfo.sampleFormat) {
@@ -140,7 +140,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     break;
   default:
     LogWithContext(logLevelError, "Sample format unknown");
-    return errFail;
+    return StatusCode::errFail;
   }
   codecContext_->sample_rate = samplingRate;
   av_channel_layout_default(&codecContext_->ch_layout, numChannels);
@@ -152,7 +152,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   if (ret < 0) {
     LogWithContext(logLevelError, "Could not open '{}' encoder, return code: {}",
                    encoderInfo_.encoderName.data(), avMakeErrorString(ret));
-    return errFail;
+    return StatusCode::errFail;
   }
   packet_.reset(av_packet_alloc());
   pts_ = 0;
@@ -163,7 +163,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
                  numChannels, trackIdx);
   outputBitDepth_ = outputBitDepth;
   pcmFrameBuffer_.init({.numChannels = numChannels, .frameSize = codecContext_->frame_size});
-  return errNone;
+  return StatusCode::errNone;
 }
 
 void AudioEncoder::DoFlush() {
@@ -182,7 +182,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
     const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * 1000;
     const StatusCode sts =
         hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*NumValues=*/1);
-    if (sts != errNone) {
+    if (sts != StatusCode::errNone) {
       return sts;
     }
   }
@@ -212,12 +212,12 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
     hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
   }
 
-  return errNone;
+  return StatusCode::errNone;
 }
 
 StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
-  if (!codecContext_) {
-    return errFail;
+  if (codecContext_ == nullptr) {
+    return StatusCode::errFail;
   }
   uint32_t inputBitDepth = 0;
   if (hostBuffer && !hostBuffer->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
@@ -231,7 +231,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     size_t bufSize = 0;
     ScopedBufferLock hostBufferLock{hostBuffer, &pBuf, &bufSize};
     if (!hostBufferLock.isLocked() || bufSize == 0) {
-      return errNone;
+      return StatusCode::errNone;
     }
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
     const uint32_t bytesPerSample = (inputBitDepth == 16) ? 2 : 3;
@@ -266,7 +266,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       pcmFrameBuffer_.add(chunkPtrs, chunk);
       if (pcmFrameBuffer_.isFull()) {
         const StatusCode ret = sendFrameAndDrain();
-        if (ret != errNone) {
+        if (ret != StatusCode::errNone) {
           return ret;
         }
         pcmFrameBuffer_.reset();
@@ -277,19 +277,19 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     if (pcmFrameBuffer_.getFill() > 0) {
       pcmFrameBuffer_.padAndFlush();
       const StatusCode ret = sendFrameAndDrain();
-      if (ret != errNone) {
+      if (ret != StatusCode::errNone) {
         return ret;
       }
       pcmFrameBuffer_.reset();
     }
     const int ret = avcodec_send_frame(codecContext_.get(), nullptr);
     if (ret < 0 && ret != AVERROR_EOF) {
-      return errFail;
+      return StatusCode::errFail;
     }
     while (drainEncoder() >= 0)
       ;
   }
-  return errNone;
+  return StatusCode::errNone;
 }
 
 StatusCode AudioEncoder::sendFrameAndDrain() {
@@ -299,11 +299,11 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
   const int ret = avcodec_send_frame(codecContext_.get(), frame.get());
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to send frame, error: {}", avMakeErrorString(ret));
-    return errFail;
+    return StatusCode::errFail;
   }
   while (drainEncoder() >= 0)
     ;
-  return errNone;
+  return StatusCode::errNone;
 }
 
 void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
