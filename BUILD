@@ -118,6 +118,7 @@ cc_library(
             "vaapi_encoder_backend.cpp",
             "vaapi_encoder_backend.h",
         ],
+        "//conditions:default": [],
     }),
     copts = CPP_STD + select({
         "@platforms//os:linux": COMMON_COPTS,
