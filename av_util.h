@@ -30,3 +30,5 @@ using UniqueAVPacket = std::unique_ptr<AVPacket, AVPacketDeleter>;
 using UniqueAVBufferRef = std::unique_ptr<AVBufferRef, AVBufferRefDeleter>;
 
 std::string avMakeErrorString(int err);
+
+void setAvLogLevel();

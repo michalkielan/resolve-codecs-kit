@@ -6,6 +6,7 @@ extern "C" {
 }
 
 #include <array>
+#include <unordered_map>
 
 void AVBufferRefDeleter::operator()(AVBufferRef* bufferRef) const noexcept {
   av_buffer_unref(&bufferRef);
@@ -27,4 +28,21 @@ std::string avMakeErrorString(int err) {
   std::array<char, AV_ERROR_MAX_STRING_SIZE> buf{};
   av_make_error_string(buf.data(), buf.size(), err);
   return std::string(buf.data());
+}
+
+void setAvLogLevel() {
+  const char* level = std::getenv("RCK_LOG");
+  if (level == nullptr) {
+    return;
+  }
+
+  const std::unordered_map<std::string_view, int> levels = {
+      {"0", AV_LOG_QUIET}, {"1", AV_LOG_ERROR},   {"2", AV_LOG_WARNING},
+      {"3", AV_LOG_INFO},  {"4", AV_LOG_VERBOSE}, {"5", AV_LOG_DEBUG},
+  };
+
+  const auto it = levels.find(level);
+  if (it != levels.end()) {
+    av_log_set_level(it->second);
+  }
 }

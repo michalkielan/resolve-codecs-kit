@@ -66,6 +66,7 @@ VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
       VideoEncoderBackendFactory::create(encoderInfo_.videoInfo().hwAcceleration)} {}
 
 StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* properties) {
+  setAvLogLevel();
   return StatusCode::errNone;
 }
 

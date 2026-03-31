@@ -90,6 +90,7 @@ AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) : encoderInfo_{encode
 StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   static_assert(std::endian::native == std::endian::little,
                 "Only little-endian platforms are supported");
+  setAvLogLevel();
   uint32_t outputBitDepth = 0;
   properties->GetUINT32(pIOPropBitDepth, outputBitDepth);
   if (outputBitDepth != 16 && outputBitDepth != 24) {
