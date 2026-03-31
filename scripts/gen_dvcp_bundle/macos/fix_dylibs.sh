@@ -25,5 +25,9 @@ for target in "$BUNDLE"/*.dylib "$PLUGIN"; do
     BASENAME=$(basename "$target")
     install_name_tool -id "@loader_path/$BASENAME" "$target"
     ;;
+  *.dvcp)
+    install_name_tool -id "@loader_path/resolve_codecs_kit.dvcp" "$target"
+    install_name_tool -add_rpath "@loader_path" "$target"
+    ;;
   esac
 done
