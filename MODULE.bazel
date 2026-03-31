@@ -54,6 +54,21 @@ http_archive(
     url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
 )
 
+http_archive(
+    name = "scope_guard",
+    build_file_content = """
+load("@rules_cc//cc:defs.bzl", "cc_library")
+cc_library(
+    name = "scope_guard",
+    hdrs = ["scope_guard.hpp"],
+    include_prefix = "scope_guard",
+    visibility = ["//visibility:public"],
+)
+""",
+    strip_prefix = "scope_guard-main",
+    url = "https://github.com/ricab/scope_guard/archive/refs/heads/main.tar.gz",
+)
+
 register_toolchains(
     "@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain",
 )

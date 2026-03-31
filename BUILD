@@ -136,6 +136,7 @@ cc_library(
         "//logger",
         "//wrapper",
         "@ffmpeg",
+        "@scope_guard",
     ],
 )
 

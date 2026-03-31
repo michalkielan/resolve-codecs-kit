@@ -7,6 +7,7 @@
 #include "encoder_info.h"
 #include "logger/logger.h"
 #include "plugin_utils.h"
+#include "scope_guard/scope_guard.hpp"
 #include "scoped_buffer_lock.h"
 #include "ui_video_settings_controller.h"
 #include "video_encoder_backend_factory.h"
@@ -20,7 +21,6 @@ extern "C" {
 }
 
 #include <cstring>
-#include <experimental/scope>
 
 constexpr const int16_t kColorMatrixDefault = 1;
 constexpr const int16_t kColorPrimariesDefault = 1;
@@ -191,7 +191,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 }
 
 StatusCode VideoEncoder::sendOutputPacket() {
-  auto packetGuard = std::experimental::scope_exit([this] { av_packet_unref(packet_.get()); });
+  auto packetGuard = sg::make_scope_guard([this] { av_packet_unref(packet_.get()); });
 
   HostBufferRef outBuf{/*IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
