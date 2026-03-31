@@ -55,7 +55,7 @@ encoders:
       color_model: IOPlugin::ComponentOrder::clrNV12
       h_subsampling: 2
       v_subsampling: 2
-      quality_modes: [CQP | CRF | VBR]
+      quality_modes: [CQP, CRF, VBR]
       qp: [0, 23, 51]
       presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"]
       default_preset: 5
