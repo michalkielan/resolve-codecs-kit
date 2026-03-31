@@ -15,10 +15,6 @@ extern "C" {
 constexpr const int kDriFirstRenderNode{128};
 constexpr const int kDriLastRenderNode{136};
 constexpr const std::string_view kIntelVendorId = "0x8086";
-
-constexpr const int kPreEncode{1 << 3};
-constexpr const int kVBAQ{1 << 4};
-
 constexpr const int kInitialHwPoolSize{20};
 
 static bool isIntelDevice(int nodeIndex) {
@@ -91,13 +87,11 @@ void VaapiBackend::applyOptions(UniqueAVCodecContext& codecContext,
                                 UIVideoSettingsController& settings) {
   switch (settings.getQualityMode()) {
   case QualityMode::CQP:
-    av_opt_set(codecContext->priv_data, "rc_mode", "CQP", 0);
-    // codecContext->global_quality = encoderInfo_.fourCC == 'av01' ? settings.getQP() * 4
-    //                                                              : settings.getQP();
+    av_opt_set(codecContext->priv_data, "rc_mode", "CQP", /*search_flags=*/0);
     codecContext->global_quality = settings.getQP();
     break;
   case QualityMode::CRF:
-    av_opt_set_int(codecContext->priv_data, "crf", settings.getQP(), 0);
+    av_opt_set_int(codecContext->priv_data, "crf", settings.getQP(), /*search_flags=*/0);
     break;
   case QualityMode::VBR:
     codecContext->bit_rate = settings.getBitRate();
@@ -106,8 +100,7 @@ void VaapiBackend::applyOptions(UniqueAVCodecContext& codecContext,
     std::unreachable();
     break;
   }
-  const auto presetFlags = (settings.getPreset() << 1) | kPreEncode | kVBAQ | 1;
-  codecContext->compression_level = presetFlags;
+  av_opt_set_int(codecContext->priv_data, "quality", settings.getPreset(), /*search_flags=*/0);
 }
 
 StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,
