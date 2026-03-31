@@ -67,6 +67,7 @@ VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
 
 StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* properties) {
   setAvLogLevel();
+  LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
   return StatusCode::errNone;
 }
 
