@@ -3,6 +3,8 @@
 #include "common/constants.h"
 #include "encoder_info.h"
 
+namespace rck {
+
 static constexpr const std::string_view kBitrateEntryName{"bitrate"};
 static constexpr const std::string_view kAfterburnerEntryName{"afterburner"};
 static constexpr const std::string_view kDitheringEntryName{"dithering"};
@@ -90,3 +92,5 @@ std::string UIAudioSettingsController::makeConfigEntryName(std::string_view conf
   return std::string(kPluginPrefix) + "_" + std::string(encoderInfo_.encoderName) + "_" +
          std::string(configEntryName);
 }
+
+} // namespace rck

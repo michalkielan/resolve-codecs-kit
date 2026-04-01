@@ -8,6 +8,8 @@ extern "C" {
 #include <array>
 #include <unordered_map>
 
+namespace rck {
+
 void AVBufferRefDeleter::operator()(AVBufferRef* bufferRef) const noexcept {
   av_buffer_unref(&bufferRef);
 }
@@ -46,3 +48,5 @@ void setAvLogLevel() {
     av_log_set_level(it->second);
   }
 }
+
+} // namespace rck

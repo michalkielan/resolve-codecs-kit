@@ -12,24 +12,6 @@
 
 #include <array>
 
-/// @brieg Software encoders available on all platforms
-static constexpr std::array kSoftwareEncoders = {
-    &kFdkAacInfo,
-    &kLibX264Info,
-};
-
-#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-static constexpr std::array kPlatformEncoders = {
-    &kAacAtInfo,
-};
-#elif defined(__linux__)
-static constexpr std::array kPlatformEncoders = {
-    &kH264VaapiInfo,
-};
-#elif defined(_WIN32)
-static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
-#endif
-
 namespace {
 /// @brief Concatenate arrays at compile time
 template<typename T, std::size_t N1, std::size_t N2>
@@ -41,9 +23,32 @@ constexpr std::array<T, N1 + N2> concatArrays(std::array<T, N1> a, std::array<T,
     result[N1 + i] = b[i];
   return result;
 }
+
+/// @brieg Software encoders available on all platforms
+static constexpr std::array kSoftwareEncoders = {
+    &rck::encoders::kFdkAacInfo,
+    &rck::encoders::kLibX264Info,
+};
+
+#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
+static constexpr std::array kPlatformEncoders = {
+    &encoders::kAacAtInfo,
+};
+#elif defined(__linux__)
+static constexpr std::array kPlatformEncoders = {
+    &rck::encoders::kH264VaapiInfo,
+};
+#elif defined(_WIN32)
+static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
+#endif
+
 } // namespace
+
+namespace rck {
 
 /// @brief List of all available plugin encoders.
 ///
 /// Contains both hardware and software encoders.
 static constexpr auto kEncoders = concatArrays(kPlatformEncoders, kSoftwareEncoders);
+
+} // namespace rck

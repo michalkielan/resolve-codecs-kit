@@ -2,6 +2,8 @@
 
 #include "logger/logger.h"
 
+namespace rck {
+
 constexpr const std::string_view kSoftwareCqpParam = "qp";
 
 StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
@@ -26,3 +28,5 @@ StatusCode SwBackend::sendFrame(UniqueAVCodecContext& codecContext, AVFrame* fra
   }
   return StatusCode::errNone;
 }
+
+} // namespace rck

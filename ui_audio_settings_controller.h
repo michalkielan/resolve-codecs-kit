@@ -5,6 +5,8 @@
 
 #include <string_view>
 
+namespace rck {
+
 class UIAudioSettingsController {
  public:
   UIAudioSettingsController(const EncoderInfo& encoderInfo);
@@ -24,3 +26,5 @@ class UIAudioSettingsController {
   bool afterburner_;
   bool dithering_;
 };
+
+} // namespace rck

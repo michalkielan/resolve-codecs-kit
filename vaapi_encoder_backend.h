@@ -2,6 +2,8 @@
 
 #include "video_encoder_backend.h"
 
+namespace rck {
+
 class VaapiBackend : public VideoEncoderBackend {
  public:
   StatusCode init(UniqueAVCodecContext& codecContext,
@@ -18,3 +20,5 @@ class VaapiBackend : public VideoEncoderBackend {
   UniqueAVBufferRef hwDeviceContext_{nullptr};
   UniqueAVBufferRef hwFramesContext_{nullptr};
 };
+
+} // namespace rck

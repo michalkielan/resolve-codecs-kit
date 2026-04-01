@@ -22,6 +22,8 @@ extern "C" {
 #include <bit>
 #include <cstring>
 
+namespace rck {
+
 static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
 static constexpr const float kInt16Max{32768.0f};
 
@@ -374,3 +376,5 @@ UniqueAVFrame AudioEncoder::makeFrame() const {
   fillFrame(frame);
   return frame;
 }
+
+} // namespace rck

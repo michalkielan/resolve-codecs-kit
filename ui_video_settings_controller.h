@@ -3,6 +3,8 @@
 #include "encoder_info.h"
 #include "wrapper/host_api.h"
 
+namespace rck {
+
 class UIVideoSettingsController {
  public:
   explicit UIVideoSettingsController(const EncoderInfo& encoderInfo);
@@ -37,3 +39,5 @@ class UIVideoSettingsController {
   std::string bitrateId_;
   std::string presetId_;
 };
+
+} // namespace rck

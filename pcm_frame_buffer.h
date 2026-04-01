@@ -4,6 +4,8 @@
 #include <span>
 #include <vector>
 
+namespace rck {
+
 /**
  * @brief Configuration for PCM frame buffer.
  */
@@ -112,3 +114,5 @@ class PcmFrameBuffer {
   /// Current number of valid samples per channel (0 <= fill_ <= frameSize_)
   size_t fill_{0};
 };
+
+} // namespace rck

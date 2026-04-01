@@ -9,6 +9,8 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+namespace rck {
+
 class SwBackend : public VideoEncoderBackend {
  public:
   StatusCode init(UniqueAVCodecContext& codecContext,
@@ -21,3 +23,5 @@ class SwBackend : public VideoEncoderBackend {
 
   StatusCode sendFrame(UniqueAVCodecContext& codecContext, AVFrame* frame, int64_t pts) override;
 };
+
+} // namespace rck

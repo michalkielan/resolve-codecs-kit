@@ -4,6 +4,8 @@
 
 #include "encoder_info.h"
 
+namespace rck {
+
 /// @brief Creates a VideoEncoderBackend instance for a given hardware acceleration type.
 ///
 /// @param hwAcceleration Requested hardware acceleration type.
@@ -14,3 +16,5 @@
 struct VideoEncoderBackendFactory {
   static std::unique_ptr<VideoEncoderBackend> create(HardwareAcceleration hwAcceleration);
 };
+
+} // namespace rck

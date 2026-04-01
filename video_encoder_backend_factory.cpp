@@ -13,6 +13,8 @@
 #include <stdexcept>
 #include <string>
 
+namespace rck {
+
 /// @brief Function pointer type used to create VideoEncoderBackend instances.
 using VideoEncoderBackendCreator = std::unique_ptr<VideoEncoderBackend> (*)();
 
@@ -54,3 +56,5 @@ std::unique_ptr<VideoEncoderBackend> VideoEncoderBackendFactory::create(
   LogWithContext(logLevelError, "{}'", errorMessage);
   throw std::runtime_error(std::move(errorMessage));
 }
+
+} // namespace rck

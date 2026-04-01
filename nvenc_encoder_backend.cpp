@@ -7,6 +7,8 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+namespace rck {
+
 constexpr const std::string_view kNvencCqParam = "cq";
 
 StatusCode NvencBackend::init(UniqueAVCodecContext& codecContext,
@@ -31,3 +33,5 @@ StatusCode NvencBackend::sendFrame(UniqueAVCodecContext& codecContext,
     return StatusCode::errFail;
   return StatusCode::errNone;
 }
+
+} // namespace rck

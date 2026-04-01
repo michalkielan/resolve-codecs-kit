@@ -5,6 +5,8 @@
 #include <cstring>
 #include <random>
 
+namespace rck {
+
 static constexpr const float kInt16Scale{32767.0f};
 static constexpr const float kInt16MaxLevels{65536.0f};
 
@@ -88,3 +90,5 @@ void PcmFrameBuffer::padAndFlush() noexcept {
 void PcmFrameBuffer::reset() noexcept {
   fill_ = 0;
 }
+
+} // namespace rck

@@ -11,6 +11,8 @@ extern "C" {
 
 #include <cstdint>
 
+namespace rck {
+
 class VideoEncoderBackend {
  public:
   virtual ~VideoEncoderBackend() = default;
@@ -30,3 +32,5 @@ class VideoEncoderBackend {
                                          AVFrame* frame,
                                          int64_t pts) = 0;
 };
+
+} // namespace rck

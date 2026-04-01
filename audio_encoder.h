@@ -10,6 +10,8 @@
 
 #include <memory>
 
+namespace rck {
+
 class UIAudioSettingsController;
 
 class AudioEncoder : public IPluginCodecRef {
@@ -47,3 +49,5 @@ class AudioEncoder : public IPluginCodecRef {
   const EncoderInfo& encoderInfo_;
   PcmFrameBuffer pcmFrameBuffer_;
 };
+
+} // namespace rck

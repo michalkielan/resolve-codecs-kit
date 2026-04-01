@@ -12,6 +12,8 @@ extern "C" {
 #include <fstream>
 #include <utility>
 
+namespace rck {
+
 constexpr const int kDriFirstRenderNode{128};
 constexpr const int kDriLastRenderNode{136};
 constexpr const std::string_view kIntelVendorId = "0x8086";
@@ -129,3 +131,5 @@ StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,
 
   return StatusCode::errNone;
 }
+
+} // namespace rck

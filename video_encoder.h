@@ -15,6 +15,8 @@ extern "C" {
 #include <libavutil/imgutils.h>
 }
 
+namespace rck {
+
 class VideoEncoderBackend;
 
 class VideoEncoder : public IPluginCodecRef {
@@ -54,3 +56,5 @@ class VideoEncoder : public IPluginCodecRef {
   UniqueAVFrame frame_{nullptr};
   std::unique_ptr<VideoEncoderBackend> video_encoder_backend_;
 };
+
+} // namespace rck

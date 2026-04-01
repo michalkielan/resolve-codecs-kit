@@ -25,12 +25,12 @@ static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
 ///
 /// @param uuid 16-byte encoder identifier (UUID).
 /// @return Pointer to EncoderInfo matching the UUID, or nullptr if not found.
-const EncoderInfo* findEncoder(const uint8_t* uuid) {
-  auto it = std::ranges::find_if(kEncoders, [uuid](const EncoderInfo* encoderInfo) {
+const rck::EncoderInfo* findEncoder(const uint8_t* uuid) {
+  auto it = std::ranges::find_if(rck::kEncoders, [uuid](const rck::EncoderInfo* encoderInfo) {
     return std::equal(encoderInfo->uuid.begin(), encoderInfo->uuid.end(), uuid);
   });
 
-  return it != kEncoders.end() ? *it : nullptr;
+  return it != rck::kEncoders.end() ? *it : nullptr;
 }
 
 /// @brief Provides plugin metadata to the host.
@@ -62,7 +62,7 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* properties) {
 ///
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
-  const EncoderInfo* encoderInfo = findEncoder(uuid);
+  const rck::EncoderInfo* encoderInfo = findEncoder(uuid);
 
   if (encoderInfo == nullptr) {
     LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo->encoderName);
@@ -70,9 +70,9 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
   }
 
   if (encoderInfo->isAudio()) {
-    *pluginObj = new AudioEncoder(*encoderInfo);
+    *pluginObj = new rck::AudioEncoder(*encoderInfo);
   } else if (encoderInfo->isVideo()) {
-    *pluginObj = new VideoEncoder(*encoderInfo);
+    *pluginObj = new rck::VideoEncoder(*encoderInfo);
   } else [[unlikely]] {
     LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
     return StatusCode::errUnsupported;
@@ -105,15 +105,15 @@ StatusCode g_ListCodecs(HostListRef* codecList) {
     return errUnsupported;
   }
 
-  for (const EncoderInfo* encoderInfo : kEncoders) {
+  for (const rck::EncoderInfo* encoderInfo : rck::kEncoders) {
     if (encoderInfo->isAudio() &&
-        AudioEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
+        rck::AudioEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
       LogWithContext(logLevelError, "Audio encoder '{}' register failed", encoderInfo->encoderName);
       return StatusCode::errUnsupported;
     }
 
     if (encoderInfo->isVideo() &&
-        VideoEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
+        rck::VideoEncoder::registerCodecs(codecList, *encoderInfo) != StatusCode::errNone) {
       LogWithContext(logLevelError, "Video encoder '{}' register failed", encoderInfo->encoderName);
       return StatusCode::errUnsupported;
     }
@@ -136,16 +136,16 @@ StatusCode g_ListContainers(HostListRef* p_pList) {
 StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostPropertyCollectionRef* currentValues,
                                 HostListRef* settingsList) {
-  const EncoderInfo* encoderInfo = findEncoder(uuid);
+  const rck::EncoderInfo* encoderInfo = findEncoder(uuid);
 
   if (!encoderInfo) {
     return StatusCode::errNoCodec;
   }
 
   if (encoderInfo->isAudio()) {
-    return AudioEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
+    return rck::AudioEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
   } else if (encoderInfo->isVideo()) {
-    return VideoEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
+    return rck::VideoEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
   } else [[unlikely]] {
     LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
     return StatusCode::errNoCodec;

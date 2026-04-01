@@ -9,6 +9,8 @@
 
 #include "common/constants.h"
 
+namespace rck {
+
 /// @brief Type of audio sample format.
 enum class AudioSampleFormat {
   /// Planar format.
@@ -180,3 +182,5 @@ struct EncoderInfo {
 constexpr inline int32_t asInt(const QualityMode mode) {
   return static_cast<int32_t>(mode);
 }
+
+} // namespace rck

@@ -8,6 +8,8 @@ struct AVCodecContext;
 struct AVFrame;
 struct AVPacket;
 
+namespace rck {
+
 struct AVBufferRefDeleter {
   void operator()(AVBufferRef* codecContext) const noexcept;
 };
@@ -32,3 +34,5 @@ using UniqueAVBufferRef = std::unique_ptr<AVBufferRef, AVBufferRefDeleter>;
 std::string avMakeErrorString(int err);
 
 void setAvLogLevel();
+
+} // namespace rck

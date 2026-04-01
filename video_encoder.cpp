@@ -24,6 +24,8 @@ extern "C" {
 #include <cstring>
 #include <utility>
 
+namespace rck {
+
 constexpr const int16_t kColorMatrixDefault = 1;
 constexpr const int16_t kColorPrimariesDefault = 1;
 constexpr const int16_t kTransferFunctionDefault = 1;
@@ -230,7 +232,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 }
 
 StatusCode VideoEncoder::sendOutputPacket() {
-  auto packetGuard = rck::util::makeScopeExit([this] { av_packet_unref(packet_.get()); });
+  auto packetGuard = util::makeScopeExit([this] { av_packet_unref(packet_.get()); });
 
   HostBufferRef outBuf{/*IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
@@ -356,3 +358,5 @@ void VideoEncoder::DoFlush() {
     LogWithContext(logLevelError, "Flush failed with status {}", static_cast<int>(status));
   }
 }
+
+} // namespace rck

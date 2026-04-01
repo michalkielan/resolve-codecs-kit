@@ -3,6 +3,8 @@
 #include "IOPluginDefs.h"
 #include "logger/logger.h"
 
+namespace rck {
+
 UIVideoSettingsController::UIVideoSettingsController(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo} {
   initDefaults();
@@ -182,3 +184,5 @@ std::string UIVideoSettingsController::makeConfigEntryName(std::string_view conf
   return std::string(kPluginPrefix) + "_" + std::string(encoderInfo_.encoderName) + "_" +
          std::string(configEntryName);
 }
+
+} // namespace rck

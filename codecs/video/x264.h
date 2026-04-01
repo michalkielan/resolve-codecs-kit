@@ -14,6 +14,8 @@ constexpr const std::array<const std::string_view, 9> kLibX264InfoPresets = {
 
 } // namespace
 
+namespace rck::encoders {
+
 constexpr const EncoderInfo kLibX264Info = {
     .uuid = {0x8e, 0x5f, 0x24, 0x41, 0xe2, 0x62, 0xad, 0x38, 0x58, 0x79, 0x2f, 0x12, 0x58, 0x8b, 0x2c, 0xd9},
     .codecGroup = "H.264",
@@ -32,3 +34,5 @@ constexpr const EncoderInfo kLibX264Info = {
         .defaultPreset = 5,
     }
 };
+
+} // namespace rck::encoders

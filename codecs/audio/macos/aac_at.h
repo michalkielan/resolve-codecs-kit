@@ -11,6 +11,8 @@ constexpr const std::array<std::string_view, 3> kAacAtInfoSupportedContainers = 
 
 } // namespace
 
+namespace rck::encoders {
+
 constexpr const EncoderInfo kAacAtInfo = {
     .uuid = {0xe1, 0xe6, 0x88, 0x61, 0x62, 0xcf, 0x88, 0xf7, 0x61, 0x23, 0x3e, 0xca, 0x94, 0xb8, 0xf8, 0x31},
     .codecGroup = "Audio",
@@ -25,3 +27,5 @@ constexpr const EncoderInfo kAacAtInfo = {
         .supportedDithering = true,
     }
 };
+
+} // namespace rck::encoders

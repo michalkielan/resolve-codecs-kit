@@ -18,6 +18,8 @@ constexpr const std::array<const std::string_view, {{ enc.extra.presets | length
 
 } // namespace
 
+namespace rck::encoders {
+
 {% if enc.type == "audio" %}
 constexpr const EncoderInfo k{{ enc.name }} = {
     .uuid = {{ enc.uuid | format_uuid }},
@@ -53,3 +55,5 @@ constexpr const EncoderInfo k{{ enc.name }} = {
     }
 };
 {% endif %}
+
+} // namespace rck::encoders

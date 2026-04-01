@@ -14,6 +14,8 @@ constexpr const std::array<const std::string_view, 3> kH264VaapiInfoPresets = {
 
 } // namespace
 
+namespace rck::encoders {
+
 constexpr const EncoderInfo kH264VaapiInfo = {
     .uuid = {0x56, 0x75, 0xf1, 0x8d, 0xbc, 0x94, 0xb7, 0x7f, 0x2f, 0x16, 0xcb, 0xcb, 0x77, 0xcb, 0xd8, 0xab},
     .codecGroup = "H.264",
@@ -32,3 +34,5 @@ constexpr const EncoderInfo kH264VaapiInfo = {
         .defaultPreset = 1,
     }
 };
+
+} // namespace rck::encoders

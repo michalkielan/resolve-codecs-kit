@@ -1,5 +1,7 @@
 #include "video_encoder_backend.h"
 
+namespace rck {
+
 class NvencBackend : public VideoEncoderBackend {
  public:
   StatusCode init(UniqueAVCodecContext& codecContext,
@@ -12,3 +14,5 @@ class NvencBackend : public VideoEncoderBackend {
 
   StatusCode sendFrame(UniqueAVCodecContext& codecContext, AVFrame* frame, int64_t pts) override;
 };
+
+} // namespace rck
