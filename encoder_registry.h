@@ -25,7 +25,7 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
   return result;
 }
 
-/// @brieg Software encoders available on all platforms
+/// @brief Software encoders available on all platforms.
 static constexpr std::array kSoftwareEncoders = {
     &rck::encoders::kAacInfo,
     &rck::encoders::kFdkAacInfo,
