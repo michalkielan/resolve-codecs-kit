@@ -51,6 +51,6 @@ namespace rck {
 /// @brief List of all available plugin encoders.
 ///
 /// Contains both hardware and software encoders.
-static constexpr auto kEncoders = concatArrays(kPlatformEncoders, kSoftwareEncoders);
+constexpr auto kEncoders = concatArrays(kPlatformEncoders, kSoftwareEncoders);
 
 } // namespace rck
