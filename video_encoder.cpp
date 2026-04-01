@@ -322,6 +322,11 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     return StatusCode::errNoParam;
   }
 
+  const int requiredBufSize = av_image_get_buffer_size(pixelFormat_, width, height, /*align=*/1);
+  if (bufSize < requiredBufSize) {
+    LogWithContext(logLevelError, "Failed for required buffer size");
+    return StatusCode::errFail;
+  }
   const int ret = av_image_fill_pointers(frame_->data, pixelFormat_, static_cast<int>(height),
                                          reinterpret_cast<uint8_t*>(buffer), frame_->linesize);
   if (ret < 0) {
