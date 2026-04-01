@@ -4,8 +4,9 @@ cc_library(
     name = "common",
     hdrs = [
         "constants.h",
+        "scope_exit.h",
     ],
-    includes = ["."],
+    includes = ["common"],
     linkstatic = True,
     visibility = ["//visibility:public"],
 )

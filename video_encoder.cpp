@@ -5,6 +5,7 @@
 
 #include "IOPluginDefs.h"
 #include "av_util.h"
+#include "common/scope_exit.h"
 #include "encoder_info.h"
 #include "logger/logger.h"
 #include "plugin_utils.h"
@@ -19,7 +20,6 @@ extern "C" {
 #include <libavutil/mem.h>
 #include <libavutil/opt.h>
 }
-#include "absl/cleanup/cleanup.h"
 
 #include <cstring>
 #include <utility>
@@ -230,7 +230,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 }
 
 StatusCode VideoEncoder::sendOutputPacket() {
-  auto packetGuard = absl::MakeCleanup([this] { av_packet_unref(packet_.get()); });
+  auto packetGuard = rck::util::makeScopeExit([this] { av_packet_unref(packet_.get()); });
 
   HostBufferRef outBuf{/*IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
