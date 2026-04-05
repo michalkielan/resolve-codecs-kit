@@ -11,7 +11,6 @@
 #include "plugin_utils.h"
 #include "scoped_buffer_lock.h"
 #include "ui_video_settings_controller.h"
-#include "video_encoder_backend_factory.h"
 #include "wrapper/host_api.h"
 
 extern "C" {
@@ -22,7 +21,6 @@ extern "C" {
 }
 
 #include <cstring>
-#include <utility>
 
 namespace rck {
 
