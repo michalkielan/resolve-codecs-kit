@@ -1,10 +1,16 @@
 #pragma once
 
-#include "host_api.h"
+#include <cstddef>
+
+namespace IOPlugin {
+class HostBufferRef;
+};
+
+namespace rck {
 
 class ScopedBufferLock {
  public:
-  ScopedBufferLock(HostBufferRef* buf, char** ptr, size_t* size);
+  ScopedBufferLock(IOPlugin::HostBufferRef* hostBuffer, char** ptr, size_t* size);
   ~ScopedBufferLock();
 
   ScopedBufferLock(const ScopedBufferLock&) = delete;
@@ -14,6 +20,8 @@ class ScopedBufferLock {
   void unlock();
 
  private:
-  HostBufferRef* buffer_;
+  IOPlugin::HostBufferRef* buffer_;
   bool locked_;
 };
+
+} // namespace rck

@@ -3,7 +3,6 @@
 
 #include "video_encoder.h"
 
-#include "IOPluginDefs.h"
 #include "av_util.h"
 #include "common/scope_exit.h"
 #include "encoder_info.h"
@@ -11,6 +10,7 @@
 #include "plugin_utils.h"
 #include "scoped_buffer_lock.h"
 #include "ui_video_settings_controller.h"
+#include "video_encoder_backend_factory.h"
 #include "wrapper/host_api.h"
 
 extern "C" {
@@ -43,8 +43,9 @@ static constexpr AVPixelFormat toAvPixelFormat(PixelFormat pixelFormat) {
     return AV_PIX_FMT_RGB24;
   case PixelFormat::Rgba32:
     return AV_PIX_FMT_RGBA;
+  default:
+    return AV_PIX_FMT_NONE;
   }
-  return AV_PIX_FMT_NONE;
 }
 
 static constexpr IOPlugin::ComponentOrder toColorModel(PixelFormat pixelFormat) {
@@ -67,7 +68,7 @@ VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
   video_encoder_backend_{
       VideoEncoderBackendFactory::create(encoderInfo_.videoInfo().hwAcceleration)} {}
 
-StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* properties) {
+StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* /*properties*/) {
   setAvLogLevel();
   LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
   return StatusCode::errNone;
@@ -122,8 +123,7 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
 
   codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration, 1);
 
-  const std::string supportedContainers =
-      makeSupportedContainersString(encoderInfo.supportedContainers);
+  const auto supportedContainers = makeSupportedContainersString(encoderInfo.supportedContainers);
 
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
                         static_cast<int>(supportedContainers.size()));

@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "IOPluginDefs.h"
 #include "av_util.h"
 #include "encoder_info.h"
 #include "host_api.h"

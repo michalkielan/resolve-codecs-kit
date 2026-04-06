@@ -3,13 +3,13 @@
 #include <algorithm>
 #include <cassert>
 
-#include "IOPluginDefs.h"
 #include "audio_encoder.h"
 #include "common/constants.h"
 #include "encoder_info.h"
 #include "encoder_registry.h"
 #include "logger/logger.h"
 #include "video_encoder.h"
+#include "wrapper/host_api.h"
 
 /// @brief Minimum supported API version.
 static constexpr const unsigned int kMinApiVersion = 1;
@@ -99,9 +99,9 @@ StatusCode g_HandlePluginTerminate() {
 /// @return errNone on success, errUnsupported if host API version is too old,
 ///         or an error code if any codec registration fails.
 StatusCode g_ListCodecs(HostListRef* codecList) {
-  const auto version = GetHostAPI()->version;
-  if (version < kMinApiVersion) {
-    LogWithContext(logLevelError, "Unsupported host API version: {}", version);
+  const auto apiVersion = GetHostAPI()->version;
+  if (apiVersion < kMinApiVersion) {
+    LogWithContext(logLevelError, "Unsupported host API version: {}", apiVersion);
     return errUnsupported;
   }
 

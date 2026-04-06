@@ -3,7 +3,6 @@
 
 #include "audio_encoder.h"
 
-#include "IOPluginDefs.h"
 #include "av_util.h"
 #include "encoder_info.h"
 #include "logger/logger.h"

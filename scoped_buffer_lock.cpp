@@ -1,7 +1,11 @@
 #include "scoped_buffer_lock.h"
 
-ScopedBufferLock::ScopedBufferLock(HostBufferRef* buf, char** ptr, size_t* size) :
-  buffer_(buf), locked_{buf->LockBuffer(ptr, size)} {}
+#include "host_api.h"
+
+namespace rck {
+
+ScopedBufferLock::ScopedBufferLock(HostBufferRef* hostBuffer, char** ptr, size_t* size) :
+  buffer_(hostBuffer), locked_{hostBuffer->LockBuffer(ptr, size)} {}
 
 ScopedBufferLock::~ScopedBufferLock() {
   if (locked_) {
@@ -19,3 +23,5 @@ void ScopedBufferLock::unlock() {
     locked_ = false;
   }
 }
+
+} // namespace rck

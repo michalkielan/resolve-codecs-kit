@@ -13,7 +13,3 @@ If:
   PathMatch: wrapper/.*
 Diagnostics:
   Suppress: "*"
-If:
-  PathMatch: include/.*
-Diagnostics:
-  Suppress: "*"
