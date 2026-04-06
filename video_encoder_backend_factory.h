@@ -4,6 +4,8 @@
 
 #include "encoder_info.h"
 
+#include <memory>
+
 namespace rck {
 
 /// @brief Creates a VideoEncoderBackend instance for a given hardware acceleration type.

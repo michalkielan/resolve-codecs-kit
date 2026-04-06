@@ -1,11 +1,10 @@
 #include "vaapi_encoder_backend.h"
 
 #include "logger/logger.h"
+#include "ui_video_settings_controller.h"
 
 extern "C" {
 #include <libavcodec/avcodec.h>
-#include <libavutil/error.h>
-#include <libavutil/mem.h>
 #include <libavutil/opt.h>
 }
 

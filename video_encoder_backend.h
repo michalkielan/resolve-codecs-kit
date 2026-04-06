@@ -3,7 +3,6 @@
 #include "IOPluginDefs.h"
 
 #include "av_util.h"
-#include "ui_video_settings_controller.h"
 
 extern "C" {
 #include <libavutil/pixfmt.h>
@@ -12,6 +11,8 @@ extern "C" {
 #include <cstdint>
 
 namespace rck {
+
+class UIVideoSettingsController;
 
 class VideoEncoderBackend {
  public:

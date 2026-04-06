@@ -1,11 +1,17 @@
 #include "nvenc_encoder_backend.h"
 
+#include "ui_video_settings_controller.h"
+
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/error.h>
 #include <libavutil/mem.h>
 #include <libavutil/opt.h>
 }
+
+#include <string_view>
+
+using namespace IOPlugin;
 
 namespace rck {
 
