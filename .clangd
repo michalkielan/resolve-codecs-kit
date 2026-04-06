@@ -1,0 +1,19 @@
+# Set C++ standard
+CompileFlags:
+  Add: [-std=c++23]
+
+# Treat .h files as C++
+If:
+  PathMatch: .*\.h
+CompileFlags:
+  Add: [-xc++]
+
+# Ignore third party API
+If:
+  PathMatch: wrapper/.*
+Diagnostics:
+  Suppress: "*"
+If:
+  PathMatch: include/.*
+Diagnostics:
+  Suppress: "*"
