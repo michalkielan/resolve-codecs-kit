@@ -201,7 +201,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
   packet_.reset(av_packet_alloc());
   if (packet_ == nullptr) {
-    LogWithContext(logLevelError, "Failed to allocate acket");
+    LogWithContext(logLevelError, "Failed to allocate packet");
     return StatusCode::errAlloc;
   }
 
