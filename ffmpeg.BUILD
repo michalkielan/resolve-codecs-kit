@@ -74,6 +74,13 @@ configure_make(
             "libswscale.so",
             "libswscale.so.8",
         ],
+        "@platforms//os:windows": [
+            "avcodec-61.dll",
+            "avformat-61.dll",
+            "avutil-59.dll",
+            "swresample-5.dll",
+            "swscale-8.dll",
+        ]
     }),
     #postfix_script = """
     #    find $$INSTALLDIR/lib -name '*.dylib' | while read lib; do
