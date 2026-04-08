@@ -12,7 +12,8 @@ class VtBackend : public VideoEncoderBackend {
                             AVPixelFormat pixelFormat) override;
 
   void applyOptions(UniqueAVCodecContext& codecContext,
-                    UIVideoSettingsController& settings) override;
+                    const UIVideoSettingsController& settings,
+                    const VideoEncoderExtra& videoEncoderExtra) override;
 
   IOPlugin::StatusCode sendFrame(UniqueAVCodecContext& codecContext,
                                  AVFrame* frame,

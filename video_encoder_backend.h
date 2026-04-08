@@ -13,6 +13,7 @@ extern "C" {
 namespace rck {
 
 class UIVideoSettingsController;
+struct VideoEncoderExtra;
 
 class VideoEncoderBackend {
  public:
@@ -26,7 +27,8 @@ class VideoEncoderBackend {
 
   /// @brief Apply CQP/CRF/VBR settings
   virtual void applyOptions(UniqueAVCodecContext& codecContext,
-                            UIVideoSettingsController& settings) = 0;
+                            const UIVideoSettingsController& settings,
+                            const VideoEncoderExtra& videoEncoderExtra) = 0;
 
   /// @brief Called when sending a frame
   virtual IOPlugin::StatusCode sendFrame(UniqueAVCodecContext& codecContext,

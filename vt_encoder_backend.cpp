@@ -1,6 +1,5 @@
 #include "vt_encoder_backend.h"
 
-#include "codecs/video/macos/h264_video_toolbox.h"
 #include "logger/logger.h"
 #include "ui_video_settings_controller.h"
 
@@ -22,10 +21,10 @@ StatusCode VtBackend::init(UniqueAVCodecContext& codecContext,
 }
 
 void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
-                             UIVideoSettingsController& settings) {
-  const auto& encoderInfo = encoders::kH264VideoToolboxInfo;
+                             const UIVideoSettingsController& settings,
+                             const VideoEncoderExtra& videoEncoderExtra) {
   av_opt_set(codecContext->priv_data, "profile",
-             encoderInfo.videoInfo().presets[settings.getPreset()].data(), 0);
+             videoEncoderExtra.presets[settings.getPreset()].data(), 0);
 
   switch (settings.getQualityMode()) {
   case QualityMode::CQP:

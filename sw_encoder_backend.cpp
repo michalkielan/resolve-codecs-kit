@@ -10,8 +10,6 @@ extern "C" {
 
 namespace rck {
 
-constexpr const std::string_view kSoftwareCqpParam = "qp";
-
 StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
                            uint32_t width,
                            uint32_t height,
@@ -21,8 +19,9 @@ StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
 }
 
 void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
-                             UIVideoSettingsController& settings) {
-  av_opt_set_int(codecContext->priv_data, kSoftwareCqpParam.data(), settings.getQP(), 0);
+                             const UIVideoSettingsController& settings,
+                             const VideoEncoderExtra& /*videoEncoderExtra*/) {
+  av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), 0);
 }
 
 StatusCode SwBackend::sendFrame(UniqueAVCodecContext& codecContext, AVFrame* frame, int64_t pts) {

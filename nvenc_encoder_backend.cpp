@@ -1,5 +1,8 @@
 #include "nvenc_encoder_backend.h"
 
+#include "IOPluginDefs.h"
+#include "av_util.h"
+#include "logger/logger.h"
 #include "ui_video_settings_controller.h"
 
 extern "C" {
@@ -9,13 +12,9 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
-#include <string_view>
-
 using namespace IOPlugin;
 
 namespace rck {
-
-constexpr const std::string_view kNvencCqParam = "cq";
 
 StatusCode NvencBackend::init(UniqueAVCodecContext& codecContext,
                               uint32_t width,
@@ -26,17 +25,20 @@ StatusCode NvencBackend::init(UniqueAVCodecContext& codecContext,
 }
 
 void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
-                                UIVideoSettingsController& settings) {
-  av_opt_set_int(codecContext->priv_data, kNvencCqParam.data(), settings.getQP(), 0);
+                                const UIVideoSettingsController& settings,
+                                const VideoEncoderExtra& /*videoEncoderExtra*/) {
+  av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
 }
 
 StatusCode NvencBackend::sendFrame(UniqueAVCodecContext& codecContext,
                                    AVFrame* frame,
                                    int64_t pts) {
   frame->pts = pts;
-  int ret = avcodec_send_frame(codecContext.get(), frame);
-  if (ret < 0)
+  const int ret = avcodec_send_frame(codecContext.get(), frame);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to send frame: {}", avMakeErrorString(ret));
     return StatusCode::errFail;
+  }
   return StatusCode::errNone;
 }
 

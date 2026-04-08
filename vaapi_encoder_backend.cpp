@@ -86,7 +86,8 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
 }
 
 void VaapiBackend::applyOptions(UniqueAVCodecContext& codecContext,
-                                UIVideoSettingsController& settings) {
+                                const UIVideoSettingsController& settings,
+                                const VideoEncoderExtra& /*videoEncoderExtra*/) {
   switch (settings.getQualityMode()) {
   case QualityMode::CQP:
     av_opt_set(codecContext->priv_data, "rc_mode", "CQP", /*search_flags=*/0);
