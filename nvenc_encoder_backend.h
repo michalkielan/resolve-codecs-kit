@@ -2,6 +2,7 @@
 
 namespace rck {
 
+/// Nvidie video encoder backend.
 class NvencBackend : public VideoEncoderBackend {
  public:
   IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,

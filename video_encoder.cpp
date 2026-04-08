@@ -24,11 +24,12 @@ extern "C" {
 
 namespace rck {
 
-constexpr const int16_t kColorMatrixDefault = 1;
-constexpr const int16_t kColorPrimariesDefault = 1;
-constexpr const int16_t kTransferFunctionDefault = 1;
-constexpr const int kDefaultBitDepth = 8;
-constexpr const uint32_t kTemporalReorderingOff = 0;
+constexpr const int16_t kColorMatrixDefault{1};
+constexpr const int16_t kColorPrimariesDefault{1};
+constexpr const int16_t kTransferFunctionDefault{1};
+constexpr const int kDefaultBitDepth{8};
+constexpr const uint32_t kTemporalReorderingOff{0};
+constexpr const int kThreadCountAuto{0};
 constexpr const uint8_t kVideoRange{0};
 constexpr const uint8_t kFullRange{1};
 constexpr const std::array<uint8_t, 2> kDataRange{kVideoRange, kFullRange};
@@ -187,7 +188,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   codecContext_->height = static_cast<int>(height_);
   codecContext_->time_base = {static_cast<int>(frameRateDen_), static_cast<int>(frameRateNum_)};
   codecContext_->framerate = {static_cast<int>(frameRateNum_), static_cast<int>(frameRateDen_)};
-  codecContext_->thread_count = 0;
+  codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
   video_encoder_backend_->init(codecContext_, width_, height_, pixelFormat_);
@@ -205,6 +206,9 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
     LogWithContext(logLevelError, "Failed to allocate packet");
     return StatusCode::errAlloc;
   }
+  LogWithContext(logLevelInfo,
+                 "Encoder {}, Width: {}, Height: {}, FrameRateDen: {}, FrameRateNum: ",
+                 encoderInfo_.encoderName.data(), width_, height_, frameRateDen_, frameRateNum_);
 
   frame_.reset(av_frame_alloc());
   if (frame_ == nullptr) {
@@ -267,10 +271,10 @@ StatusCode VideoEncoder::sendOutputPacket() {
 StatusCode VideoEncoder::drainPackets() {
   while (true) {
     const int ret = avcodec_receive_packet(codecContext_.get(), packet_.get());
-
     if (ret == AVERROR(EAGAIN)) {
       return StatusCode::errMoreData;
     }
+
     if (ret == AVERROR_EOF) {
       av_packet_unref(packet_.get());
       return StatusCode::errNone;
@@ -328,6 +332,7 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     LogWithContext(logLevelError, "Failed for required buffer size");
     return StatusCode::errFail;
   }
+
   const int ret = av_image_fill_pointers(frame_->data, pixelFormat_, static_cast<int>(height),
                                          reinterpret_cast<uint8_t*>(buffer), frame_->linesize);
   if (ret < 0) {
@@ -340,6 +345,7 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     LogWithContext(logLevelError, "PTS not set when encoding the frame");
     return StatusCode::errNoParam;
   }
+
   return video_encoder_backend_->sendFrame(codecContext_, frame_.get(), pts);
 }
 
