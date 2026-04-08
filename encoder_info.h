@@ -71,11 +71,14 @@ enum class HardwareAcceleration {
   /// Software encoding, no hardware acceleration
   None,
 
+  /// NVENC hardware acceleration (Nvidia)
+  Nvenc,
+
   /// VA-API hardware acceleration (Intel/AMD on Linux)
   Vaapi,
 
-  /// NVENC hardware acceleration (Nvidia)
-  Nvenc
+  /// VideoToolbox hardware acceleration (Macos)
+  VideoToolbox,
 };
 
 /// @brief Extra parameters specific to a video encoder.

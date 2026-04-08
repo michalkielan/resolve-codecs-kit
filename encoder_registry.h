@@ -6,6 +6,7 @@
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 #include "codecs/audio/macos/aac_at.h"
+#include "codecs/video/macos/h264_video_toolbox.h"
 #elif defined(__linux__)
 #include "codecs/video/linux/h264_vaapi.h"
 #endif
@@ -35,6 +36,7 @@ static constexpr std::array kSoftwareEncoders = {
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kAacAtInfo,
+    &rck::encoders::kH264VideoToolboxInfo,
 };
 #elif defined(__linux__)
 static constexpr std::array kPlatformEncoders = {

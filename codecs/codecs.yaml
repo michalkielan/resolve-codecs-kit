@@ -73,3 +73,21 @@ encoders:
       qp: [1, 25, 51]
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
+
+  - name: H264VideoToolboxInfo
+    type: video
+    platform: macos
+    codec_group: "H.264"
+    codec_name: "H264 VideoToolbox (rck)"
+    four_cc: "avc1"
+    encoder_name: "h264_videotoolbox"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: VideoToolbox
+      pixel_format: Nv12
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, VBR]
+      qp: [1, 25, 51]
+      presets: ["baseline", "constrained_baseline", "main", "extended", "high", "constrained_high"]
+      default_preset: 4

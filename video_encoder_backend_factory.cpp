@@ -4,7 +4,10 @@
 #include "nvenc_encoder_backend.h"
 #include "sw_encoder_backend.h"
 
-#if defined(__linux__)
+#if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
+#include "vt_encoder_backend.h"
+#define VT_SUPPORTED
+#elif defined(__linux__)
 #include "vaapi_encoder_backend.h"
 #define VAAPI_SUPPORTED
 #endif
@@ -36,7 +39,10 @@ static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
     {HardwareAcceleration::Vaapi,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VaapiBackend>(); }},
 #endif
-
+#ifdef VT_SUPPORTED
+    {HardwareAcceleration::VideoToolbox,
+     +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VtBackend>(); }},
+#endif
     {HardwareAcceleration::Nvenc,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<NvencBackend>(); }},
 
