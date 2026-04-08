@@ -11,43 +11,41 @@
 
 namespace rck {
 
-/// @brief Type of audio sample format.
+/// Type of audio sample format.
 enum class AudioSampleFormat {
   /// Planar format.
   FloatPlanar,
-
   /// Interleaved format.
   Int16Interleaved
 };
 
-/// @brief Type of pixel format.
+/// Type of pixel format.
 enum class PixelFormat {
-  /// @brief Planar YUV 4:2:0
+  /// Planar YUV 4:2:0.
   Yuv420P,
-  /// @brief Semi-planar YUV 4:2:0 (Y + interleaved UV)
+  /// Semi-planar YUV 4:2:0 (Y + interleaved UV).
   Nv12,
-  /// @brief Packed RGB 8:8:8
+  /// Packed RGB 8:8:8.
   Rgb24,
-  /// @brief Packed RGBA 8:8:8:8
+  /// Packed RGBA 8:8:8:8.
   Rgba32,
 };
 
-/// @brief Type of video encoder codec.
+/// Type of video encoder codec.
 enum class VidoeEncoderCodecType {
-  /// libx264 H.264 encoder
+  /// LibX264 H.264 encoder.
   X264,
-
-  /// Unknown or unsupported codec
+  /// Unknown or unsupported codec.
   Unknown
 };
 
-/// @brief FourCC code for AVC (H.264) video stream ('avc1').
+/// FourCC code for AVC (H.264) video stream ('avc1').
 constexpr const uint32_t kAvc1FourCc{'avc1'};
 
-/// @brief FourCC code for AVC configuration box ('avcC').
+/// FourCC code for AVC configuration box ('avcC').
 constexpr const uint32_t kAvcCFourCc{'avcC'};
 
-/// @brief FourCC code for AV1 video stream ('av01').
+/// FourCC code for AV1 video stream ('av01').
 constexpr const uint32_t kAv01FourCc{'av01'};
 
 /// @brief Encoding quality control modes (bit flags).
@@ -56,68 +54,53 @@ constexpr const uint32_t kAv01FourCc{'av01'};
 /// - CRF: Perceptual quality target
 /// - VBR: Variable bitrate target
 enum class QualityMode : int32_t {
-  /// @brief Constant quantizer
+  /// Constant quantizer
   CQP = 1 << 0,
-
-  /// @brief Constant rate factor
+  /// Constant rate factor
   CRF = 1 << 1,
-
-  /// @brief Variable bitrate
+  /// Variable bitrate
   VBR = 1 << 2,
 };
 
-/// @brief Hardware acceleration backend used for encoding.
+/// Hardware acceleration backend used for encoding.
 enum class HardwareAcceleration {
   /// Software encoding, no hardware acceleration
   None,
-
   /// NVENC hardware acceleration (Nvidia)
   Nvenc,
-
   /// VA-API hardware acceleration (Intel/AMD on Linux)
   Vaapi,
-
   /// VideoToolbox hardware acceleration (Macos)
   VideoToolbox,
 };
 
-/// @brief Extra parameters specific to a video encoder.
+/// Extra parameters specific to a video encoder.
 struct VideoEncoderExtra {
-  /// @brief Hardware acceleration backend to use for this encoder.
+  /// Hardware acceleration backend to use for this encoder.
   HardwareAcceleration hwAcceleration{};
-
-  /// @brief Pixel format used by the encoder.
+  /// Pixel format used by the encoder.
   PixelFormat pixelFormat{};
-
-  /// @brief Horizontal chroma subsampling factor.
+  /// Horizontal chroma subsampling factor.
   uint8_t hSubsampling{};
-
-  /// @brief Vertical chroma subsampling factor.
+  /// Vertical chroma subsampling factor.
   uint8_t vSubsampling{};
-
-  /// @brief Bitmask of supported quality modes (e.g. CQP | VBR).
+  /// Bitmask of supported quality modes (e.g. CQP | VBR).
   int32_t qualityModes{};
-
-  /// @brief QP range: {min, default, max}.
+  /// QP range: {min, default, max}.
   std::array<uint8_t, 3> qp;
-
-  /// @brief Available encoder presets as index-name pairs.
+  /// Available encoder presets as index-name pairs.
   std::span<const std::string_view> presets{};
-
-  /// @brief Index of the default preset within the presets span.
+  /// Index of the default preset within the presets span.
   int defaultPreset{};
 };
 
 struct AudioEncoderExtra {
   /// Default audio bitrate in bits per second.
   int defaultBitRateBps;
-
   /// Sample format.
   AudioSampleFormat sampleFormat;
-
   /// Codec supports afterburner
   bool supportedAfterBurner;
-
   /// Codec supports dithering
   bool supportedDithering;
 };
@@ -125,22 +108,16 @@ struct AudioEncoderExtra {
 struct EncoderInfo {
   /// A unique 16-byte identifier for encoder definition.
   std::array<uint8_t, kUuidLength> uuid;
-
   /// The category name shown in the Resolve.
   std::string_view codecGroup;
-
   /// Codec name displayed in Resolve.
   std::string_view codecName;
-
   /// A four character codec code.
   uint32_t fourCC;
-
   /// Exact encooder name passed to ffmpeg.
   std::string_view encoderName;
-
   /// List of supported containers.
   std::span<const std::string_view> supportedContainers;
-
   /// Audio or Video parameters.
   std::variant<AudioEncoderExtra, VideoEncoderExtra> extra;
 
@@ -181,12 +158,12 @@ struct EncoderInfo {
   }
 };
 
-/// @brief Returns in32_t from QualityMode enum.
+/// Returns in32_t from QualityMode enum.
 constexpr inline int32_t asInt(const QualityMode mode) noexcept {
   return static_cast<int32_t>(mode);
 }
 
-/// @brief Returns string_view from QualityMode enum.
+/// Returns string_view from QualityMode enum.
 constexpr inline std::string_view asString(QualityMode mode) noexcept {
   switch (mode) {
   case QualityMode::CQP:
