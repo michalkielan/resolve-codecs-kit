@@ -1,6 +1,6 @@
 module(
     name = "x264_encoder_plugin",
-    version = "1.0",
+    version = "dev",
 )
 
 bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
