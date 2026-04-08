@@ -182,8 +182,22 @@ struct EncoderInfo {
 };
 
 /// @brief Returns in32_t from QualityMode enum.
-constexpr inline int32_t asInt(const QualityMode mode) {
+constexpr inline int32_t asInt(const QualityMode mode) noexcept {
   return static_cast<int32_t>(mode);
+}
+
+/// @brief Returns string_view from QualityMode enum.
+constexpr inline std::string_view asString(QualityMode mode) noexcept {
+  switch (mode) {
+  case QualityMode::CQP:
+    return "CQP";
+  case QualityMode::CRF:
+    return "CRF";
+  case QualityMode::VBR:
+    return "VBR";
+  default:
+    return "Unknown";
+  }
 }
 
 } // namespace rck

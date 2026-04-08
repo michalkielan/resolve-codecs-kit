@@ -14,8 +14,6 @@ extern "C" {
 
 namespace rck {
 
-constexpr const std::string_view kSoftwareCqpParam = "qp";
-
 StatusCode VtBackend::init(UniqueAVCodecContext& codecContext,
                            uint32_t width,
                            uint32_t height,
@@ -28,13 +26,16 @@ void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
   try {
-    av_opt_set(codecContext->priv_data, "profile",
-               util::safe_span_get(videoEncoderExtra.presets, settings.getPreset()).data(), 0);
+    const auto& profile = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
+    LogWithContext(logLevelInfo, "Setting video profile to: {}", profile);
+    av_opt_set(codecContext->priv_data, "profile", profile.data(), 0);
   } catch (const std::out_of_range& err) {
     LogWithContext(logLevelError, "Read profile failed: {}", err.what());
   }
 
-  switch (settings.getQualityMode()) {
+  const auto qualityMode = settings.getQualityMode();
+  LogWithContext(logLevelInfo, "Setting quality mode to: {}", asString(qualityMode));
+  switch (qualityMode) {
   case QualityMode::CQP:
     codecContext->global_quality = settings.getQP();
     break;
