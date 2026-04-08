@@ -4,6 +4,14 @@
 #include "codecs/audio/fdk_aac.h"
 #include "codecs/video/x264.h"
 
+#if defined(__x86_64__) || defined(_M_X64)
+#include "codecs/video/x86_64/h265_nvenc.h"
+#endif // defined(__x86_64__) || defined(_M_X64)
+
+#if defined(__linux__)
+#include "codecs/video/linux/h264_vaapi.h"
+#endif // defined(__linux__)
+
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 #include "codecs/audio/macos/aac_at.h"
 #include "codecs/video/macos/h264_video_toolbox.h"
@@ -11,11 +19,12 @@
 #elif defined(__linux__)
 #include "codecs/video/linux/h264_vaapi.h"
 #include "codecs/video/linux/hevc_vaapi.h"
-#endif
+#endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #include <array>
 
 namespace {
+
 /// @brief Concatenate arrays at compile time
 template<typename T, std::size_t N1, std::size_t N2>
 constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
@@ -41,12 +50,17 @@ static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kH264VideoToolboxInfo,
     &rck::encoders::kHevcVideoToolboxInfo,
 };
-#elif defined(__linux__)
+#elif defined(__linux__) && (defined(__x86_64__) || defined(_M_X64))
 static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kH264VaapiInfo,
     &rck::encoders::kHevcVaapiInfo,
+    &rck::encoders::kH265NvencInfo,
 };
-#elif defined(_WIN32)
+#elif defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
+static constexpr std::array kPlatformEncoders = {
+    // &rck::encoders::kH265NvencInfo, // not supported yet
+};
+#else
 static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
 #endif
 

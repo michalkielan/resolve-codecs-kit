@@ -31,6 +31,9 @@ configure_make(
             "--enable-encoder=av1_vaapi",
             "--enable-encoder=h264_vaapi",
             "--enable-encoder=hevc_vaapi",
+            "--enable-encoder=hevc_nvenc",
+            "--enable-ffnvcodec",
+            "--enable-nvenc",
             "--enable-libdrm",
             "--enable-vaapi",
         ],
@@ -104,6 +107,7 @@ configure_make(
         "@fdk_aac",
         #"@opus",
         "@x264",
+        "@nv_codec_headers"
     ],
 )
 

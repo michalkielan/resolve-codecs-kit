@@ -127,6 +127,11 @@ cc_binary(
             "vt_encoder_backend.h",
         ],
         "//conditions:default": [],
+    }) + select({
+        "@platforms//cpu:x86_64": [
+            "codecs/video/x86_64/h265_nvenc.h",
+        ],
+        "//conditions:default": [],
     }),
     copts = CPP_STD + select({
         "@platforms//os:linux": COMMON_COPTS,
