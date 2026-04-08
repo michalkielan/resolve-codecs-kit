@@ -34,7 +34,7 @@ static constexpr std::array kSoftwareEncoders = {
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 static constexpr std::array kPlatformEncoders = {
-    &encoders::kAacAtInfo,
+    &rck::encoders::kAacAtInfo,
 };
 #elif defined(__linux__)
 static constexpr std::array kPlatformEncoders = {

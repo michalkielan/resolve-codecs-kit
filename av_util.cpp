@@ -6,6 +6,7 @@ extern "C" {
 }
 
 #include <array>
+#include <cstdlib>
 #include <unordered_map>
 
 namespace rck {
