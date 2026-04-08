@@ -1,5 +1,7 @@
 #include "vt_encoder_backend.h"
 
+#include "IOPluginDefs.h"
+#include "common/util.h"
 #include "logger/logger.h"
 #include "ui_video_settings_controller.h"
 
@@ -7,6 +9,8 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/opt.h>
 }
+
+#include <utility>
 
 namespace rck {
 
@@ -23,8 +27,12 @@ StatusCode VtBackend::init(UniqueAVCodecContext& codecContext,
 void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
-  av_opt_set(codecContext->priv_data, "profile",
-             videoEncoderExtra.presets[settings.getPreset()].data(), 0);
+  try {
+    av_opt_set(codecContext->priv_data, "profile",
+               util::safe_span_get(videoEncoderExtra.presets, settings.getPreset()).data(), 0);
+  } catch (const std::out_of_range& err) {
+    LogWithContext(logLevelError, "Read profile failed: {}", err.what());
+  }
 
   switch (settings.getQualityMode()) {
   case QualityMode::CQP:

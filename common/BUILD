@@ -5,6 +5,7 @@ cc_library(
     hdrs = [
         "constants.h",
         "scope_exit.h",
+        "util.h",
     ],
     includes = ["common"],
     linkstatic = True,
