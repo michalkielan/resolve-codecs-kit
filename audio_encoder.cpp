@@ -167,9 +167,9 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
 }
 
 void AudioEncoder::DoFlush() {
-  const StatusCode status = DoProcess(nullptr);
-  if (status != StatusCode::errNone) {
-    LogWithContext(logLevelError, "Flush failed with status {}", static_cast<int>(status));
+  const StatusCode ret = DoProcess(nullptr);
+  if (ret != StatusCode::errNone) {
+    LogWithContext(logLevelError, "Flush failed with status {}", statusCodeMakeString(ret));
   }
 }
 
