@@ -27,11 +27,12 @@ namespace rck {
 constexpr const int16_t kColorMatrixDefault{1};
 constexpr const int16_t kColorPrimariesDefault{1};
 constexpr const int16_t kTransferFunctionDefault{1};
-constexpr const int kDefaultBitDepth{8};
+constexpr const uint32_t kDefaultBitDepth{8};
 constexpr const uint32_t kTemporalReorderingOff{0};
 constexpr const int kThreadCountAuto{0};
 constexpr const uint8_t kVideoRange{0};
 constexpr const uint8_t kFullRange{1};
+constexpr const uint8_t kSinglePass{0};
 constexpr const std::array<uint8_t, 2> kDataRange{kVideoRange, kFullRange};
 
 static constexpr AVPixelFormat toAvPixelFormat(PixelFormat pixelFormat) {
@@ -93,13 +94,13 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
 
   codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, 1);
 
-  uint32_t mediaVideo = MediaType::mediaVideo;
+  constexpr const uint32_t mediaVideo = MediaType::mediaVideo;
   codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaVideo, 1);
 
-  uint32_t direction = CodecDirection::dirEncode;
+  constexpr const uint32_t direction = CodecDirection::dirEncode;
   codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, 1);
 
-  uint32_t colorModel = toColorModel(encoderInfo.videoInfo().pixelFormat);
+  const uint32_t colorModel = toColorModel(encoderInfo.videoInfo().pixelFormat);
   codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, 1);
   codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &encoderInfo.videoInfo().hSubsampling,
                         1);
@@ -109,23 +110,23 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, kDataRange.data(),
                         static_cast<int>(kDataRange.size()));
 
-  int bitDepth = kDefaultBitDepth;
+  constexpr const uint32_t bitDepth = kDefaultBitDepth;
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
 
-  uint32_t temporalReordering = kTemporalReorderingOff;
+  constexpr const uint32_t temporalReordering = kTemporalReorderingOff;
   codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporalReordering, 1);
 
-  uint8_t fieldSupport = fieldProgressive | fieldTop | fieldBottom;
+  constexpr const uint8_t fieldSupport =
+      FieldOrder::fieldProgressive | FieldOrder::fieldTop | FieldOrder::fieldBottom;
   codecInfo.SetProperty(pIOPropFieldOrder, propTypeUInt8, &fieldSupport, 1);
 
-  uint8_t isThreadSafe = 1;
+  constexpr const uint8_t isThreadSafe = 1;
   codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &isThreadSafe, 1);
 
   codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration, 1);
 
   const auto supportedContainers = makeSupportedContainersString(encoderInfo.supportedContainers);
-
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
                         static_cast<int>(supportedContainers.size()));
 
@@ -154,16 +155,16 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   uiSettingsController_ = std::make_unique<UIVideoSettingsController>(commonProps_, encoderInfo_);
   uiSettingsController_->load(hostBuffer);
 
-  int16_t colorMatrix = kColorMatrixDefault;
+  constexpr const int16_t colorMatrix = kColorMatrixDefault;
   hostBuffer->SetProperty(pIOColorMatrix, propTypeInt16, &colorMatrix, 1);
 
-  int16_t colorPrimaries = kColorPrimariesDefault;
+  constexpr const int16_t colorPrimaries = kColorPrimariesDefault;
   hostBuffer->SetProperty(pIOPropColorPrimaries, propTypeInt16, &colorPrimaries, 1);
 
-  int16_t transferFunction = kTransferFunctionDefault;
+  constexpr const int16_t transferFunction = kTransferFunctionDefault;
   hostBuffer->SetProperty(pIOTransferCharacteristics, propTypeInt16, &transferFunction, 1);
 
-  uint8_t isMultiPass = 0;
+  constexpr const uint8_t isMultiPass = kSinglePass;
   hostBuffer->SetProperty(pIOPropMultiPass, propTypeUInt8, &isMultiPass, 1);
 
   width_ = commonProps_.GetWidth();

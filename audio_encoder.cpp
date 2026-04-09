@@ -27,7 +27,7 @@ static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
 static constexpr const float kInt16Max{32768.0f};
 
 StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
-  HostPropertyCollectionRef codecInfo;
+  HostPropertyCollectionRef codecInfo{};
   if (!codecInfo.IsValid()) {
     return StatusCode::errAlloc;
   }
@@ -40,13 +40,13 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
                         encoderInfo.codecName.size());
 
-  uint32_t fourCC = encoderInfo.fourCC;
+  const uint32_t fourCC = encoderInfo.fourCC;
   codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &fourCC, 1);
 
-  uint32_t mediaAudioVal = mediaAudio;
+  constexpr const uint32_t mediaAudioVal = MediaType::mediaAudio;
   codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaAudioVal, 1);
 
-  uint32_t dirEncodeVal = dirEncode;
+  constexpr const uint32_t dirEncodeVal = CodecDirection::dirEncode;
   codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &dirEncodeVal, 1);
 
   // Resolve can send PCM data in different formats:
@@ -57,7 +57,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   //
   // To enable float32 input: set pIOPropIsFloat=1 and include 32 in bitDepths.
   // Note: float32 is the only supported float option (no float64).
-  std::vector<uint32_t> bitDepths({16, 24});
+  const std::vector<uint32_t> bitDepths({16, 24});
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, bitDepths.data(), bitDepths.size());
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, bitDepths.data(), bitDepths.size());
 
@@ -82,7 +82,6 @@ StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* propertie
                                             const EncoderInfo& encoderInfo) {
   UIAudioSettingsController settings{encoderInfo};
   settings.load(properties);
-
   return settings.render(settingsList);
 }
 
@@ -181,10 +180,10 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   const auto bitrateKbpsSetting = uiSettingsController_->getBitrateKbps();
   if (bitrateKbpsSetting > 0) {
     const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * 1000;
-    const StatusCode sts =
+    const StatusCode ret =
         hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*NumValues=*/1);
-    if (sts != StatusCode::errNone) {
-      return sts;
+    if (ret != StatusCode::errNone) {
+      return ret;
     }
   }
 
@@ -311,13 +310,13 @@ void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
   outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*NumValues=*/1);
   const uint32_t sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
   outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*NumValues=*/1);
-  uint32_t numChannels = codecContext_->ch_layout.nb_channels;
+  const uint32_t numChannels = codecContext_->ch_layout.nb_channels;
   outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*NumValues=*/1);
-  uint8_t isKey = 0;
-  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKey, /*NumValues=*/1);
-  int64_t packetPts = packet_->pts;
+  constexpr const uint8_t isKeyFrame = 0;
+  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*NumValues=*/1);
+  const int64_t packetPts = packet_->pts;
   outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packetPts, /*NumValues=*/1);
-  int64_t packetDuration = packet_->duration;
+  const int64_t packetDuration = packet_->duration;
   outBuf.SetProperty(pIOPropDuration, propTypeInt64, &packetDuration, /*NumValues=*/1);
 }
 
