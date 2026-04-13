@@ -91,3 +91,21 @@ encoders:
       qp: [1, 25, 51]
       presets: ["baseline", "constrained_baseline", "main", "extended", "high", "constrained_high"]
       default_preset: 4
+
+  - name: HevcVideoToolboxInfo
+    type: video
+    platform: macos
+    codec_group: "H.265"
+    codec_name: "HEVC VideoToolbox (rck)"
+    four_cc: "hvc1"
+    encoder_name: "hevc_videotoolbox"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: VideoToolbox
+      pixel_format: Nv12
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, VBR]
+      qp: [1, 25, 51]
+      presets: ["main"]
+      default_preset: 0

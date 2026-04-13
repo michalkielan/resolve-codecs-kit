@@ -25,6 +25,7 @@ configure_make(
             "--enable-videotoolbox",
             "--enable-encoder=aac_at",
             "--enable-encoder=h264_videotoolbox",
+            "--enable-encoder=hevc_videotoolbox",
         ],
         "@platforms//os:linux": [
             "--enable-encoder=av1_vaapi",

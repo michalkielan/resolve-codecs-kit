@@ -121,6 +121,7 @@ cc_binary(
         "@platforms//os:macos": [
             "codecs/audio/macos/aac_at.h",
             "codecs/video/macos/h264_video_toolbox.h",
+            "codecs/video/macos/hevc_video_toolbox.h",
             "vt_encoder_backend.cpp",
             "vt_encoder_backend.h",
         ],
