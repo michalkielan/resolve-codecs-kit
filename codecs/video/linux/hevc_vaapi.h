@@ -32,6 +32,7 @@ constexpr const EncoderInfo kHevcVaapiInfo = {
         .qp = {1, 25, 51},
         .presets = kHevcVaapiInfoPresets,
         .defaultPreset = 1,
+        .bitDepth = 8,
     }
 };
 

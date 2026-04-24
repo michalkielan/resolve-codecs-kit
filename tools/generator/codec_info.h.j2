@@ -52,6 +52,7 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .qp = {{ enc.extra.qp | format_qp }},
         .presets = k{{ enc.name }}Presets,
         .defaultPreset = {{ enc.extra.default_preset }},
+        .bitDepth = {{ enc.extra.bit_depth }},
     }
 };
 {% endif %}

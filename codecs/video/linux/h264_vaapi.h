@@ -32,6 +32,7 @@ constexpr const EncoderInfo kH264VaapiInfo = {
         .qp = {1, 25, 51},
         .presets = kH264VaapiInfoPresets,
         .defaultPreset = 1,
+        .bitDepth = 8,
     }
 };
 

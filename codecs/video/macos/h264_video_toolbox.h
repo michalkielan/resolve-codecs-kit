@@ -32,6 +32,7 @@ constexpr const EncoderInfo kH264VideoToolboxInfo = {
         .qp = {1, 25, 51},
         .presets = kH264VideoToolboxInfoPresets,
         .defaultPreset = 4,
+        .bitDepth = 8,
     }
 };
 

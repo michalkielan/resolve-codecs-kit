@@ -32,6 +32,7 @@ constexpr const EncoderInfo kHevcVideoToolboxInfo = {
         .qp = {1, 25, 51},
         .presets = kHevcVideoToolboxInfoPresets,
         .defaultPreset = 0,
+        .bitDepth = 8,
     }
 };
 

@@ -32,6 +32,7 @@ constexpr const EncoderInfo kLibX264Info = {
         .qp = {0, 23, 51},
         .presets = kLibX264InfoPresets,
         .defaultPreset = 5,
+        .bitDepth = 8,
     }
 };
 

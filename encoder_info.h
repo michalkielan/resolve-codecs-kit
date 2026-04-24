@@ -92,6 +92,8 @@ struct VideoEncoderExtra {
   std::span<const std::string_view> presets{};
   /// Index of the default preset within the presets span.
   int defaultPreset{};
+  /// Bit depth.
+  uint32_t bitDepth{};
 };
 
 struct AudioEncoderExtra {

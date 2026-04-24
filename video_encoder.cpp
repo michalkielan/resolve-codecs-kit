@@ -27,7 +27,6 @@ namespace rck {
 constexpr const int16_t kColorMatrixDefault{1};
 constexpr const int16_t kColorPrimariesDefault{1};
 constexpr const int16_t kTransferFunctionDefault{1};
-constexpr const uint32_t kDefaultBitDepth{8};
 constexpr const uint32_t kTemporalReorderingOff{0};
 constexpr const int kThreadCountAuto{0};
 constexpr const uint8_t kVideoRange{0};
@@ -110,7 +109,7 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, kDataRange.data(),
                         static_cast<int>(kDataRange.size()));
 
-  constexpr const uint32_t bitDepth = kDefaultBitDepth;
+  const uint32_t bitDepth = encoderInfo.videoInfo().bitDepth;
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
 
