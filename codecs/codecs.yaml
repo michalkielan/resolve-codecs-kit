@@ -74,6 +74,24 @@ encoders:
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
 
+  - name: HevcVaapiInfo
+    type: video
+    platform: linux
+    codec_group: "H.265"
+    codec_name: "H265 VAAPI (rck)"
+    four_cc: "hvc1"
+    encoder_name: "hevc_vaapi"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: Vaapi
+      pixel_format: Nv12
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, VBR]
+      qp: [1, 25, 51]
+      presets: ["Speed", "Balanced", "Quality"]
+      default_preset: 1
+
   - name: H264VideoToolboxInfo
     type: video
     platform: macos

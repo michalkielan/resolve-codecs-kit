@@ -10,6 +10,7 @@
 #include "codecs/video/macos/hevc_video_toolbox.h"
 #elif defined(__linux__)
 #include "codecs/video/linux/h264_vaapi.h"
+#include "codecs/video/linux/hevc_vaapi.h"
 #endif
 
 #include <array>
@@ -43,6 +44,7 @@ static constexpr std::array kPlatformEncoders = {
 #elif defined(__linux__)
 static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kH264VaapiInfo,
+    &rck::encoders::kHevcVaapiInfo,
 };
 #elif defined(_WIN32)
 static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};

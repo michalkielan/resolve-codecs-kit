@@ -115,6 +115,7 @@ cc_binary(
     ] + select({
         "@platforms//os:linux": [
             "codecs/video/linux/h264_vaapi.h",
+            "codecs/video/linux/hevc_vaapi.h",
             "vaapi_encoder_backend.cpp",
             "vaapi_encoder_backend.h",
         ],
