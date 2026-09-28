@@ -25,9 +25,9 @@ http_archive = use_repo_rule(
 http_archive(
     name = "ffmpeg",
     build_file = "//:ffmpeg.BUILD",
-    sha256 = "b13510e7a6a4ca28fa04307f2be54ef5a31e168eb2bbe055a7f4e4d2cadd51b1",
-    strip_prefix = "ffmpeg-8.1",
-    url = "https://ffmpeg.org/releases/ffmpeg-8.1.tar.gz",
+    sha256 = "84960df915059e8754fef2cd7c9afeb614062b1b5458ec471eecee619ee04e98",
+    strip_prefix = "ffmpeg-9.0.2",
+    url = "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.gz",
 )
 
 http_archive(
