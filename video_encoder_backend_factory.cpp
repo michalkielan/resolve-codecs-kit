@@ -10,7 +10,7 @@
 #elif defined(__linux__)
 #include "vaapi_encoder_backend.h"
 #define VAAPI_SUPPORTED
-#endif
+#endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #include <memory>
 #include <stdexcept>
@@ -23,10 +23,10 @@ using VideoEncoderBackendCreator = std::unique_ptr<VideoEncoderBackend> (*)();
 
 /// @brief Mapping between HardwareAcceleration type and backend creator.
 struct VideoEncoderBackendMapping {
-  /// @brief Hardware acceleration type.
+  /// Hardware acceleration type.
   HardwareAcceleration hwAcceleration;
 
-  /// @brief Function that creates a backend instance.
+  /// Function that creates a backend instance.
   VideoEncoderBackendCreator creator;
 };
 
@@ -38,11 +38,11 @@ static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
 #ifdef VAAPI_SUPPORTED
     {HardwareAcceleration::Vaapi,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VaapiBackend>(); }},
-#endif
+#endif // VAAPI_SUPPORTED
 #ifdef VT_SUPPORTED
     {HardwareAcceleration::VideoToolbox,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VtBackend>(); }},
-#endif
+#endif // VT_SUPPORTED
     {HardwareAcceleration::Nvenc,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<NvencBackend>(); }},
 
