@@ -62,7 +62,7 @@ static constexpr std::array kPlatformEncoders = {
 };
 #else
 static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
-#endif
+#endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 } // namespace
 
