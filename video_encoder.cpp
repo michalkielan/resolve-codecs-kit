@@ -40,6 +40,8 @@ static constexpr AVPixelFormat toAvPixelFormat(PixelFormat pixelFormat) {
     return AV_PIX_FMT_YUV420P;
   case PixelFormat::Nv12:
     return AV_PIX_FMT_NV12;
+  case PixelFormat::P010:
+    return AV_PIX_FMT_P010;
   case PixelFormat::Rgb24:
     return AV_PIX_FMT_RGB24;
   case PixelFormat::Rgba32:
@@ -54,6 +56,7 @@ static constexpr IOPlugin::ComponentOrder toColorModel(PixelFormat pixelFormat) 
   case PixelFormat::Yuv420P:
     return IOPlugin::ComponentOrder::clrYUVp;
   case PixelFormat::Nv12:
+  case PixelFormat::P010:
     return IOPlugin::ComponentOrder::clrNV12;
   case PixelFormat::Rgb24:
     return IOPlugin::ComponentOrder::clrRGB;

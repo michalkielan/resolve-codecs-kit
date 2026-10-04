@@ -151,3 +151,22 @@ encoders:
       presets: ["p1", "p3", "p4", "p5", "p6", "p7"]
       default_preset: 3
       bit_depth: 8
+
+  - name: H265NvencInfo10Bit
+    type: video
+    platform: x86_64
+    codec_group: "H.265"
+    codec_name: "H265 NVENC 10 bit (rck)"
+    four_cc: "hvc1"
+    encoder_name: "hevc_nvenc"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: Nvenc
+      pixel_format: P010
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, VBR]
+      qp: [0, 0, 51]
+      presets: ["p1", "p3", "p4", "p5", "p6", "p7"]
+      default_preset: 3
+      bit_depth: 10

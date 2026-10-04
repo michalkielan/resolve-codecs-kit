@@ -25,6 +25,8 @@ enum class PixelFormat {
   Yuv420P,
   /// Semi-planar YUV 4:2:0 (Y + interleaved UV).
   Nv12,
+  /// 10 bit Planar YUV 4:2:0.
+  P010,
   /// Packed RGB 8:8:8.
   Rgb24,
   /// Packed RGBA 8:8:8:8.
