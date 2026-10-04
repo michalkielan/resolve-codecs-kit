@@ -5,7 +5,7 @@
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 #include "vt_encoder_backend.h"
-#define VT_SUPPORTED
+#define VIDEO_TOOLBOX_SUPPORTED
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #if defined(__linux__)
@@ -47,10 +47,10 @@ static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
     {HardwareAcceleration::Vaapi,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VaapiBackend>(); }},
 #endif // VAAPI_SUPPORTED
-#ifdef VT_SUPPORTED
+#ifdef VIDEO_TOOLBOX_SUPPORTED
     {HardwareAcceleration::VideoToolbox,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VtBackend>(); }},
-#endif // VT_SUPPORTED
+#endif // VIDEO_TOOLBOX_SUPPORTED
 #ifdef NVENC_SUPPORTED
     {HardwareAcceleration::Nvenc,
      +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<NvencBackend>(); }},
