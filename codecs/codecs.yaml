@@ -2,7 +2,7 @@ encoders:
   - name: AacInfo
     type: audio
     codec_group: "Audio"
-    codec_name: "AAC (rck)"
+    codec_name: "AAC"
     four_cc: "aac "
     encoder_name: "aac"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -15,7 +15,7 @@ encoders:
   - name: FdkAacInfo
     type: audio
     codec_group: "Audio"
-    codec_name: "FDK AAC (rck)"
+    codec_name: "FDK AAC"
     four_cc: "aac "
     encoder_name: "libfdk_aac"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -29,7 +29,7 @@ encoders:
     type: audio
     platform: macos
     codec_group: "Audio"
-    codec_name: "AAC AudioToolbox (rck)"
+    codec_name: "AAC AudioToolbox"
     four_cc: "aac "
     encoder_name: "aac_at"
     supported_containers: ["m4a", "mkv", "mov"]
@@ -42,7 +42,7 @@ encoders:
   - name: LibX264Info
     type: video
     codec_group: "H.264"
-    codec_name: "X264 (rck)"
+    codec_name: "X264"
     four_cc: "avc1"
     encoder_name: "libx264"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -61,7 +61,7 @@ encoders:
     type: video
     platform: linux
     codec_group: "H.264"
-    codec_name: "H264 VAAPI (rck)"
+    codec_name: "H264 VAAPI"
     four_cc: "avc1"
     encoder_name: "h264_vaapi"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -80,7 +80,7 @@ encoders:
     type: video
     platform: linux
     codec_group: "H.265"
-    codec_name: "H265 VAAPI (rck)"
+    codec_name: "H265 VAAPI"
     four_cc: "hvc1"
     encoder_name: "hevc_vaapi"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -99,7 +99,7 @@ encoders:
     type: video
     platform: macos
     codec_group: "H.264"
-    codec_name: "H264 VideoToolbox (rck)"
+    codec_name: "H264 VideoToolbox"
     four_cc: "avc1"
     encoder_name: "h264_videotoolbox"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -118,7 +118,7 @@ encoders:
     type: video
     platform: macos
     codec_group: "H.265"
-    codec_name: "HEVC VideoToolbox (rck)"
+    codec_name: "HEVC VideoToolbox"
     four_cc: "hvc1"
     encoder_name: "hevc_videotoolbox"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -137,7 +137,7 @@ encoders:
     type: video
     platform: x86_64
     codec_group: "H.264"
-    codec_name: "H264 NVENC (rck)"
+    codec_name: "H264 NVENC"
     four_cc: "avc1"
     encoder_name: "h264_nvenc"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -156,7 +156,7 @@ encoders:
     type: video
     platform: x86_64
     codec_group: "H.265"
-    codec_name: "H265 NVENC 8 bit (rck)"
+    codec_name: "H265 NVENC 8 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -175,7 +175,7 @@ encoders:
     type: video
     platform: x86_64
     codec_group: "H.265"
-    codec_name: "H265 NVENC 10 bit (rck)"
+    codec_name: "H265 NVENC 10 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]

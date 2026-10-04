@@ -16,7 +16,7 @@ namespace rck::encoders {
 constexpr const EncoderInfo kFdkAacInfo = {
     .uuid = {0xc3, 0xac, 0xb4, 0x94, 0x4b, 0xa2, 0xff, 0xc7, 0x2c, 0xfe, 0x44, 0x7c, 0x51, 0xe4, 0xaa, 0x7d},
     .codecGroup = "Audio",
-    .codecName = "FDK AAC (rck)",
+    .codecName = "FDK AAC",
     .fourCC = 'aac ',
     .encoderName = "libfdk_aac",
     .supportedContainers = kFdkAacInfoSupportedContainers,
