@@ -1,10 +1,23 @@
 load("@rules_foreign_cc//foreign_cc:defs.bzl", "configure_make")
 
-filegroup(name = "srcs", srcs = glob(["**"]), visibility = ["//visibility:public"])
+filegroup(
+    name = "srcs",
+    srcs = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
 
 configure_make(
     name = "x264",
-    lib_source = ":srcs",
+    configure_options = [
+        "--enable-static",
+        "--disable-opencl",
+        "--disable-cli",
+        "--enable-pic",
+        "--disable-asm",  # TODO: build nasm from source to fix wrong version
+    ] + select({
+        "@platforms//os:macos": ["--host=aarch64-apple-darwin"],
+        "//conditions:default": [],
+    }),
     env = select({
         "@platforms//os:macos": {
             # On macOS, Bazel defaults AR to /usr/bin/libtool which uses a different
@@ -15,16 +28,7 @@ configure_make(
         },
         "//conditions:default": {},
     }),
-    configure_options = [
-        "--enable-static",
-        "--disable-opencl",
-        "--disable-cli",
-        "--enable-pic",
-        "--disable-asm", # TODO: build nasm from source to fix wrong version
-    ] + select({
-        "@platforms//os:macos": ["--host=aarch64-apple-darwin"],
-        "//conditions:default": [],
-    }),
+    lib_source = ":srcs",
     out_static_libs = ["libx264.a"],
     visibility = ["//visibility:public"],
 )

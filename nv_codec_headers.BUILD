@@ -8,11 +8,10 @@ filegroup(
 make(
     name = "nv_codec_headers",
     lib_source = ":sources",
-    out_headers_only = True,
-    out_include_dir = "include",
     out_data_files = [
         "lib/pkgconfig/ffnvcodec.pc",
     ],
+    out_headers_only = True,
+    out_include_dir = "include",
     visibility = ["//visibility:public"],
 )
-

@@ -86,7 +86,7 @@ configure_make(
             "avutil-61.dll",
             "swresample-7.dll",
             "swscale-10.dll",
-        ]
+        ],
     }),
     #postfix_script = """
     #    find $$INSTALLDIR/lib -name '*.dylib' | while read lib; do
@@ -107,7 +107,7 @@ configure_make(
         "@fdk_aac",
         #"@opus",
         "@x264",
-        "@nv_codec_headers"
+        "@nv_codec_headers",
     ],
 )
 

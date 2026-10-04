@@ -2,8 +2,8 @@ load("@rules_foreign_cc//foreign_cc:defs.bzl", "configure_make")
 
 filegroup(
     name = "srcs",
-    srcs = glob(["**"]), 
-    visibility = ["//visibility:public"]
+    srcs = glob(["**"]),
+    visibility = ["//visibility:public"],
 )
 
 configure_make(
