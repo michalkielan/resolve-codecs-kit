@@ -133,11 +133,11 @@ encoders:
       default_preset: 0
       bit_depth: 8
 
-  - name: H265NvencInfo
+  - name: H265NvencInfo8Bit
     type: video
     platform: x86_64
     codec_group: "H.265"
-    codec_name: "H265 NVENC (rck)"
+    codec_name: "H265 NVENC 8 bit (rck)"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
     supported_containers: ["m4a", "mkv", "mov", "mp4"]

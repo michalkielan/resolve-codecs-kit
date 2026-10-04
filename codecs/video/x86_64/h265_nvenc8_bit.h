@@ -6,23 +6,23 @@
 
 namespace {
 
-constexpr const std::array<std::string_view, 4> kH265NvencInfoSupportedContainers = {
+constexpr const std::array<std::string_view, 4> kH265NvencInfo8BitSupportedContainers = {
 "m4a", "mkv", "mov", "mp4"};
 
-constexpr const std::array<const std::string_view, 6> kH265NvencInfoPresets = {
+constexpr const std::array<const std::string_view, 6> kH265NvencInfo8BitPresets = {
 "p1", "p3", "p4", "p5", "p6", "p7"};
 
 } // namespace
 
 namespace rck::encoders {
 
-constexpr const EncoderInfo kH265NvencInfo = {
-    .uuid = {0xbc, 0xe4, 0x2d, 0x8b, 0x87, 0x2b, 0x4e, 0x81, 0xbb, 0x52, 0x1d, 0x70, 0xe9, 0x00, 0xe4, 0xe0},
+constexpr const EncoderInfo kH265NvencInfo8Bit = {
+    .uuid = {0x92, 0x86, 0x10, 0xc1, 0x0e, 0xf9, 0x43, 0xc3, 0xa7, 0xc8, 0x6b, 0xc5, 0x17, 0x8b, 0xd7, 0x51},
     .codecGroup = "H.265",
-    .codecName = "H265 NVENC (rck)",
+    .codecName = "H265 NVENC 8 bit (rck)",
     .fourCC = 'hvc1',
     .encoderName = "hevc_nvenc",
-    .supportedContainers = kH265NvencInfoSupportedContainers,
+    .supportedContainers = kH265NvencInfo8BitSupportedContainers,
     .extra = VideoEncoderExtra{
         .hwAcceleration = HardwareAcceleration::Nvenc,
         .pixelFormat = PixelFormat::Nv12,
@@ -30,7 +30,7 @@ constexpr const EncoderInfo kH265NvencInfo = {
         .vSubsampling = 2,
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),
         .qp = {0, 0, 51},
-        .presets = kH265NvencInfoPresets,
+        .presets = kH265NvencInfo8BitPresets,
         .defaultPreset = 3,
         .bitDepth = 8,
     }
