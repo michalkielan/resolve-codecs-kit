@@ -129,6 +129,7 @@ cc_binary(
         "//conditions:default": [],
     }) + select({
         "@platforms//cpu:x86_64": [
+            "codecs/video/x86_64/h264_nvenc.h",
             "codecs/video/x86_64/h265_nvenc10_bit.h",
             "codecs/video/x86_64/h265_nvenc8_bit.h",
         ],

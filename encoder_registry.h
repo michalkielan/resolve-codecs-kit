@@ -5,6 +5,7 @@
 #include "codecs/video/x264.h"
 
 #if defined(__x86_64__) || defined(_M_X64)
+#include "codecs/video/x86_64/h264_nvenc.h"
 #include "codecs/video/x86_64/h265_nvenc10_bit.h"
 #include "codecs/video/x86_64/h265_nvenc8_bit.h"
 #endif // defined(__x86_64__) || defined(_M_X64)
@@ -53,10 +54,9 @@ static constexpr std::array kPlatformEncoders = {
 };
 #elif defined(__linux__) && (defined(__x86_64__) || defined(_M_X64))
 static constexpr std::array kPlatformEncoders = {
-    &rck::encoders::kH264VaapiInfo,
+    &rck::encoders::kH264NvencInfo,      &rck::encoders::kH264VaapiInfo,
+    &rck::encoders::kH265NvencInfo10Bit, &rck::encoders::kH265NvencInfo8Bit,
     &rck::encoders::kHevcVaapiInfo,
-    &rck::encoders::kH265NvencInfo10Bit,
-    &rck::encoders::kH265NvencInfo8Bit,
 };
 #elif defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
 static constexpr std::array kPlatformEncoders = {
