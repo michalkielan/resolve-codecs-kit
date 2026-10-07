@@ -63,7 +63,7 @@ static constexpr std::array kPlatformEncoders = {
     // &rck::encoders::kH265NvencInfo, // not supported yet
 };
 #else
-static constexpr std::array<const EncoderInfo*, 0> kPlatformEncoders = {};
+static constexpr std::array<const rck::EncoderInfo*, 0> kPlatformEncoders = {};
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 } // namespace
