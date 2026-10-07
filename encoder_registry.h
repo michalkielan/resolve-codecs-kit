@@ -10,10 +10,6 @@
 #include "codecs/video/x86_64/h265_nvenc8_bit.h"
 #endif // defined(__x86_64__) || defined(_M_X64)
 
-#if defined(__linux__)
-#include "codecs/video/linux/h264_vaapi.h"
-#endif // defined(__linux__)
-
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 #include "codecs/audio/macos/aac_at.h"
 #include "codecs/video/macos/h264_video_toolbox.h"
@@ -40,11 +36,17 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 }
 
 /// @brief Software encoders available on all platforms.
+#if defined(_WIN32)
+static constexpr std::array kSoftwareEncoders = {
+    &rck::encoders::kAacInfo,
+};
+#else
 static constexpr std::array kSoftwareEncoders = {
     &rck::encoders::kAacInfo,
     &rck::encoders::kFdkAacInfo,
     &rck::encoders::kLibX264Info,
 };
+#endif
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 static constexpr std::array kPlatformEncoders = {
@@ -58,10 +60,8 @@ static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kH265NvencInfo10Bit, &rck::encoders::kH265NvencInfo8Bit,
     &rck::encoders::kHevcVaapiInfo,
 };
-#elif defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
-static constexpr std::array kPlatformEncoders = {
-    // &rck::encoders::kH265NvencInfo, // not supported yet
-};
+#elif defined(_WIN32)
+static constexpr std::array<const rck::EncoderInfo*, 0> kPlatformEncoders = {};
 #else
 static constexpr std::array<const rck::EncoderInfo*, 0> kPlatformEncoders = {};
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
