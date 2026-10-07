@@ -103,12 +103,18 @@ configure_make(
         done
     """,
     visibility = ["//visibility:public"],
-    deps = [
-        "@fdk_aac",
-        #"@opus",
-        "@x264",
-        "@nv_codec_headers",
-    ],
+    deps = select({
+        "@platforms//os:macos": [
+            "@fdk_aac",
+            "@x264",
+        ],
+        "@platforms//os:linux": [
+            "@fdk_aac",
+            "@nv_codec_headers",
+            "@x264",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 filegroup(
