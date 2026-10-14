@@ -67,7 +67,9 @@ done
 bash $(location scripts/gen_dvcp_bundle/macos/fix_dylibs.sh) $$BUNDLE
 
 chmod 755 $$PLUGIN
-tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
+OUT="$$(pwd)/$@"
+cd $$TMP
+zip -qr "$$OUT" resolve_codecs_kit.dvcp.bundle
 """
 
 GEN_DVCP_BUNDLE_WINDOWS = """
@@ -76,7 +78,7 @@ mkdir bundle/resolve_codecs_kit.dvcp.bundle
 mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents
 mkdir bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64
 copy $(location :resolve_codecs_kit) bundle/resolve_codecs_kit.dvcp.bundle/Contents/Win64/resolve_codecs_kit.dvcp
-tar -czf $@ -C bundle resolve_codecs_kit.dvcp.bundle
+powershell -NoProfile -Command "Compress-Archive -Path 'bundle\\resolve_codecs_kit.dvcp.bundle' -DestinationPath '$@' -Force"
 """
 
 cc_binary(
@@ -194,18 +196,84 @@ cc_library(
 #     ],
 # )
 
+config_setting(
+    name = "linux_x86_64",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+)
+
+config_setting(
+    name = "macos_arm64",
+    constraint_values = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+)
+
+config_setting(
+    name = "windows_x86_64",
+    constraint_values = [
+        "@platforms//os:windows",
+        "@platforms//cpu:x86_64",
+    ],
+)
+
 genrule(
-    name = "resolve_codecs_kit_dvcp_bundle",
+    name = "resolve_codecs_kit_dvcp_bundle_linux_x86_64",
     srcs = [
         ":resolve_codecs_kit",
         "scripts/gen_dvcp_bundle/macos/fix_dylibs.sh",
         "@ffmpeg//:runtime_libs",
     ],
-    outs = ["resolve_codecs_kit.dvcp.bundle.tar.gz"],
-    cmd = select({
-        "@platforms//os:linux": GEN_DVCP_BUNDLE_LINUX,
-        "@platforms//os:macos": GEN_DVCP_BUNDLE_MACOS,
-        "@platforms//os:windows": GEN_DVCP_BUNDLE_WINDOWS,
+    outs = ["resolve_codecs_kit-linux-x86_64.tar.gz"],
+    cmd = GEN_DVCP_BUNDLE_LINUX,
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "resolve_codecs_kit_dvcp_bundle_macos_arm64",
+    srcs = [
+        ":resolve_codecs_kit",
+        "scripts/gen_dvcp_bundle/macos/fix_dylibs.sh",
+        "@ffmpeg//:runtime_libs",
+    ],
+    outs = ["resolve_codecs_kit-macos-arm64.zip"],
+    cmd = GEN_DVCP_BUNDLE_MACOS,
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:aarch64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "resolve_codecs_kit_dvcp_bundle_windows_x86_64",
+    srcs = [
+        ":resolve_codecs_kit",
+        "scripts/gen_dvcp_bundle/macos/fix_dylibs.sh",
+        "@ffmpeg//:runtime_libs",
+    ],
+    outs = ["resolve_codecs_kit-windows-x86_64.zip"],
+    cmd = GEN_DVCP_BUNDLE_WINDOWS,
+    target_compatible_with = [
+        "@platforms//os:windows",
+        "@platforms//cpu:x86_64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "resolve_codecs_kit_dvcp_bundle",
+    actual = select({
+        ":linux_x86_64": ":resolve_codecs_kit_dvcp_bundle_linux_x86_64",
+        ":macos_arm64": ":resolve_codecs_kit_dvcp_bundle_macos_arm64",
+        ":windows_x86_64": ":resolve_codecs_kit_dvcp_bundle_windows_x86_64",
     }),
     visibility = ["//visibility:public"],
 )
