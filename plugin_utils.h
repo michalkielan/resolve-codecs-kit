@@ -2,6 +2,7 @@
 
 #include "IOPluginDefs.h"
 #include <span>
+#include <string>
 #include <string_view>
 
 /// @brief Creates a null-separated string from a list of container names.

@@ -1,12 +1,13 @@
-load("@rules_foreign_cc//foreign_cc:defs.bzl", "configure_make")
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "configure_make_variant")
 
 filegroup(
     name = "sources",
     srcs = glob(["**/*"]),
 )
 
-configure_make(
+configure_make_variant(
     name = "ffmpeg",
+    configure_in_place = True,
     configure_options = [
         "--disable-debug",
         "--disable-doc",
@@ -14,12 +15,20 @@ configure_make(
         "--disable-static",
         "--enable-shared",
         "--enable-nonfree",
-        "--enable-libfdk-aac",
         "--enable-gpl",
-        "--enable-libx264",
         "--disable-autodetect",
         "--disable-programs",
     ] + select({
+        "@platforms//os:macos": [
+            "--enable-libfdk-aac",
+            "--enable-libx264",
+        ],
+        "@platforms//os:linux": [
+            "--enable-libfdk-aac",
+            "--enable-libx264",
+        ],
+        "//conditions:default": [],
+    }) + select({
         "@platforms//os:macos": [
             "--enable-audiotoolbox",
             "--enable-videotoolbox",
@@ -37,6 +46,13 @@ configure_make(
             "--enable-libdrm",
             "--enable-vaapi",
         ],
+        "@platforms//os:windows": [
+            "--toolchain=msvc",
+            "--target-os=win64",
+            "--arch=x86_64",
+            "--disable-avdevice",
+            "--disable-x86asm",
+        ],
         "//conditions:default": [],
     }),
     env = select({
@@ -52,9 +68,24 @@ configure_make(
             # to remove the dependency on the host machine having pkg-config installed.
             "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
         },
+        "@platforms//os:windows": {
+            # rules_foreign_cc assigns this PATH inside the MSYS2 shell, so it
+            # must use MSYS2's POSIX path format rather than Windows separators.
+            "PATH": "/usr/bin:/c/Windows/System32:/c/Windows",
+        },
         "//conditions:default": {},
     }),
     lib_source = ":sources",
+    out_interface_libs = select({
+        "@platforms//os:windows": [
+            "avcodec.lib",
+            "avformat.lib",
+            "avutil.lib",
+            "swresample.lib",
+            "swscale.lib",
+        ],
+        "//conditions:default": [],
+    }),
     out_shared_libs = select({
         "@platforms//os:macos": [
             "libavcodec.dylib",
@@ -88,12 +119,9 @@ configure_make(
             "swscale-10.dll",
         ],
     }),
-    #postfix_script = """
-    #    find $$INSTALLDIR/lib -name '*.dylib' | while read lib; do
-    #        install_name_tool -id @loader_path/$$(basename $$lib) $$lib
-    #    done
-    #""",
     postfix_script = """
+        mkdir -p $$INSTALLDIR/lib
+        cp $$INSTALLDIR/bin/*.lib $$INSTALLDIR/lib/ 2>/dev/null || true
         for lib in $$INSTALLDIR/lib/*.dylib; do
             install_name_tool -id @rpath/$$(basename $$lib) $$lib 2>/dev/null || true
             for dep in $$(otool -L $$lib | awk 'NR>1 {print $$1}' | grep 'ffmpeg'); do
@@ -102,6 +130,7 @@ configure_make(
             done
         done
     """,
+    toolchain = "@rules_foreign_cc//toolchains:preinstalled_make_toolchain",
     visibility = ["//visibility:public"],
     deps = select({
         "@platforms//os:macos": [
