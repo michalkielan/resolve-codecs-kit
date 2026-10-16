@@ -39,6 +39,7 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 #if defined(_WIN32)
 static constexpr std::array kSoftwareEncoders = {
     &rck::encoders::kAacInfo,
+    &rck::encoders::kFdkAacInfo,
 };
 #else
 static constexpr std::array kSoftwareEncoders = {

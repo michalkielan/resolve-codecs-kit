@@ -142,12 +142,18 @@ configure_make_variant(
             "@nv_codec_headers",
             "@x264",
         ],
+        "@platforms//os:windows": [
+            "@fdk_aac",
+        ],
         "//conditions:default": [],
     }),
 )
 
 filegroup(
     name = "runtime_libs",
-    srcs = [":ffmpeg"],
+    srcs = [":ffmpeg"] + select({
+        "@platforms//os:windows": ["@fdk_aac//:fdk_aac"],
+        "//conditions:default": [],
+    }),
     visibility = ["//visibility:public"],
 )
