@@ -19,6 +19,10 @@ configure_make(
         "//conditions:default": [],
     }),
     env = select({
+        "@platforms//os:windows": {
+            "AR": "lib.exe",
+            "CC": "cl.exe",
+        },
         "@platforms//os:macos": {
             # On macOS, Bazel defaults AR to /usr/bin/libtool which uses a different
             # calling convention than GNU ar. x264's Makefile invokes AR with GNU-style
@@ -29,6 +33,9 @@ configure_make(
         "//conditions:default": {},
     }),
     lib_source = ":srcs",
-    out_static_libs = ["libx264.a"],
+    out_static_libs = select({
+        "@platforms//os:windows": ["libx264.lib"],
+        "//conditions:default": ["libx264.a"],
+    }),
     visibility = ["//visibility:public"],
 )

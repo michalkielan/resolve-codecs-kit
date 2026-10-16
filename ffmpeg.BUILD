@@ -27,6 +27,9 @@ configure_make_variant(
             "--enable-libfdk-aac",
             "--enable-libx264",
         ],
+        "@platforms//os:windows": [
+            "--enable-libx264",
+        ],
         "//conditions:default": [],
     }) + select({
         "@platforms//os:macos": [
@@ -144,6 +147,7 @@ configure_make_variant(
         ],
         "@platforms//os:windows": [
             "@fdk_aac",
+            "@x264",
         ],
         "//conditions:default": [],
     }),

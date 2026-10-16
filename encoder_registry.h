@@ -40,6 +40,7 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 static constexpr std::array kSoftwareEncoders = {
     &rck::encoders::kAacInfo,
     &rck::encoders::kFdkAacInfo,
+    &rck::encoders::kLibX264Info,
 };
 #else
 static constexpr std::array kSoftwareEncoders = {
