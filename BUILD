@@ -83,6 +83,7 @@ for f in $(locations @ffmpeg//:runtime_libs); do
     esac
 done
 powershell -NoProfile -Command "Compress-Archive -Path 'bundle\\resolve_codecs_kit.dvcp.bundle' -DestinationPath '$@' -Force"
+"""
 
 cc_binary(
     name = "resolve_codecs_kit",
