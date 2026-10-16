@@ -24,7 +24,7 @@ namespace rck::encoders {
 constexpr const EncoderInfo k{{ enc.name }} = {
     .uuid = {{ enc.uuid | format_uuid }},
     .codecGroup = "{{ enc.codec_group }}",
-    .codecName = "{{ enc.codec_name }}",
+    .codecName = "{{ enc.codec_name }} (rck)",
     .fourCC = '{{ enc.four_cc }}',
     .encoderName = "{{ enc.encoder_name }}",
     .supportedContainers = k{{ enc.name }}SupportedContainers,
