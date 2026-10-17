@@ -94,6 +94,7 @@ cc_binary(
         "av_util.h",
         "codecs/audio/aac.h",
         "codecs/audio/fdk_aac.h",
+        "codecs/audio/opus.h",
         "codecs/video/x264.h",
         "encoder_info.h",
         "encoder_registry.h",

@@ -21,14 +21,17 @@ configure_make_variant(
     ] + select({
         "@platforms//os:macos": [
             "--enable-libfdk-aac",
+            "--enable-libopus",
             "--enable-libx264",
         ],
         "@platforms//os:linux": [
             "--enable-libfdk-aac",
+            "--enable-libopus",
             "--enable-libx264",
         ],
         "@platforms//os:windows": [
             "--enable-libx264",
+            "--enable-libopus",
         ],
         "//conditions:default": [],
     }) + select({
@@ -67,7 +70,7 @@ configure_make_variant(
             # PKG_CONFIG_PATH tells pkg-config where to find .pc files for dependencies
             # built by Bazel. $$EXT_BUILD_DEPS$$ is a rules_foreign_cc placeholder that
             # expands to the directory containing all built dependencies.
-            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig",
+            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig",
             # On macOS, Bazel's sandbox only includes /bin:/usr/bin:/usr/local/bin by
             # default. Homebrew installs pkg-config to /opt/homebrew/bin, need  to be
             # explicitly added to PATH.
@@ -142,16 +145,19 @@ configure_make_variant(
     deps = select({
         "@platforms//os:macos": [
             "@fdk_aac",
+            "@opus",
             "@x264",
         ],
         "@platforms//os:linux": [
             "@fdk_aac",
             "@nv_codec_headers",
+            "@opus",
             "@x264",
         ],
         "@platforms//os:windows": [
             "@fdk_aac",
             "@nv_codec_headers",
+            "@opus",
             "@x264",
         ],
         "//conditions:default": [],

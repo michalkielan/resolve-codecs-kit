@@ -1,4 +1,4 @@
-load("@rules_foreign_cc//foreign_cc:defs.bzl", "configure_make")
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "cmake")
 
 filegroup(
     name = "srcs",
@@ -6,9 +6,19 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 
-configure_make(
+cmake(
     name = "opus",
+    cache_entries = {
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "OPUS_BUILD_PROGRAMS": "OFF",
+        "OPUS_BUILD_SHARED_LIBRARY": "OFF",
+        "OPUS_BUILD_STATIC_LIBRARY": "ON",
+        "OPUS_BUILD_TESTING": "OFF",
+    },
     lib_source = ":srcs",
-    out_static_libs = ["libopus.a"],
+    out_static_libs = select({
+        "@platforms//os:windows": ["opus.lib"],
+        "//conditions:default": ["libopus.a"],
+    }),
     visibility = ["//visibility:public"],
 )

@@ -2,6 +2,7 @@
 
 #include "codecs/audio/aac.h"
 #include "codecs/audio/fdk_aac.h"
+#include "codecs/audio/opus.h"
 #include "codecs/video/x264.h"
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -39,6 +40,7 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 
 /// @brief Software encoders available on all platforms.
 static constexpr std::array kSoftwareEncoders = {
+    &rck::encoders::kOpusInfo,
     &rck::encoders::kAacInfo,
     &rck::encoders::kFdkAacInfo,
     &rck::encoders::kLibX264Info,

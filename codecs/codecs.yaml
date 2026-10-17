@@ -25,6 +25,19 @@ encoders:
       supported_after_burner: true
       supported_dithering: true
 
+  - name: OpusInfo
+    type: audio
+    codec_group: "Audio"
+    codec_name: "Opus"
+    four_cc: "Opus"
+    encoder_name: "libopus"
+    supported_containers: ["mkv"]
+    extra:
+      default_bit_rate_bps: 128000
+      sample_format: FloatPlanar
+      supported_after_burner: false
+      supported_dithering: false
+
   - name: AacAtInfo
     type: audio
     platform: macos
