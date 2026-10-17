@@ -1,6 +1,6 @@
 // clang-format off
 // AUTO-GENERATED - DO NOT EDIT
-// Generated from codecs.yaml by generate_codec_info.py
+// Generated from codecs.yaml by tools/generator/generate_codec_info.py
 #pragma once
 #include "encoder_info.h"
 
