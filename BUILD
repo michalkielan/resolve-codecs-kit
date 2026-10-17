@@ -194,6 +194,53 @@ cc_binary(
 )
 
 cc_library(
+    name = "resolve_codecs_kit_lib",
+    srcs = [
+        "source/audio/audio_encoder.cpp",
+        "source/audio/audio_encoder.h",
+        "source/audio/pcm_frame_buffer.cpp",
+        "source/audio/pcm_frame_buffer.h",
+        "source/avutil/av_util.cpp",
+        "source/avutil/av_util.h",
+        "source/codecs/audio/aac.h",
+        "source/codecs/audio/fdk_aac.h",
+        "source/encoder/encoder_info.h",
+        "source/plugin/plugin_utils.cpp",
+        "source/plugin/plugin_utils.h",
+        "source/plugin/scoped_buffer_lock.cpp",
+        "source/plugin/scoped_buffer_lock.h",
+        "source/ui/audio_settings_controller.cpp",
+        "source/ui/audio_settings_controller.h",
+        "source/ui/encoder_parameter.h",
+    ] + select({
+        "@platforms//os:macos": [
+            "source/codecs/audio/macos/aac_at.h",
+        ],
+        "//conditions:default": [],
+    }),
+    copts = CPP_STD + select({
+        "@platforms//os:linux": COMMON_COPTS,
+        "@platforms//os:macos": COMMON_COPTS,
+        "@platforms//os:windows": [
+            "/EHsc",
+            "/wd4101",
+        ],
+        "//conditions:default": [],
+    }),
+    features = select({
+        "@platforms//os:windows": ["-default_cpp_std"],
+        "//conditions:default": [],
+    }),
+    includes = ["source"],
+    deps = [
+        "//source/common",
+        "//source/logger",
+        "//source/wrapper",
+        "@ffmpeg",
+    ],
+)
+
+cc_library(
     name = "mock_host_api",
     testonly = True,
     srcs = ["source/tests_util/mock_host_api.cpp"],
@@ -205,19 +252,19 @@ cc_library(
     ],
 )
 
-# cc_test(
-#     name = "audio_encoder_test",
-#     srcs = ["source/audio/audio_encoder_test.cpp"],
-#     copts = CPP_STD,
-#     deps = [
-#         ":mock_host_api",
-#         ":resolve_codecs_kit_lib",
-#         "//source/wrapper",
-#         "@ffmpeg",
-#         "@googletest//:gtest",
-#         "@googletest//:gtest_main",
-#     ],
-# )
+cc_test(
+    name = "audio_encoder_test",
+    srcs = ["source/audio/audio_encoder_test.cpp"],
+    copts = CPP_STD,
+    deps = [
+        ":mock_host_api",
+        ":resolve_codecs_kit_lib",
+        "//source/wrapper",
+        "@ffmpeg",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
 
 config_setting(
     name = "linux_x86_64",

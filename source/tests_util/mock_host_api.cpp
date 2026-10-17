@@ -2,10 +2,12 @@
 
 #include <cstdarg>
 
-const IOPlugin::APIContext MockHostAPI::kApi{
-    .version = 1,
-    .pHandleMessage = MockHostAPI::HandleMessage,
-};
+IOPlugin::APIContext MockHostAPI::createApi() {
+  IOPlugin::APIContext api{};
+  api.version = 1;
+  api.pHandleMessage = MockHostAPI::HandleMessage;
+  return api;
+}
 
 IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...) {
   auto& properties = MockHostAPI::instance().properties_;
@@ -87,3 +89,19 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
   va_end(args);
   return errUnsupported;
 }
+
+#include "wrapper/plugin_api.h"
+
+#if defined(_MSC_VER)
+#define WEAK_STUB
+#else
+#define WEAK_STUB __attribute__((weak))
+#endif
+
+WEAK_STUB StatusCode g_HandleCreateObj(unsigned char*, ObjectRef*) { return errUnsupported; }
+WEAK_STUB StatusCode g_HandlePluginStart() { return errNone; }
+WEAK_STUB StatusCode g_HandlePluginTerminate() { return errNone; }
+WEAK_STUB StatusCode g_HandleGetInfo(HostPropertyCollectionRef*) { return errNone; }
+WEAK_STUB StatusCode g_ListCodecs(HostListRef*) { return errNone; }
+WEAK_STUB StatusCode g_ListContainers(HostListRef*) { return errNone; }
+WEAK_STUB StatusCode g_GetEncoderSettings(unsigned char*, HostPropertyCollectionRef*, HostListRef*) { return errUnsupported; }
