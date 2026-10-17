@@ -15,33 +15,33 @@ COMMON_COPTS = [
 # Copies the plugin library and ffmpeg shared libraries into the bundle
 # directory structure expected by DaVinci Resolve, creates SONAME symlinks
 # for versioned .so files, and produces a .tar.gz archive.
-GEN_DVCP_BUNDLE_LINUX = """\r
-set -e\r
-TMP=$$(mktemp -d)\r
-\r
-mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64\r
-cp $(location :resolve_codecs_kit) \\\r
-   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp\r
-\r
-for f in $(locations @ffmpeg//:runtime_libs); do\r
-case $$f in\r
-    *.so|*.so.*)\r
-        # copy real .so to bundle directory\r
-        cp -Lf $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/\r
-        # create local symlink ex. libavcodec.so -> libavcodec.so.61\r
-        if [[ $$f == *.so ]]; then\r
-            BASENAME=$$(basename $$f)\r
-            SONAME=$$(readelf -d $$f | awk '/SONAME/ {print $$5}' | tr -d '[]')\r
-            if [ -n "$$SONAME" ]; then\r
-                ln -sf $$BASENAME $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/$$SONAME\r
-            fi\r
-        fi\r
-        ;;\r
-    esac\r
-done\r
-chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp\r
-\r
-tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle\r
+GEN_DVCP_BUNDLE_LINUX = """
+set -e
+TMP=$$(mktemp -d)
+
+mkdir -p $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64
+cp $(location :resolve_codecs_kit) \\
+   $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+for f in $(locations @ffmpeg//:runtime_libs); do
+case $$f in
+    *.so|*.so.*)
+        # copy real .so to bundle directory
+        cp -Lf $$f $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/
+        # create local symlink ex. libavcodec.so -> libavcodec.so.61
+        if [[ $$f == *.so ]]; then
+            BASENAME=$$(basename $$f)
+            SONAME=$$(readelf -d $$f | awk '/SONAME/ {print $$5}' | tr -d '[]')
+            if [ -n "$$SONAME" ]; then
+                ln -sf $$BASENAME $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/$$SONAME
+            fi
+        fi
+        ;;
+    esac
+done
+chmod 755 $$TMP/resolve_codecs_kit.dvcp.bundle/Contents/Linux-x86-64/resolve_codecs_kit.dvcp
+
+tar -czf $@ -C $$TMP resolve_codecs_kit.dvcp.bundle
 """
 
 # Script that fixes dynamic library references in the macOS plugin bundle.
