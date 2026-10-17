@@ -1,4 +1,3 @@
-MODULE.bazel.lock
 bazel-bin
 bazel-resolve-codecs-kit
 bazel-out
