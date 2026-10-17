@@ -28,10 +28,12 @@ template<typename T, std::size_t N1, std::size_t N2>
 constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
                                               const std::array<T, N2>& rhs) {
   std::array<T, N1 + N2> result{};
-  for (std::size_t i = 0; i < N1; ++i)
+  for (std::size_t i = 0; i < N1; ++i) {
     result[i] = lhs[i];
-  for (std::size_t i = 0; i < N2; ++i)
+  }
+  for (std::size_t i = 0; i < N2; ++i) {
     result[N1 + i] = rhs[i];
+  }
   return result;
 }
 

@@ -120,8 +120,9 @@ StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,
   }
 
   ret = av_hwframe_transfer_data(hwFrame.get(), frame, 0);
-  if (ret < 0)
+  if (ret < 0) {
     return StatusCode::errUnsupported;
+  }
 
   hwFrame->pts = pts;
   ret = avcodec_send_frame(codecContext.get(), hwFrame.get());

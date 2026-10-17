@@ -69,12 +69,13 @@ void UIVideoSettingsController::initDefaults() {
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
   if (!(static_cast<int32_t>(qualityMode_) & encoderInfo_.videoInfo().qualityModes)) {
-    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF))
+    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) {
       qualityMode_ = QualityMode::CRF;
-    else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP))
+    } else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) {
       qualityMode_ = QualityMode::CQP;
-    else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR))
+    } else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) {
       qualityMode_ = QualityMode::VBR;
+    }
   }
 }
 
