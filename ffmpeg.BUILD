@@ -55,6 +55,10 @@ configure_make_variant(
             "--arch=x86_64",
             "--disable-avdevice",
             "--disable-x86asm",
+            "--enable-ffnvcodec",
+            "--enable-nvenc",
+            "--enable-encoder=h264_nvenc",
+            "--enable-encoder=hevc_nvenc",
         ],
         "//conditions:default": [],
     }),
@@ -147,6 +151,7 @@ configure_make_variant(
         ],
         "@platforms//os:windows": [
             "@fdk_aac",
+            "@nv_codec_headers",
             "@x264",
         ],
         "//conditions:default": [],
