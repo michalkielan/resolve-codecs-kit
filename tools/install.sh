@@ -8,7 +8,6 @@ WORKDIR="${TMPDIR:-/tmp}/resolve_plugin_build"
 
 echo "== Detecting platform =="
 OS="$(uname -s)"
-ARCH="$(uname -m)"
 
 case "$OS" in
 Linux*)
