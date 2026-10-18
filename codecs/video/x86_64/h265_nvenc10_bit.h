@@ -9,8 +9,8 @@ namespace {
 constexpr const std::array<std::string_view, 4> kH265NvencInfo10BitSupportedContainers = {
 "m4a", "mkv", "mov", "mp4"};
 
-constexpr const std::array<const std::string_view, 6> kH265NvencInfo10BitPresets = {
-"p1", "p3", "p4", "p5", "p6", "p7"};
+constexpr const std::array<const std::string_view, 7> kH265NvencInfo10BitPresets = {
+"p1", "p2", "p3", "p4", "p5", "p6", "p7"};
 
 } // namespace
 

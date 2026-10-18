@@ -161,7 +161,7 @@ encoders:
       v_subsampling: 2
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
-      presets: ["p1", "p3", "p4", "p5", "p6", "p7"]
+      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
       default_preset: 3
       bit_depth: 8
 
@@ -180,7 +180,7 @@ encoders:
       v_subsampling: 2
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
-      presets: ["p1", "p3", "p4", "p5", "p6", "p7"]
+      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
       default_preset: 3
       bit_depth: 8
 
@@ -199,6 +199,6 @@ encoders:
       v_subsampling: 2
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
-      presets: ["p1", "p3", "p4", "p5", "p6", "p7"]
+      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
       default_preset: 3
       bit_depth: 10
