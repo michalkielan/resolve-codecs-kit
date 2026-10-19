@@ -2,6 +2,7 @@
 
 #include "IOPluginDefs.h"
 #include "av_util.h"
+#include "common/util.h"
 #include "logger/logger.h"
 #include "ui_video_settings_controller.h"
 
@@ -26,7 +27,18 @@ StatusCode NvencBackend::init(UniqueAVCodecContext& codecContext,
 
 void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
                                 const UIVideoSettingsController& settings,
-                                const VideoEncoderExtra& /*videoEncoderExtra*/) {
+                                const VideoEncoderExtra& videoEncoderExtra) {
+  try {
+    const auto& preset = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
+    LogWithContext(logLevelInfo, "Setting NVENC preset to: {}", preset);
+    const int ret = av_opt_set(codecContext->priv_data, "preset", preset.data(), 0);
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to set NVENC preset: {}", avMakeErrorString(ret));
+    }
+  } catch (const std::out_of_range& err) {
+    LogWithContext(logLevelError, "Read NVENC preset failed: {}", err.what());
+  }
+
   av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
 }
 
