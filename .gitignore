@@ -1,7 +1,3 @@
-bazel-bin
-bazel-resolve-codecs-kit
-bazel-out
-bazel-testlogs
 build/
 # Ignore backup files.
 *~
