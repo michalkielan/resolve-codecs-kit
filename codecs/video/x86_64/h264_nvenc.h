@@ -12,6 +12,9 @@ constexpr const std::array<std::string_view, 4> kH264NvencInfoSupportedContainer
 constexpr const std::array<const std::string_view, 7> kH264NvencInfoPresets = {
 "p1", "p2", "p3", "p4", "p5", "p6", "p7"};
 
+constexpr const std::array<const std::string_view, 7> kH264NvencInfoPresetLabels = {
+"fastest", "faster", "fast", "medium", "slow", "slower", "slowest"};
+
 } // namespace
 
 namespace rck::encoders {
@@ -31,6 +34,7 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),
         .qp = {0, 0, 51},
         .presets = kH264NvencInfoPresets,
+        .presetLabels = kH264NvencInfoPresetLabels,
         .defaultPreset = 3,
         .bitDepth = 8,
     }

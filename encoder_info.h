@@ -90,8 +90,10 @@ struct VideoEncoderExtra {
   int32_t qualityModes{};
   /// QP range: {min, default, max}.
   std::array<uint8_t, 3> qp;
-  /// Available encoder presets as index-name pairs.
+  /// Preset values passed to the encoder.
   std::span<const std::string_view> presets{};
+  /// Optional display labels aligned with presets.
+  std::span<const std::string_view> presetLabels{};
   /// Index of the default preset within the presets span.
   int defaultPreset{};
   /// Bit depth.

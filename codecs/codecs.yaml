@@ -162,6 +162,14 @@ encoders:
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
       presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
+      preset_labels:
+        p1: "fastest"
+        p2: "faster"
+        p3: "fast"
+        p4: "medium"
+        p5: "slow"
+        p6: "slower"
+        p7: "slowest"
       default_preset: 3
       bit_depth: 8
 
@@ -181,6 +189,14 @@ encoders:
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
       presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
+      preset_labels:
+        p1: "fastest"
+        p2: "faster"
+        p3: "fast"
+        p4: "medium"
+        p5: "slow"
+        p6: "slower"
+        p7: "slowest"
       default_preset: 3
       bit_depth: 8
 
@@ -200,5 +216,13 @@ encoders:
       quality_modes: [CQP, VBR]
       qp: [0, 0, 51]
       presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
+      preset_labels:
+        p1: "fastest"
+        p2: "faster"
+        p3: "fast"
+        p4: "medium"
+        p5: "slow"
+        p6: "slower"
+        p7: "slowest"
       default_preset: 3
       bit_depth: 10

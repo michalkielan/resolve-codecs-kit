@@ -12,6 +12,9 @@ constexpr const std::array<std::string_view, 4> kH265NvencInfo10BitSupportedCont
 constexpr const std::array<const std::string_view, 7> kH265NvencInfo10BitPresets = {
 "p1", "p2", "p3", "p4", "p5", "p6", "p7"};
 
+constexpr const std::array<const std::string_view, 7> kH265NvencInfo10BitPresetLabels = {
+"fastest", "faster", "fast", "medium", "slow", "slower", "slowest"};
+
 } // namespace
 
 namespace rck::encoders {
@@ -31,6 +34,7 @@ constexpr const EncoderInfo kH265NvencInfo10Bit = {
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),
         .qp = {0, 0, 51},
         .presets = kH265NvencInfo10BitPresets,
+        .presetLabels = kH265NvencInfo10BitPresetLabels,
         .defaultPreset = 3,
         .bitDepth = 10,
     }

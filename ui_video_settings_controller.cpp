@@ -85,10 +85,13 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
 
     std::vector<std::string> textsVec;
     std::vector<int> valuesVec;
+    const auto& videoInfo = encoderInfo_.videoInfo();
 
-    for (int i = 0; i < encoderInfo_.videoInfo().presets.size(); i++) {
+    for (int i = 0; i < videoInfo.presets.size(); i++) {
       valuesVec.push_back(i);
-      textsVec.emplace_back(encoderInfo_.videoInfo().presets[i]);
+      const auto& label = videoInfo.presetLabels.empty() ? videoInfo.presets[i]
+                                                         : videoInfo.presetLabels[i];
+      textsVec.emplace_back(label);
     }
 
     item.MakeComboBox("Encoder Preset", textsVec, valuesVec, preset_);

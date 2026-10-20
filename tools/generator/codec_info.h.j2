@@ -14,6 +14,12 @@ constexpr const std::array<std::string_view, {{ enc.supported_containers | lengt
 constexpr const std::array<const std::string_view, {{ enc.extra.presets | length }}> k{{ enc.name }}Presets = {
     {% for preset in enc.extra.presets %}"{{ preset }}"{% if not loop.last %}, {% endif %}{% endfor %}
 };
+{% if enc.extra.preset_labels is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.presets | length }}> k{{ enc.name }}PresetLabels = {
+    {% for preset in enc.extra.presets %}"{{ enc.extra.preset_labels.get(preset, preset) }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% endif %}
 {% endif %}
 
 } // namespace
@@ -51,6 +57,9 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .qualityModes = {{ enc.extra.quality_modes | map('quality_mode') | join(' | ') }},
         .qp = {{ enc.extra.qp | format_qp }},
         .presets = k{{ enc.name }}Presets,
+{% if enc.extra.preset_labels is defined %}
+        .presetLabels = k{{ enc.name }}PresetLabels,
+{% endif %}
         .defaultPreset = {{ enc.extra.default_preset }},
         .bitDepth = {{ enc.extra.bit_depth }},
     }
