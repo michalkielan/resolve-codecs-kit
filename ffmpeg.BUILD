@@ -167,7 +167,7 @@ configure_make_variant(
 filegroup(
     name = "runtime_libs",
     srcs = [":ffmpeg"] + select({
-        "@platforms//os:windows": ["@fdk_aac//:fdk_aac"],
+        "@platforms//os:windows": ["@fdk_aac"],
         "//conditions:default": [],
     }),
     visibility = ["//visibility:public"],
