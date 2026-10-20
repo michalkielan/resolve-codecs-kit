@@ -9,11 +9,11 @@ cc_library(
         "logger.h",
     ],
     copts = CPP_STD,
-    includes = ["include"],
+    includes = [".."],
     linkstatic = True,
     visibility = ["//visibility:public"],
     deps = [
-        "//common",
-        "//wrapper",
+        "//source/common",
+        "//source/wrapper",
     ],
 )

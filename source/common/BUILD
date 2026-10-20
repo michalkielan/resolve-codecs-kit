@@ -7,7 +7,7 @@ cc_library(
         "scope_exit.h",
         "util.h",
     ],
-    includes = ["common"],
+    includes = [".."],
     linkstatic = True,
     visibility = ["//visibility:public"],
 )
