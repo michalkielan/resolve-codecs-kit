@@ -1,3 +1,5 @@
+"""Common C++ compiler flags used by Bazel targets."""
+
 STD_VERSION = "20"
 
 CPP_STD = select({
