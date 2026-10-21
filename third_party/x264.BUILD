@@ -9,11 +9,11 @@ filegroup(
 configure_make(
     name = "x264",
     configure_options = [
-        "--enable-static",
-        "--disable-opencl",
-        "--disable-cli",
-        "--enable-pic",
         "--disable-asm",  # TODO: build nasm from source to fix wrong version
+        "--disable-cli",
+        "--disable-opencl",
+        "--enable-pic",
+        "--enable-static",
     ] + select({
         "@platforms//os:macos": ["--host=aarch64-apple-darwin"],
         "//conditions:default": [],
