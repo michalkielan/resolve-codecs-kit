@@ -18,23 +18,10 @@ configure_make_variant(
         "--enable-gpl",
         "--disable-autodetect",
         "--disable-programs",
+        "--enable-libfdk-aac",
+        "--enable-libopus",
+        "--enable-libx264",
     ] + select({
-        "@platforms//os:macos": [
-            "--enable-libfdk-aac",
-            "--enable-libopus",
-            "--enable-libx264",
-        ],
-        "@platforms//os:linux": [
-            "--enable-libfdk-aac",
-            "--enable-libopus",
-            "--enable-libx264",
-        ],
-        "@platforms//os:windows": [
-            "--enable-libx264",
-            "--enable-libopus",
-        ],
-        "//conditions:default": [],
-    }) + select({
         "@platforms//os:macos": [
             "--enable-audiotoolbox",
             "--enable-videotoolbox",
