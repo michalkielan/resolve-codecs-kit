@@ -151,6 +151,10 @@ cc_binary(
         ],
         "//conditions:default": [],
     }),
+    features = select({
+        "@platforms//os:windows": ["-default_cpp_std"],
+        "//conditions:default": [],
+    }),
     linkopts = select({
         "@platforms//os:linux": [
             "-shared",

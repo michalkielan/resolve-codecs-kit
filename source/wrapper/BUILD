@@ -27,6 +27,10 @@ cc_library(
         ],
         "//conditions:default": [],
     }),
+    features = select({
+        "@platforms//os:windows": ["-default_cpp_std"],
+        "//conditions:default": [],
+    }),
     includes = ["."],
     linkstatic = True,
     visibility = ["//visibility:public"],
