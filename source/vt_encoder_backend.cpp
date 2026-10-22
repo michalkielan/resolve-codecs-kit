@@ -10,6 +10,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <cstdlib>
 #include <utility>
 
 namespace rck {
@@ -43,8 +44,9 @@ void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
     codecContext->bit_rate = settings.getBitRate();
     break;
   default:
-    std::unreachable();
-    break;
+    LogWithContext(logLevelError, "Unsupported VideoToolbox quality mode: {}",
+                   static_cast<int>(settings.getQualityMode()));
+    std::abort();
   }
 }
 

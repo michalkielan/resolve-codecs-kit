@@ -8,6 +8,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <cstdlib>
 #include <fstream>
 #include <utility>
 
@@ -100,8 +101,9 @@ void VaapiBackend::applyOptions(UniqueAVCodecContext& codecContext,
     codecContext->bit_rate = settings.getBitRate();
     break;
   default:
-    std::unreachable();
-    break;
+    LogWithContext(logLevelError, "Unsupported VAAPI quality mode: {}",
+                   static_cast<int>(settings.getQualityMode()));
+    std::abort();
   }
   av_opt_set_int(codecContext->priv_data, "quality", settings.getPreset(), /*search_flags=*/0);
 }

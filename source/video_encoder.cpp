@@ -20,6 +20,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <cstdlib>
 #include <cstring>
 
 namespace rck {
@@ -63,7 +64,8 @@ static constexpr IOPlugin::ComponentOrder toColorModel(PixelFormat pixelFormat) 
   case PixelFormat::Rgba32:
     return IOPlugin::ComponentOrder::clrRGBA;
   default:
-    std::unreachable();
+    LogWithContext(logLevelError, "Unsupported pixel format: {}", static_cast<int>(pixelFormat));
+    std::abort();
   }
 }
 
