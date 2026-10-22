@@ -1,6 +1,6 @@
 #pragma once
 
-#include "encoder_info.h"
+#include "encoder/encoder_info.h"
 #include "host_api.h"
 
 #include <string_view>

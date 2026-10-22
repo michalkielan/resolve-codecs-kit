@@ -1,16 +1,16 @@
 // Based on / portions copied from: https://github.com/EdvinNilsson/ffmpeg_encoder_plugin
 // Licensed under GPLv3
 
-#include "video_encoder.h"
+#include "video/video_encoder.h"
 
-#include "av_util.h"
+#include "avutil/av_util.h"
 #include "common/scope_exit.h"
-#include "encoder_info.h"
+#include "encoder/encoder_info.h"
 #include "logger/logger.h"
-#include "plugin_utils.h"
-#include "scoped_buffer_lock.h"
-#include "ui_video_settings_controller.h"
-#include "video_encoder_backend_factory.h"
+#include "plugin/plugin_utils.h"
+#include "plugin/scoped_buffer_lock.h"
+#include "ui/video_settings_controller.h"
+#include "video/video_encoder_backend_factory.h"
 #include "wrapper/host_api.h"
 
 extern "C" {

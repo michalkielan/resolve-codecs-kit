@@ -1,8 +1,8 @@
 #pragma once
 
-#include "video_encoder_backend.h"
+#include "video/video_encoder_backend.h"
 
-#include "encoder_info.h"
+#include "encoder/encoder_info.h"
 
 #include <memory>
 

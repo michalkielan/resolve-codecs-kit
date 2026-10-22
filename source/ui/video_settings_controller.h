@@ -1,6 +1,6 @@
 #pragma once
 
-#include "encoder_info.h"
+#include "encoder/encoder_info.h"
 #include "wrapper/host_api.h"
 
 namespace rck {

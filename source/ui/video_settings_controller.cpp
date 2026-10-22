@@ -1,4 +1,4 @@
-#include "ui_video_settings_controller.h"
+#include "video_settings_controller.h"
 
 #include "IOPluginDefs.h"
 #include "logger/logger.h"

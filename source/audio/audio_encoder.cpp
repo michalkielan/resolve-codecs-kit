@@ -1,14 +1,14 @@
 // Based on / portions copied from: https://github.com/Toxblh/davinci-linux-aac-codec
 // Licensed under GPLv3
 
-#include "audio_encoder.h"
+#include "audio/audio_encoder.h"
 
-#include "av_util.h"
-#include "encoder_info.h"
+#include "avutil/av_util.h"
+#include "encoder/encoder_info.h"
 #include "logger/logger.h"
-#include "plugin_utils.h"
-#include "scoped_buffer_lock.h"
-#include "ui_audio_settings_controller.h"
+#include "plugin/plugin_utils.h"
+#include "plugin/scoped_buffer_lock.h"
+#include "ui/audio_settings_controller.h"
 
 extern "C" {
 #include <libavcodec/avcodec.h>

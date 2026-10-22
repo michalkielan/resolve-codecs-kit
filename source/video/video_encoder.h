@@ -3,10 +3,10 @@
 
 #pragma once
 
-#include "av_util.h"
-#include "encoder_info.h"
+#include "avutil/av_util.h"
+#include "encoder/encoder_info.h"
 #include "host_api.h"
-#include "ui_video_settings_controller.h"
+#include "ui/video_settings_controller.h"
 #include "wrapper/plugin_api.h"
 
 extern "C" {

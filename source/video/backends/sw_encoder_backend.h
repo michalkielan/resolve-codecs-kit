@@ -1,14 +1,10 @@
 #pragma once
 
-#include "video_encoder_backend.h"
-
-#include "av_util.h"
-
-struct AVFrame;
+#include "video/video_encoder_backend.h"
 
 namespace rck {
 
-class VaapiBackend : public VideoEncoderBackend {
+class SwBackend : public VideoEncoderBackend {
  public:
   IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
                             uint32_t width,
@@ -22,10 +18,6 @@ class VaapiBackend : public VideoEncoderBackend {
   IOPlugin::StatusCode sendFrame(UniqueAVCodecContext& codecContext,
                                  AVFrame* frame,
                                  int64_t pts) override;
-
- private:
-  UniqueAVBufferRef hwDeviceContext_{nullptr};
-  UniqueAVBufferRef hwFramesContext_{nullptr};
 };
 
 } // namespace rck

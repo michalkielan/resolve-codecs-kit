@@ -1,14 +1,14 @@
-#include "plugin.h"
+#include "plugin/plugin.h"
 
 #include <algorithm>
 #include <cassert>
 
-#include "audio_encoder.h"
+#include "audio/audio_encoder.h"
 #include "common/constants.h"
-#include "encoder_info.h"
-#include "encoder_registry.h"
+#include "encoder/encoder_info.h"
+#include "encoder/encoder_registry.h"
 #include "logger/logger.h"
-#include "video_encoder.h"
+#include "video/video_encoder.h"
 #include "wrapper/host_api.h"
 
 /// @brief Minimum supported API version.

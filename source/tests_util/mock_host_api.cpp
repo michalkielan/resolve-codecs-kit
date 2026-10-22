@@ -1,4 +1,6 @@
-#include "mock_host_api.h"
+#include "tests/mock_host_api.h"
+
+#include <stdarg.h>
 
 const IOPlugin::APIContext MockHostAPI::kApi{
     .version = 1,

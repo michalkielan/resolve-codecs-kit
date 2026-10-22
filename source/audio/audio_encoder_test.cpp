@@ -5,9 +5,9 @@
 
 #include "IOPluginDefs.h"
 #include "IOPluginProps.h"
-#include "audio_encoder.h"
-#include "mock_host_api.h"
-#include "ui_audio_settings_controller.h"
+#include "audio/audio_encoder.h"
+#include "tests/mock_host_api.h"
+#include "ui/audio_settings_controller.h"
 #include "wrapper/host_api.h"
 
 using namespace IOPlugin;

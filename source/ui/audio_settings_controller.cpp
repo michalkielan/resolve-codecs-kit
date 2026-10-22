@@ -1,7 +1,7 @@
-#include "ui_audio_settings_controller.h"
+#include "audio_settings_controller.h"
 
 #include "common/constants.h"
-#include "encoder_info.h"
+#include "encoder/encoder_info.h"
 
 namespace rck {
 

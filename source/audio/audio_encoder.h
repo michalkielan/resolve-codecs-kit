@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "av_util.h"
-#include "encoder_info.h"
-#include "pcm_frame_buffer.h"
+#include "audio/pcm_frame_buffer.h"
+#include "avutil/av_util.h"
+#include "encoder/encoder_info.h"
 #include "wrapper/plugin_api.h"
 
 #include <memory>

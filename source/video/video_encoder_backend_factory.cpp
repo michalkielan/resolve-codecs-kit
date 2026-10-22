@@ -1,21 +1,21 @@
-#include "video_encoder_backend_factory.h"
+#include "video/video_encoder_backend_factory.h"
 
 #include "logger/logger.h"
-#include "sw_encoder_backend.h"
+#include "video/backends/sw_encoder_backend.h"
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-#include "vt_encoder_backend.h"
+#include "video/backends/vt_encoder_backend.h"
 #define VIDEO_TOOLBOX_SUPPORTED
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #if defined(__linux__)
-#include "vaapi_encoder_backend.h"
+#include "video/backends/vaapi_encoder_backend.h"
 #define VAAPI_SUPPORTED
 #endif // defined(__linux__)
 
 #if defined(_WIN32) || defined(__linux__)
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386) || defined(_M_IX86)
-#include "nvenc_encoder_backend.h"
+#include "video/backends/nvenc_encoder_backend.h"
 #define NVENC_SUPPORTED
 #endif // defined(__x86_64__) || defined(_M_X64) || defined(__i386) || defined(_M_IX86)
 #endif // defined(_WIN32) || defined(__linux__)

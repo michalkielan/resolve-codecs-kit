@@ -1,9 +1,8 @@
-#include "vt_encoder_backend.h"
-
+#include "video/backends/vt_encoder_backend.h"
 #include "IOPluginDefs.h"
 #include "common/util.h"
 #include "logger/logger.h"
-#include "ui_video_settings_controller.h"
+#include "ui/video_settings_controller.h"
 
 extern "C" {
 #include <libavcodec/avcodec.h>

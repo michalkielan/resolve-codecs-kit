@@ -1,4 +1,4 @@
-#include "scoped_buffer_lock.h"
+#include "plugin/scoped_buffer_lock.h"
 
 #include "host_api.h"
 
