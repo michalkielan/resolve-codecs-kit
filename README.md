@@ -14,20 +14,6 @@ Windows (x86_64): H.264 NVENC, H.265 NVENC 8-bit, H.265 NVENC 10-bit
 
 All platforms: AAC, FDK AAC (Build from source only), Opus, H.264 (X264)
 
-## Install release (not yet supported)
-
-Linux/macOS:
-
-```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/michalkielan/resolve-codecs-kit/master/tools/install.sh)"
-```
-
-Windows:
-
-```powershell
-iex ((New-Object System.Net.WebClient).DownloadString("https://raw.githubusercontent.com/michalkielan/resolve-codecs-kit/master/tools/install.sh"))
-```
-
 ## Build
 
 Build the plugin with Bazel:
