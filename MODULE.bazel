@@ -62,6 +62,14 @@ http_archive(
     url = "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
 )
 
+http_archive(
+    name = "x265",
+    build_file = "//third_party:x265.BUILD",
+    sha256 = "7d23cdcdbd510728202c0dfbf7c51eda26a395de2096c504c2b10d6035711102",
+    strip_prefix = "multicoreware-x265_git-1d117bed4747",
+    url = "https://bitbucket.org/multicoreware/x265_git/get/4.1.tar.gz",
+)
+
 register_toolchains(
     "@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain",
 )

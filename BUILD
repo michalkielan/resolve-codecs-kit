@@ -98,6 +98,7 @@ cc_binary(
         "source/codecs/audio/fdk_aac.h",
         "source/codecs/audio/opus.h",
         "source/codecs/video/x264.h",
+        "source/codecs/video/x265.h",
         "source/encoder/encoder_info.h",
         "source/encoder/encoder_registry.h",
         "source/plugin/plugin.cpp",

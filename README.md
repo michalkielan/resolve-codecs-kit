@@ -12,7 +12,7 @@ macOS: AAC AudioToolbox, H.264 VideoToolbox, HEVC VideoToolbox
 
 Windows (x86_64): H.264 NVENC, H.265 NVENC 8-bit, H.265 NVENC 10-bit
 
-All platforms: AAC, FDK AAC (Build from source only), Opus, H.264 (X264)
+All platforms: AAC, FDK AAC (Build from source only), Opus, H.264 (X264), H.265 (X265)
 
 ## Build
 

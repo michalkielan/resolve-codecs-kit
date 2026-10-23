@@ -4,6 +4,7 @@
 #include "codecs/audio/fdk_aac.h"
 #include "codecs/audio/opus.h"
 #include "codecs/video/x264.h"
+#include "codecs/video/x265.h"
 
 #if defined(__x86_64__) || defined(_M_X64)
 #include "codecs/video/x86_64/h264_nvenc.h"
@@ -44,6 +45,7 @@ static constexpr std::array kSoftwareEncoders = {
     &rck::encoders::kAacInfo,
     &rck::encoders::kFdkAacInfo,
     &rck::encoders::kLibX264Info,
+    &rck::encoders::kLibX265Info,
 };
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)

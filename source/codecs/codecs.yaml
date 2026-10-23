@@ -70,6 +70,24 @@ encoders:
       default_preset: 5
       bit_depth: 8
 
+  - name: LibX265Info
+    type: video
+    codec_group: "H.265"
+    codec_name: "X265"
+    four_cc: "hvc1"
+    encoder_name: "libx265"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: None
+      pixel_format: Yuv420P
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, CRF, VBR]
+      qp: [0, 28, 51]
+      presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow", "placebo"]
+      default_preset: 5
+      bit_depth: 8
+
   - name: H264VaapiInfo
     type: video
     platform: linux
