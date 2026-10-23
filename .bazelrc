@@ -5,8 +5,10 @@ build:linux --action_env=BAZEL_COMPILER=clang
 common --color=yes
 
 build --enable_platform_specific_config
+build --workspace_status_command=tools/fetch_version.sh
 
 build:linux --copt=-D_GNU_SOURCE
+build:windows --workspace_status_command=tools/fetch_version.bat
 
 build:windows --action_env=BAZEL_SH
 build:windows --strategy=ForeignCc=standalone

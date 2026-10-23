@@ -6,6 +6,7 @@ cc_library(
         "constants.h",
         "scope_exit.h",
         "util.h",
+        "//source/common/generated:version",
     ],
     includes = [".."],
     linkstatic = True,
