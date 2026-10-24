@@ -5,6 +5,7 @@
 
 #include "audio/audio_encoder.h"
 #include "common/constants.h"
+#include "common/platform.h"
 #include "encoder/encoder_info.h"
 #include "encoder/encoder_registry.h"
 #include "logger/logger.h"
@@ -84,6 +85,9 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
 StatusCode g_HandlePluginStart() {
   // perform libs initialization if needed
   LogWithContext(logLevelInfo, "Version: {}", kVersion);
+  LogWithContext(logLevelInfo, "Platform: {} {}", rck::utils::platformInfo(),
+                 rck::utils::architectureInfo());
+
   return StatusCode::errNone;
 }
 

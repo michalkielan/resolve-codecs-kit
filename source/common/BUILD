@@ -4,6 +4,7 @@ cc_library(
     name = "common",
     hdrs = [
         "constants.h",
+        "platform.h",
         "scope_exit.h",
         "util.h",
         "//source/common/generated:version",
