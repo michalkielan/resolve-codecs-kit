@@ -26,7 +26,7 @@ cmake(
     }),
     lib_source = ":srcs",
     out_interface_libs = select({
-        "@platforms//os:windows": ["libx265.lib"],
+        "@platforms//os:windows": ["x265.lib"],
         "//conditions:default": [],
     }),
     out_shared_libs = select({
@@ -36,6 +36,12 @@ cmake(
     out_static_libs = select({
         "@platforms//os:windows": [],
         "//conditions:default": ["libx265.a"],
+    }),
+    postfix_script = select({
+        "@platforms//os:windows": """
+cp "$$INSTALLDIR/lib/libx265.lib" "$$INSTALLDIR/lib/x265.lib"
+""",
+        "//conditions:default": "",
     }),
     visibility = ["//visibility:public"],
     working_directory = "source",

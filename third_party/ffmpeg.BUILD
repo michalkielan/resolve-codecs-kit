@@ -148,6 +148,7 @@ configure_make_variant(
             "@nv_codec_headers",
             "@opus",
             "@x264",
+            "@x265",
         ],
         "//conditions:default": [],
     }),
