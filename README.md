@@ -35,7 +35,7 @@ Expand-Archive -LiteralPath '.\bazel-bin\resolve_codecs_kit-windows-x86_64.zip' 
 ### macOS
 
 ```sh
-if [ -d "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/resolve_codecs_kit.dvcp.bundle" ]; then rm -rf "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/resolve_codecs_kit.dvcp.bundle"; fi && tar -xzf ./bazel-bin/resolve_codecs_kit-macos-x86_64.tar.gz -C "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/"
+if [ -d "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/resolve_codecs_kit.dvcp.bundle" ]; then rm -rf "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/resolve_codecs_kit.dvcp.bundle"; fi && unzip ./bazel-bin/resolve_codecs_kit-macos-arm64.zip -d "/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins/"
 ```
 
 ### Linux
