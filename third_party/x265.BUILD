@@ -11,18 +11,27 @@ cmake(
     cache_entries = select({
         "@platforms//os:windows": {
             "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
-            "ENABLE_ASSEMBLY": "OFF",
+            "CMAKE_SYSTEM_NAME": "Windows",
+            "CMAKE_SYSTEM_PROCESSOR": "x86_64",
+            "ENABLE_ASSEMBLY": "ON",
             "ENABLE_CLI": "OFF",
             "ENABLE_LIBNUMA": "OFF",
             "ENABLE_SHARED": "ON",
         },
         "//conditions:default": {
             "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
-            "ENABLE_ASSEMBLY": "OFF",
+            "ENABLE_ASSEMBLY": "ON",
             "ENABLE_CLI": "OFF",
             "ENABLE_LIBNUMA": "OFF",
             "ENABLE_SHARED": "OFF",
         },
+    }),
+    env = select({
+        "@platforms//os:windows": {
+            # Keep the MSVC and Windows SDK tools on PATH while adding NASM.
+            "PATH": "/c/Program Files/NASM:$$PATH",
+        },
+        "//conditions:default": {},
     }),
     lib_source = ":srcs",
     out_interface_libs = select({
