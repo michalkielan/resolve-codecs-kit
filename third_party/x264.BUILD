@@ -9,7 +9,6 @@ filegroup(
 configure_make(
     name = "x264",
     configure_options = [
-        "--disable-asm",  # TODO: build nasm from source to fix wrong version
         "--disable-cli",
         "--disable-opencl",
         "--enable-pic",
@@ -18,10 +17,18 @@ configure_make(
         "@platforms//os:macos": ["--host=aarch64-apple-darwin"],
         "//conditions:default": [],
     }),
+    configure_prefix = select({
+        # Prevent Bazel C++ compiler flags from being passed to NASM.
+        "@platforms//cpu:x86_64": "env -u ASFLAGS ",
+        "//conditions:default": "",
+    }),
     env = select({
         "@platforms//os:windows": {
             "AR": "lib.exe",
             "CC": "cl.exe",
+            # rules_foreign_cc runs the build in MSYS2 and does not inherit the
+            # host PATH where NASM is installed.
+            "PATH": "/c/Program Files/NASM:/usr/bin:/c/Windows/System32:/c/Windows",
         },
         "@platforms//os:macos": {
             # On macOS, Bazel defaults AR to /usr/bin/libtool which uses a different

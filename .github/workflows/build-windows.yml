@@ -36,6 +36,7 @@ jobs:
             autoconf
             automake
             m4
+            nasm
           path-type: inherit
 
       - name: Configure MSYS2 tools for Bazel
