@@ -11,18 +11,26 @@ cmake(
     cache_entries = select({
         "@platforms//os:windows": {
             "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
-            "ENABLE_ASSEMBLY": "OFF",
+            "ENABLE_ASSEMBLY": "ON",
             "ENABLE_CLI": "OFF",
             "ENABLE_LIBNUMA": "OFF",
             "ENABLE_SHARED": "ON",
         },
         "//conditions:default": {
             "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
-            "ENABLE_ASSEMBLY": "OFF",
+            "ENABLE_ASSEMBLY": "ON",
             "ENABLE_CLI": "OFF",
             "ENABLE_LIBNUMA": "OFF",
             "ENABLE_SHARED": "OFF",
         },
+    }),
+    env = select({
+        "@platforms//os:windows": {
+            # rules_foreign_cc runs the build in MSYS2 and does not inherit the
+            # host PATH where NASM is installed.
+            "PATH": "/c/Program Files/NASM:/usr/bin:/c/Windows/System32:/c/Windows",
+        },
+        "//conditions:default": {},
     }),
     lib_source = ":srcs",
     out_interface_libs = select({
