@@ -26,6 +26,9 @@ configure_make(
         "@platforms//os:windows": {
             "AR": "lib.exe",
             "CC": "cl.exe",
+            # rules_foreign_cc runs the build in MSYS2 and does not inherit the
+            # host PATH where NASM is installed.
+            "PATH": "/c/Program Files/NASM:/usr/bin:/c/Windows/System32:/c/Windows",
         },
         "@platforms//os:macos": {
             # On macOS, Bazel defaults AR to /usr/bin/libtool which uses a different
