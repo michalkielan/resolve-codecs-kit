@@ -11,6 +11,8 @@ cmake(
     cache_entries = select({
         "@platforms//os:windows": {
             "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+            "CMAKE_SYSTEM_NAME": "Windows",
+            "CMAKE_SYSTEM_PROCESSOR": "x86_64",
             "ENABLE_ASSEMBLY": "ON",
             "ENABLE_CLI": "OFF",
             "ENABLE_LIBNUMA": "OFF",
@@ -26,9 +28,8 @@ cmake(
     }),
     env = select({
         "@platforms//os:windows": {
-            # rules_foreign_cc runs the build in MSYS2 and does not inherit the
-            # host PATH where NASM is installed.
-            "PATH": "/c/Program Files/NASM:/usr/bin:/c/Windows/System32:/c/Windows",
+            # Keep the MSVC and Windows SDK tools on PATH while adding NASM.
+            "PATH": "/c/Program Files/NASM:$$PATH",
         },
         "//conditions:default": {},
     }),
