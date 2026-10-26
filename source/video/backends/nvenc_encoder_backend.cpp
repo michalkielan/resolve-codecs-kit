@@ -68,11 +68,11 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     codecContext->bit_rate = settings.getBitRate();
   }
 
-  ret = av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
+  ret = av_opt_set_int(codecContext->priv_data, "spatial-aq", settings.getSpatialAq(), 0);
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to set NVENC spatial AQ: {}", avMakeErrorString(ret));
   }
-  ret = av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
+  ret = av_opt_set_int(codecContext->priv_data, "temporal-aq", settings.getTemporalAq(), 0);
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to set NVENC temporal AQ: {}", avMakeErrorString(ret));
   }
