@@ -12,6 +12,8 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <string>
+
 using namespace IOPlugin;
 
 namespace rck {
@@ -27,10 +29,11 @@ StatusCode NvencBackend::init(UniqueAVCodecContext& codecContext,
 void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
                                 const UIVideoSettingsController& settings,
                                 const VideoEncoderExtra& videoEncoderExtra) {
+  int ret{};
   try {
     const auto& preset = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
     LogWithContext(logLevelInfo, "Setting NVENC preset to: {}", preset);
-    const int ret = av_opt_set(codecContext->priv_data, "preset", preset.data(), 0);
+    ret = av_opt_set(codecContext->priv_data, "preset", preset.data(), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC preset: {}", avMakeErrorString(ret));
     }
@@ -38,7 +41,33 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     LogWithContext(logLevelError, "Read NVENC preset failed: {}", err.what());
   }
 
-  av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
+  std::string rateControl;
+  switch (settings.getQualityMode()) {
+  case QualityMode::CQP:
+    rateControl = "constqp";
+    break;
+  case QualityMode::VBR:
+    rateControl = "vbr";
+    break;
+  default:
+    LogWithContext(logLevelError, "Unsupported NVENC quality mode: {}",
+                   static_cast<int>(settings.getQualityMode()));
+    return;
+  }
+
+  ret = av_opt_set(codecContext->priv_data, "rc", rateControl.c_str(), /*search_flags=*/0);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to set NVENC rate control mode: {}",
+                   avMakeErrorString(ret));
+  } else if (settings.getQualityMode() == QualityMode::CQP) {
+    ret = av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), /*search_flags=*/0);
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to set NVENC QP: {}", avMakeErrorString(ret));
+    }
+  } else {
+    codecContext->bit_rate = settings.getBitRate();
+  }
+
   av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
   av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
   av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
@@ -50,7 +79,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   try {
     const auto& multipass =
         util::safe_span_get(videoEncoderExtra.multipassModes, settings.getMultipass());
-    const int ret = av_opt_set(codecContext->priv_data, "multipass", multipass.data(), 0);
+    ret = av_opt_set(codecContext->priv_data, "multipass", multipass.data(), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC multipass mode: {}",
                      avMakeErrorString(ret));
