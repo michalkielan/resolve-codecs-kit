@@ -3,7 +3,7 @@ module(
     version = "dev",
 )
 
-bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 
 bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
 
