@@ -1,3 +1,36 @@
+NvencInfo: &NvencInfo
+  type: video
+  platform: x86_64
+  supported_containers: ["m4a", "mkv", "mov", "mp4"]
+  extra: &NvencInfoExtra
+    hw_acceleration: Nvenc
+    pixel_format: Nv12
+    h_subsampling: 2
+    v_subsampling: 2
+    quality_modes: [CQP, VBR]
+    qp: [0, 0, 51]
+    presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
+    preset_labels:
+      p1: "fastest"
+      p2: "faster"
+      p3: "fast"
+      p4: "medium"
+      p5: "slow"
+      p6: "slower"
+      p7: "slowest"
+    default_preset: 3
+    bit_depth: 8
+    supports_spatial_aq: true
+    supports_temporal_aq: true
+    multipass_modes: ["disabled", "qres", "fullres"]
+    multipass_labels:
+      disabled: "Disable"
+      qres: "Quarter"
+      fullres: "Full"
+    default_multipass: 0
+    lookahead_range: [0, 32]
+    default_lookahead: 0
+
 encoders:
   - name: AacInfo
     type: audio
@@ -165,112 +198,30 @@ encoders:
       bit_depth: 8
 
   - name: H264NvencInfo
-    type: video
-    platform: x86_64
+    <<: *NvencInfo
     codec_group: "H.264"
     codec_name: "H264 NVENC"
     four_cc: "avc1"
     encoder_name: "h264_nvenc"
-    supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
-      hw_acceleration: Nvenc
-      pixel_format: Nv12
-      h_subsampling: 2
-      v_subsampling: 2
-      quality_modes: [CQP, VBR]
-      qp: [0, 0, 51]
-      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
-      preset_labels:
-        p1: "fastest"
-        p2: "faster"
-        p3: "fast"
-        p4: "medium"
-        p5: "slow"
-        p6: "slower"
-        p7: "slowest"
-      default_preset: 3
-      bit_depth: 8
-      supports_spatial_aq: true
-      supports_temporal_aq: true
-      multipass_modes: ["disabled", "qres", "fullres"]
-      multipass_labels:
-        disabled: "Disable"
-        qres: "Quarter"
-        fullres: "Full"
-      default_multipass: 0
-      lookahead_range: [0, 32]
-      default_lookahead: 0
+      <<: *NvencInfoExtra
 
   - name: H265NvencInfo8Bit
-    type: video
-    platform: x86_64
+    <<: *NvencInfo
     codec_group: "H.265"
     codec_name: "H265 NVENC 8 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
-    supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
-      hw_acceleration: Nvenc
-      pixel_format: Nv12
-      h_subsampling: 2
-      v_subsampling: 2
-      quality_modes: [CQP, VBR]
-      qp: [0, 0, 51]
-      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
-      preset_labels:
-        p1: "fastest"
-        p2: "faster"
-        p3: "fast"
-        p4: "medium"
-        p5: "slow"
-        p6: "slower"
-        p7: "slowest"
-      default_preset: 3
-      bit_depth: 8
-      supports_spatial_aq: true
-      supports_temporal_aq: true
-      multipass_modes: ["disabled", "qres", "fullres"]
-      multipass_labels:
-        disabled: "Disable"
-        qres: "Quarter"
-        fullres: "Full"
-      default_multipass: 0
-      lookahead_range: [0, 32]
-      default_lookahead: 0
+      <<: *NvencInfoExtra
 
   - name: H265NvencInfo10Bit
-    type: video
-    platform: x86_64
+    <<: *NvencInfo
     codec_group: "H.265"
     codec_name: "H265 NVENC 10 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
-    supported_containers: ["m4a", "mkv", "mov", "mp4"]
     extra:
-      hw_acceleration: Nvenc
+      <<: *NvencInfoExtra
       pixel_format: P010
-      h_subsampling: 2
-      v_subsampling: 2
-      quality_modes: [CQP, VBR]
-      qp: [0, 0, 51]
-      presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
-      preset_labels:
-        p1: "fastest"
-        p2: "faster"
-        p3: "fast"
-        p4: "medium"
-        p5: "slow"
-        p6: "slower"
-        p7: "slowest"
-      default_preset: 3
       bit_depth: 10
-      supports_spatial_aq: true
-      supports_temporal_aq: true
-      multipass_modes: ["disabled", "qres", "fullres"]
-      multipass_labels:
-        disabled: "Disable"
-        qres: "Quarter"
-        fullres: "Full"
-      default_multipass: 0
-      lookahead_range: [0, 32]
-      default_lookahead: 0
