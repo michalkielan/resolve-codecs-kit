@@ -3,6 +3,8 @@
 #include "IOPluginDefs.h"
 #include "logger/logger.h"
 
+#include <algorithm>
+
 namespace rck {
 
 UIVideoSettingsController::UIVideoSettingsController(const EncoderInfo& encoderInfo) :
