@@ -62,6 +62,9 @@ constexpr const EncoderInfo k{{ enc.name }} = {
 {% endif %}
         .defaultPreset = {{ enc.extra.default_preset }},
         .bitDepth = {{ enc.extra.bit_depth }},
+{% if enc.extra.get('supports_spatial_aq', false) %}
+        .supportsSpatialAq = {{ enc.extra.get('supports_spatial_aq', false) | cpp_bool }},
+{% endif %}
     }
 };
 {% endif %}

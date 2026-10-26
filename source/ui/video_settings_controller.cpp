@@ -32,6 +32,11 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
   values->GetINT32(qpId_.c_str(), qp_);
   values->GetINT32(bitrateId_.c_str(), bitRate_);
   values->GetINT32(presetId_.c_str(), preset_);
+  if (encoderInfo_.videoInfo().supportsSpatialAq) {
+    uint8_t spatialAq = 0;
+    values->GetUINT8(spatialAqId_.c_str(), spatialAq);
+    spatialAq_ = spatialAq != 0;
+  }
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
@@ -65,6 +70,7 @@ void UIVideoSettingsController::initDefaults() {
   qpId_ = makeConfigEntryName("qp");
   bitrateId_ = makeConfigEntryName("bitrate");
   presetId_ = makeConfigEntryName("preset");
+  spatialAqId_ = makeConfigEntryName("spatial_aq");
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
@@ -165,6 +171,16 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  if (encoderInfo_.videoInfo().supportsSpatialAq) {
+    HostUIConfigEntryRef item(spatialAqId_);
+    item.MakeCheckBox("", "Spatial AQ", spatialAq_);
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate spatial AQ checkbox UI entry");
+      return errFail;
+    }
+  }
+
   return StatusCode::errNone;
 }
 
@@ -182,6 +198,10 @@ int32_t UIVideoSettingsController::getBitRate() const noexcept {
 
 int32_t UIVideoSettingsController::getPreset() const noexcept {
   return preset_;
+}
+
+bool UIVideoSettingsController::getSpatialAq() const noexcept {
+  return encoderInfo_.videoInfo().supportsSpatialAq && spatialAq_;
 }
 
 std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {

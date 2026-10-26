@@ -37,6 +37,7 @@ constexpr const EncoderInfo kH265NvencInfo8Bit = {
         .presetLabels = kH265NvencInfo8BitPresetLabels,
         .defaultPreset = 3,
         .bitDepth = 8,
+        .supportsSpatialAq = true,
     }
 };
 

@@ -37,6 +37,7 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .presetLabels = kH264NvencInfoPresetLabels,
         .defaultPreset = 3,
         .bitDepth = 8,
+        .supportsSpatialAq = true,
     }
 };
 

@@ -190,6 +190,7 @@ encoders:
         p7: "slowest"
       default_preset: 3
       bit_depth: 8
+      supports_spatial_aq: true
 
   - name: H265NvencInfo8Bit
     type: video
@@ -217,6 +218,7 @@ encoders:
         p7: "slowest"
       default_preset: 3
       bit_depth: 8
+      supports_spatial_aq: true
 
   - name: H265NvencInfo10Bit
     type: video
@@ -244,3 +246,4 @@ encoders:
         p7: "slowest"
       default_preset: 3
       bit_depth: 10
+      supports_spatial_aq: true

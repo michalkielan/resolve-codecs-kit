@@ -24,6 +24,7 @@ class UIVideoSettingsController {
   int32_t getQP() const noexcept;
   int32_t getBitRate() const noexcept;
   int32_t getPreset() const noexcept;
+  bool getSpatialAq() const noexcept;
 
  private:
   HostCodecConfigCommon commonProps_;
@@ -33,11 +34,13 @@ class UIVideoSettingsController {
   int32_t qp_{};
   int32_t bitRate_{};
   int32_t preset_{};
+  bool spatialAq_{};
 
   std::string qualityModeId_;
   std::string qpId_;
   std::string bitrateId_;
   std::string presetId_;
+  std::string spatialAqId_;
 };
 
 } // namespace rck

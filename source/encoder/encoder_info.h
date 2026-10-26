@@ -98,6 +98,8 @@ struct VideoEncoderExtra {
   int defaultPreset{};
   /// Bit depth.
   uint32_t bitDepth{};
+  /// Whether spatial adaptive quantization can be configured.
+  bool supportsSpatialAq{};
 };
 
 struct AudioEncoderExtra {

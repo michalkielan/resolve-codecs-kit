@@ -37,6 +37,7 @@ constexpr const EncoderInfo kH265NvencInfo10Bit = {
         .presetLabels = kH265NvencInfo10BitPresetLabels,
         .defaultPreset = 3,
         .bitDepth = 10,
+        .supportsSpatialAq = true,
     }
 };
 

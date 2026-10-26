@@ -39,6 +39,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   }
 
   av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
+  av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
 }
 
 StatusCode NvencBackend::sendFrame(UniqueAVCodecContext& codecContext,
