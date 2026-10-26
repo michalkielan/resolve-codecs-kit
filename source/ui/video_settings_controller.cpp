@@ -161,12 +161,12 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     } else {
       label = "(low)";
     }
-    item.MakeSlider("Factor", label, qp_, encoderInfo_.videoInfo().qp[0],
+    item.MakeSlider("QP", label, qp_, encoderInfo_.videoInfo().qp[0],
                     encoderInfo_.videoInfo().qp[2], encoderInfo_.videoInfo().qp[1]);
     item.SetTriggersUpdate(true);
     item.SetHidden(qualityMode_ == QualityMode::VBR);
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
-      g_Log(logLevelError, "FFmpeg Plugin :: Failed to populate qp slider UI entry");
+      LogWithContext(logLevelError, "Failed to populate QP slider");
       return errFail;
     }
   }
