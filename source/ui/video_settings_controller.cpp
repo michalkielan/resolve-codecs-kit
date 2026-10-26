@@ -177,7 +177,7 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     item.SetHidden(qualityMode_ != QualityMode::VBR);
 
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
-      g_Log(logLevelError, "FFmpeg Plugin :: Failed to populate bitrate slider UI entry");
+      LogWithContext(logLevelError, "Failed to populate bitrate slider UI entry");
       return errFail;
     }
   }

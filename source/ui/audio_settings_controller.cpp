@@ -2,6 +2,7 @@
 
 #include "common/constants.h"
 #include "encoder/encoder_info.h"
+#include "logger/logger.h"
 
 namespace rck {
 
@@ -39,7 +40,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
                          /*DefVal=*/kDefaultBitrateKbps, /*Step=*/32);
   bitrateItem.SetTriggersUpdate(true);
   if (!bitrateItem.IsSuccess() || !settingsList->Append(&bitrateItem)) {
-    g_Log(logLevelError, "%s: Failed to populate bitrate slider UI entry", kPluginName.data());
+    LogWithContext(logLevelError, "Failed to populate bitrate slider UI entry");
     return errFail;
   }
 
@@ -48,8 +49,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
     afterburnerItem.MakeCheckBox("", "Afterburner", afterburner_);
     afterburnerItem.SetTriggersUpdate(true);
     if (!afterburnerItem.IsSuccess() || !settingsList->Append(&afterburnerItem)) {
-      g_Log(logLevelError, "%s: Failed to populate afterburner checkbox UI entry",
-            kPluginName.data());
+      LogWithContext(logLevelError, "Failed to populate afterburner checkbox UI entry");
       return errFail;
     }
   }
@@ -59,8 +59,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
     ditheringItem.MakeCheckBox("", "Dithering", dithering_);
     ditheringItem.SetTriggersUpdate(false);
     if (!ditheringItem.IsSuccess() || !settingsList->Append(&ditheringItem)) {
-      g_Log(logLevelError, "%s: Failed to populate dithering checkbox UI entry",
-            kPluginName.data());
+      LogWithContext(logLevelError, "Failed to populate dithering checkbox UI entry");
       return errFail;
     }
   }
