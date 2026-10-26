@@ -43,7 +43,6 @@ configure_make_variant(
         "@platforms//os:windows": [
             "--arch=x86_64",
             "--disable-avdevice",
-            "--disable-x86asm",
             "--enable-encoder=h264_nvenc",
             "--enable-encoder=hevc_nvenc",
             "--enable-ffnvcodec",
@@ -69,7 +68,8 @@ configure_make_variant(
         "@platforms//os:windows": {
             # rules_foreign_cc assigns this PATH inside the MSYS2 shell, so it
             # must use MSYS2's POSIX path format rather than Windows separators.
-            "PATH": "/usr/bin:/c/Windows/System32:/c/Windows",
+            # Preserve the MSVC/Windows SDK tools and add the host NASM install.
+            "PATH": "/c/Program Files/NASM:$$PATH",
         },
         "//conditions:default": {},
     }),
