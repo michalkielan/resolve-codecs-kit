@@ -41,6 +41,18 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
   av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
   av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
+
+  try {
+    const auto& multipass =
+        util::safe_span_get(videoEncoderExtra.multipassModes, settings.getMultipass());
+    const int ret = av_opt_set(codecContext->priv_data, "multipass", multipass.data(), 0);
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to set NVENC multipass mode: {}",
+                     avMakeErrorString(ret));
+    }
+  } catch (const std::out_of_range& err) {
+    LogWithContext(logLevelError, "Read NVENC multipass mode failed: {}", err.what());
+  }
 }
 
 StatusCode NvencBackend::sendFrame(UniqueAVCodecContext& codecContext,

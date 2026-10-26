@@ -21,6 +21,18 @@ constexpr const std::array<const std::string_view, {{ enc.extra.presets | length
 };
 {% endif %}
 {% endif %}
+{% if enc.type == "video" and enc.extra.multipass_modes is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.multipass_modes | length }}> k{{ enc.name }}MultipassModes = {
+    {% for mode in enc.extra.multipass_modes %}"{{ mode }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% if enc.extra.multipass_labels is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.multipass_modes | length }}> k{{ enc.name }}MultipassLabels = {
+    {% for mode in enc.extra.multipass_modes %}"{{ enc.extra.multipass_labels.get(mode, mode) }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% endif %}
+{% endif %}
 
 } // namespace
 
@@ -67,6 +79,13 @@ constexpr const EncoderInfo k{{ enc.name }} = {
 {% endif %}
 {% if enc.extra.get('supports_temporal_aq', false) %}
         .supportsTemporalAq = {{ enc.extra.get('supports_temporal_aq', false) | cpp_bool }},
+{% endif %}
+{% if enc.extra.multipass_modes is defined %}
+        .multipassModes = k{{ enc.name }}MultipassModes,
+{% if enc.extra.multipass_labels is defined %}
+        .multipassLabels = k{{ enc.name }}MultipassLabels,
+{% endif %}
+        .defaultMultipass = {{ enc.extra.default_multipass }},
 {% endif %}
     }
 };

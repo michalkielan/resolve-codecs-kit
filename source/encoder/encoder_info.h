@@ -102,6 +102,12 @@ struct VideoEncoderExtra {
   bool supportsSpatialAq{};
   /// Whether temporal adaptive quantization can be configured.
   bool supportsTemporalAq{};
+  /// FFmpeg multipass modes supported by this encoder.
+  std::span<const std::string_view> multipassModes{};
+  /// Optional display labels aligned with the multipass modes.
+  std::span<const std::string_view> multipassLabels{};
+  /// Index of the default multipass mode.
+  int defaultMultipass{};
 };
 
 struct AudioEncoderExtra {

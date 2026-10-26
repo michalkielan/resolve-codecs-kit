@@ -15,6 +15,12 @@ constexpr const std::array<const std::string_view, 7> kH265NvencInfo8BitPresets 
 constexpr const std::array<const std::string_view, 7> kH265NvencInfo8BitPresetLabels = {
 "fastest", "faster", "fast", "medium", "slow", "slower", "slowest"};
 
+constexpr const std::array<const std::string_view, 3> kH265NvencInfo8BitMultipassModes = {
+"disabled", "qres", "fullres"};
+
+constexpr const std::array<const std::string_view, 3> kH265NvencInfo8BitMultipassLabels = {
+"Disable", "Quarter", "Full"};
+
 } // namespace
 
 namespace rck::encoders {
@@ -39,6 +45,9 @@ constexpr const EncoderInfo kH265NvencInfo8Bit = {
         .bitDepth = 8,
         .supportsSpatialAq = true,
         .supportsTemporalAq = true,
+        .multipassModes = kH265NvencInfo8BitMultipassModes,
+        .multipassLabels = kH265NvencInfo8BitMultipassLabels,
+        .defaultMultipass = 0,
     }
 };
 

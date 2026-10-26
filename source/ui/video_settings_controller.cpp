@@ -42,6 +42,9 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
     values->GetUINT8(temporalAqId_.c_str(), temporalAq);
     temporalAq_ = temporalAq != 0;
   }
+  if (!encoderInfo_.videoInfo().multipassModes.empty()) {
+    values->GetINT32(multipassId_.c_str(), multipass_);
+  }
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
@@ -77,6 +80,8 @@ void UIVideoSettingsController::initDefaults() {
   presetId_ = makeConfigEntryName("preset");
   spatialAqId_ = makeConfigEntryName("spatial_aq");
   temporalAqId_ = makeConfigEntryName("temporal_aq");
+  multipassId_ = makeConfigEntryName("multipass");
+  multipass_ = encoderInfo_.videoInfo().defaultMultipass;
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
@@ -197,6 +202,25 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  const auto& videoInfo = encoderInfo_.videoInfo();
+  if (!videoInfo.multipassModes.empty()) {
+    HostUIConfigEntryRef item(multipassId_);
+    std::vector<std::string> textsVec;
+    std::vector<int32_t> valuesVec;
+    for (int32_t i = 0; i < videoInfo.multipassModes.size(); ++i) {
+      valuesVec.push_back(i);
+      const auto& label = videoInfo.multipassLabels.empty() ? videoInfo.multipassModes[i]
+                                                            : videoInfo.multipassLabels[i];
+      textsVec.emplace_back(label);
+    }
+    item.MakeComboBox("Multipass", textsVec, valuesVec, multipass_);
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate multipass UI entry");
+      return errFail;
+    }
+  }
+
   return StatusCode::errNone;
 }
 
@@ -222,6 +246,10 @@ bool UIVideoSettingsController::getSpatialAq() const noexcept {
 
 bool UIVideoSettingsController::getTemporalAq() const noexcept {
   return encoderInfo_.videoInfo().supportsTemporalAq && temporalAq_;
+}
+
+int32_t UIVideoSettingsController::getMultipass() const noexcept {
+  return multipass_;
 }
 
 std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {

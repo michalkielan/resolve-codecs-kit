@@ -26,6 +26,7 @@ class UIVideoSettingsController {
   int32_t getPreset() const noexcept;
   bool getSpatialAq() const noexcept;
   bool getTemporalAq() const noexcept;
+  int32_t getMultipass() const noexcept;
 
  private:
   HostCodecConfigCommon commonProps_;
@@ -37,6 +38,7 @@ class UIVideoSettingsController {
   int32_t preset_{};
   bool spatialAq_{};
   bool temporalAq_{};
+  int32_t multipass_{};
 
   std::string qualityModeId_;
   std::string qpId_;
@@ -44,6 +46,7 @@ class UIVideoSettingsController {
   std::string presetId_;
   std::string spatialAqId_;
   std::string temporalAqId_;
+  std::string multipassId_;
 };
 
 } // namespace rck

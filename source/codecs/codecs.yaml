@@ -192,6 +192,12 @@ encoders:
       bit_depth: 8
       supports_spatial_aq: true
       supports_temporal_aq: true
+      multipass_modes: ["disabled", "qres", "fullres"]
+      multipass_labels:
+        disabled: "Disable"
+        qres: "Quarter"
+        fullres: "Full"
+      default_multipass: 0
 
   - name: H265NvencInfo8Bit
     type: video
@@ -221,6 +227,12 @@ encoders:
       bit_depth: 8
       supports_spatial_aq: true
       supports_temporal_aq: true
+      multipass_modes: ["disabled", "qres", "fullres"]
+      multipass_labels:
+        disabled: "Disable"
+        qres: "Quarter"
+        fullres: "Full"
+      default_multipass: 0
 
   - name: H265NvencInfo10Bit
     type: video
@@ -250,3 +262,9 @@ encoders:
       bit_depth: 10
       supports_spatial_aq: true
       supports_temporal_aq: true
+      multipass_modes: ["disabled", "qres", "fullres"]
+      multipass_labels:
+        disabled: "Disable"
+        qres: "Quarter"
+        fullres: "Full"
+      default_multipass: 0
