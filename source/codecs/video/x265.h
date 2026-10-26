@@ -29,7 +29,7 @@ constexpr const EncoderInfo kLibX265Info = {
         .hSubsampling = 2,
         .vSubsampling = 2,
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::CRF) | asInt(QualityMode::VBR),
-        .qp = {0, 28, 51},
+        .qp = {.min = 0, .max = 51, .defaultValue = 28},
         .presets = kLibX265InfoPresets,
         .defaultPreset = 5,
         .bitDepth = 8,

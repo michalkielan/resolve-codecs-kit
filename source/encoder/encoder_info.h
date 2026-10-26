@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -76,6 +77,17 @@ enum class HardwareAcceleration {
   VideoToolbox,
 };
 
+/// Defines a value range with an optional default value.
+template<typename T>
+struct ValueRange {
+  /// Minimum allowed value.
+  T min{};
+  /// Maximum allowed value.
+  T max{};
+  /// Optional default value.
+  std::optional<T> defaultValue{};
+};
+
 /// Extra parameters specific to a video encoder.
 struct VideoEncoderExtra {
   /// Hardware acceleration backend to use for this encoder.
@@ -88,8 +100,8 @@ struct VideoEncoderExtra {
   uint8_t vSubsampling{};
   /// Bitmask of supported quality modes (e.g. CQP | VBR).
   int32_t qualityModes{};
-  /// QP range: {min, default, max}.
-  std::array<uint8_t, 3> qp;
+  /// QP range.
+  ValueRange<uint8_t> qp;
   /// Preset values passed to the encoder.
   std::span<const std::string_view> presets{};
   /// Optional display labels aligned with presets.
@@ -108,14 +120,10 @@ struct VideoEncoderExtra {
   std::span<const std::string_view> multipassLabels{};
   /// Index of the default multipass mode.
   int defaultMultipass{};
-  /// Lookahead frame range: {min, max}.
-  std::array<uint8_t, 2> lookaheadRange{};
-  /// Default number of lookahead frames.
-  uint8_t defaultLookahead{};
-  /// Keyframe interval range in frames: {min, max}.
-  std::array<uint16_t, 2> keyframeIntervalRange{};
-  /// Default keyframe interval in frames.
-  uint16_t defaultKeyframeInterval{};
+  /// Lookahead frame range.
+  ValueRange<uint8_t> lookaheadRange{};
+  /// Keyframe interval range in frames.
+  ValueRange<uint16_t> keyframeIntervalRange{};
 };
 
 struct AudioEncoderExtra {

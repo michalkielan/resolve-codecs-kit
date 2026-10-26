@@ -67,7 +67,7 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .hSubsampling = {{ enc.extra.h_subsampling }},
         .vSubsampling = {{ enc.extra.v_subsampling }},
         .qualityModes = {{ enc.extra.quality_modes | map('quality_mode') | join(' | ') }},
-        .qp = {{ enc.extra.qp | format_qp }},
+        .qp = {{ enc.extra.qp | format_range }},
         .presets = k{{ enc.name }}Presets,
 {% if enc.extra.preset_labels is defined %}
         .presetLabels = k{{ enc.name }}PresetLabels,
@@ -88,12 +88,10 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .defaultMultipass = {{ enc.extra.default_multipass }},
 {% endif %}
 {% if enc.extra.lookahead_range is defined %}
-        .lookaheadRange = {{ enc.extra.lookahead_range | format_qp }},
-        .defaultLookahead = {{ enc.extra.default_lookahead }},
+        .lookaheadRange = {{ enc.extra.lookahead_range | format_range }},
 {% endif %}
 {% if enc.extra.keyframe_interval_range is defined %}
-        .keyframeIntervalRange = {{ enc.extra.keyframe_interval_range | format_qp }},
-        .defaultKeyframeInterval = {{ enc.extra.default_keyframe_interval }},
+        .keyframeIntervalRange = {{ enc.extra.keyframe_interval_range | format_range }},
 {% endif %}
     }
 };

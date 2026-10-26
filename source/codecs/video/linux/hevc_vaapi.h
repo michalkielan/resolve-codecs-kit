@@ -29,7 +29,7 @@ constexpr const EncoderInfo kHevcVaapiInfo = {
         .hSubsampling = 2,
         .vSubsampling = 2,
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),
-        .qp = {1, 25, 51},
+        .qp = {.min = 1, .max = 51, .defaultValue = 25},
         .presets = kHevcVaapiInfoPresets,
         .defaultPreset = 1,
         .bitDepth = 8,

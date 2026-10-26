@@ -29,9 +29,12 @@ def format_uuid(u: list[int]) -> str:
     return "{" + ", ".join(pairs) + "}"
 
 
-def format_qp(qp: list[int]) -> str:
-    """Format QP triplet as a C++ brace-enclosed list."""
-    return "{" + ", ".join(str(v) for v in qp) + "}"
+def format_range(value: dict[str, int]) -> str:
+    """Format a range mapping as a C++ designated initializer."""
+    fields = [f".min = {value['min']}", f".max = {value['max']}"]
+    if "default" in value:
+        fields.append(f".defaultValue = {value['default']}")
+    return "{" + ", ".join(fields) + "}"
 
 
 def quality_mode(mode: str) -> str:
@@ -71,7 +74,7 @@ def generate(yaml_path: Path, output_dir: Path):
         lstrip_blocks=True,
     )
     env.filters["format_uuid"] = format_uuid
-    env.filters["format_qp"] = format_qp
+    env.filters["format_range"] = format_range
     env.filters["cpp_bool"] = cpp_bool
     env.filters["quality_mode"] = quality_mode
 

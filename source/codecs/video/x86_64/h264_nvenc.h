@@ -38,7 +38,7 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .hSubsampling = 2,
         .vSubsampling = 2,
         .qualityModes = asInt(QualityMode::CQP) | asInt(QualityMode::VBR),
-        .qp = {0, 0, 51},
+        .qp = {.min = 0, .max = 51, .defaultValue = 0},
         .presets = kH264NvencInfoPresets,
         .presetLabels = kH264NvencInfoPresetLabels,
         .defaultPreset = 3,
@@ -48,10 +48,8 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .multipassModes = kH264NvencInfoMultipassModes,
         .multipassLabels = kH264NvencInfoMultipassLabels,
         .defaultMultipass = 0,
-        .lookaheadRange = {0, 32},
-        .defaultLookahead = 0,
-        .keyframeIntervalRange = {1, 1000},
-        .defaultKeyframeInterval = 60,
+        .lookaheadRange = {.min = 0, .max = 32},
+        .keyframeIntervalRange = {.min = 1, .max = 1000},
     }
 };
 

@@ -8,7 +8,7 @@ NvencInfo: &NvencInfo
     h_subsampling: 2
     v_subsampling: 2
     quality_modes: [CQP, VBR]
-    qp: [0, 0, 51]
+    qp: {min: 0, default: 0, max: 51}
     presets: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
     preset_labels:
       p1: "fastest"
@@ -28,10 +28,8 @@ NvencInfo: &NvencInfo
       qres: "Quarter"
       fullres: "Full"
     default_multipass: 0
-    lookahead_range: [0, 32]
-    default_lookahead: 0
-    keyframe_interval_range: [1, 1000]
-    default_keyframe_interval: 60
+    lookahead_range: {min: 0, max: 32}
+    keyframe_interval_range: {min: 1, max: 1000}
 
 encoders:
   - name: AacInfo
@@ -100,7 +98,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, CRF, VBR]
-      qp: [0, 23, 51]
+      qp: {min: 0, default: 23, max: 51}
       presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"]
       default_preset: 5
       bit_depth: 8
@@ -118,7 +116,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, CRF, VBR]
-      qp: [0, 28, 51]
+      qp: {min: 0, default: 28, max: 51}
       presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow", "placebo"]
       default_preset: 5
       bit_depth: 8
@@ -137,7 +135,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, VBR]
-      qp: [1, 25, 51]
+      qp: {min: 1, default: 25, max: 51}
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
       bit_depth: 8
@@ -156,7 +154,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, VBR]
-      qp: [1, 25, 51]
+      qp: {min: 1, default: 25, max: 51}
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
       bit_depth: 8
@@ -175,7 +173,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, VBR]
-      qp: [1, 25, 51]
+      qp: {min: 1, default: 25, max: 51}
       presets: ["baseline", "constrained_baseline", "main", "extended", "high", "constrained_high"]
       default_preset: 4
       bit_depth: 8
@@ -194,7 +192,7 @@ encoders:
       h_subsampling: 2
       v_subsampling: 2
       quality_modes: [CQP, VBR]
-      qp: [1, 25, 51]
+      qp: {min: 1, default: 25, max: 51}
       presets: ["main"]
       default_preset: 0
       bit_depth: 8
