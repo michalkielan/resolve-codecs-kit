@@ -3,13 +3,53 @@
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/buffer.h>
+#include <libavutil/log.h>
 }
 
 #include <array>
 #include <cstdlib>
+#include <cstring>
 #include <unordered_map>
 
+#include "logger/logger.h"
+
 namespace rck {
+
+static void ffmpegLogCallback(void* context, int level, const char* format, va_list args) {
+  std::array<char, 2048> message{};
+  int printPrefix = 1;
+  av_log_format_line2(context, level, format, args, message.data(), message.size(), &printPrefix);
+
+  if (const auto end = std::strpbrk(message.data(), "\r\n"); end != nullptr) {
+    *end = '\0';
+  }
+  if (message[0] == '\0') {
+    return;
+  }
+
+  const int avLevel = level & 0xFF; // Strips higher bits before comparing the severity
+  int hostLevel = IOPlugin::logLevelInfo;
+  switch (avLevel) {
+  case AV_LOG_PANIC:
+  case AV_LOG_FATAL:
+  case AV_LOG_ERROR:
+    hostLevel = IOPlugin::logLevelError;
+    break;
+  case AV_LOG_WARNING:
+    hostLevel = IOPlugin::logLevelWarn;
+    break;
+  case AV_LOG_QUIET:
+    return;
+  case AV_LOG_INFO:
+  case AV_LOG_VERBOSE:
+  case AV_LOG_DEBUG:
+  case AV_LOG_TRACE:
+  default:
+    hostLevel = IOPlugin::logLevelInfo;
+    break;
+  }
+  LogWithContext(hostLevel, "{}", message.data());
+}
 
 void AVBufferRefDeleter::operator()(AVBufferRef* bufferRef) const noexcept {
   av_buffer_unref(&bufferRef);
@@ -34,6 +74,8 @@ std::string avMakeErrorString(int err) {
 }
 
 void setAvLogLevel() {
+  av_log_set_callback(ffmpegLogCallback);
+
   const char* level = std::getenv("RCK_LOG");
   if (level == nullptr) {
     return;
