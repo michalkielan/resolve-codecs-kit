@@ -68,9 +68,18 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     codecContext->bit_rate = settings.getBitRate();
   }
 
-  av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
-  av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
-  av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
+  ret = av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to set NVENC spatial AQ: {}", avMakeErrorString(ret));
+  }
+  ret = av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to set NVENC temporal AQ: {}", avMakeErrorString(ret));
+  }
+  ret = av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
+  if (ret < 0) {
+    LogWithContext(logLevelError, "Failed to set NVENC lookahead: {}", avMakeErrorString(ret));
+  }
   const int32_t keyframeInterval = settings.getKeyframeInterval();
   if (keyframeInterval > 0) {
     codecContext->gop_size = keyframeInterval;
