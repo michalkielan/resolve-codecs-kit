@@ -108,6 +108,10 @@ struct VideoEncoderExtra {
   std::span<const std::string_view> multipassLabels{};
   /// Index of the default multipass mode.
   int defaultMultipass{};
+  /// Lookahead frame range: {min, max}.
+  std::array<uint8_t, 2> lookaheadRange{};
+  /// Default number of lookahead frames.
+  uint8_t defaultLookahead{};
 };
 
 struct AudioEncoderExtra {

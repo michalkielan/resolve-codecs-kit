@@ -48,6 +48,8 @@ constexpr const EncoderInfo kH265NvencInfo8Bit = {
         .multipassModes = kH265NvencInfo8BitMultipassModes,
         .multipassLabels = kH265NvencInfo8BitMultipassLabels,
         .defaultMultipass = 0,
+        .lookaheadRange = {0, 32},
+        .defaultLookahead = 0,
     }
 };
 

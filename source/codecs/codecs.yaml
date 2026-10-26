@@ -198,6 +198,8 @@ encoders:
         qres: "Quarter"
         fullres: "Full"
       default_multipass: 0
+      lookahead_range: [0, 32]
+      default_lookahead: 0
 
   - name: H265NvencInfo8Bit
     type: video
@@ -233,6 +235,8 @@ encoders:
         qres: "Quarter"
         fullres: "Full"
       default_multipass: 0
+      lookahead_range: [0, 32]
+      default_lookahead: 0
 
   - name: H265NvencInfo10Bit
     type: video
@@ -268,3 +272,5 @@ encoders:
         qres: "Quarter"
         fullres: "Full"
       default_multipass: 0
+      lookahead_range: [0, 32]
+      default_lookahead: 0

@@ -41,6 +41,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   av_opt_set_int(codecContext->priv_data, "cq", settings.getQP(), 0);
   av_opt_set_int(codecContext->priv_data, "spatial_aq", settings.getSpatialAq(), 0);
   av_opt_set_int(codecContext->priv_data, "temporal_aq", settings.getTemporalAq(), 0);
+  av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
 
   try {
     const auto& multipass =

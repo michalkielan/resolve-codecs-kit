@@ -87,6 +87,10 @@ constexpr const EncoderInfo k{{ enc.name }} = {
 {% endif %}
         .defaultMultipass = {{ enc.extra.default_multipass }},
 {% endif %}
+{% if enc.extra.lookahead_range is defined %}
+        .lookaheadRange = {{ enc.extra.lookahead_range | format_qp }},
+        .defaultLookahead = {{ enc.extra.default_lookahead }},
+{% endif %}
     }
 };
 {% endif %}

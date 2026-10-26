@@ -48,6 +48,8 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .multipassModes = kH264NvencInfoMultipassModes,
         .multipassLabels = kH264NvencInfoMultipassLabels,
         .defaultMultipass = 0,
+        .lookaheadRange = {0, 32},
+        .defaultLookahead = 0,
     }
 };
 

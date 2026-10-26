@@ -45,6 +45,9 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
   if (!encoderInfo_.videoInfo().multipassModes.empty()) {
     values->GetINT32(multipassId_.c_str(), multipass_);
   }
+  if (encoderInfo_.videoInfo().lookaheadRange[1] > 0) {
+    values->GetINT32(lookaheadId_.c_str(), lookahead_);
+  }
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
@@ -82,6 +85,8 @@ void UIVideoSettingsController::initDefaults() {
   temporalAqId_ = makeConfigEntryName("temporal_aq");
   multipassId_ = makeConfigEntryName("multipass");
   multipass_ = encoderInfo_.videoInfo().defaultMultipass;
+  lookaheadId_ = makeConfigEntryName("lookahead");
+  lookahead_ = encoderInfo_.videoInfo().defaultLookahead;
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
@@ -221,6 +226,17 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  if (videoInfo.lookaheadRange[1] > 0) {
+    HostUIConfigEntryRef item(lookaheadId_);
+    item.MakeSlider("Lookahead", "frames", lookahead_, videoInfo.lookaheadRange[0],
+                    videoInfo.lookaheadRange[1], videoInfo.defaultLookahead);
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate lookahead slider UI entry");
+      return errFail;
+    }
+  }
+
   return StatusCode::errNone;
 }
 
@@ -250,6 +266,11 @@ bool UIVideoSettingsController::getTemporalAq() const noexcept {
 
 int32_t UIVideoSettingsController::getMultipass() const noexcept {
   return multipass_;
+}
+
+int32_t UIVideoSettingsController::getLookahead() const noexcept {
+  const auto& range = encoderInfo_.videoInfo().lookaheadRange;
+  return std::clamp(lookahead_, static_cast<int32_t>(range[0]), static_cast<int32_t>(range[1]));
 }
 
 std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {
