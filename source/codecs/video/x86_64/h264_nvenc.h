@@ -50,6 +50,8 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .defaultMultipass = 0,
         .lookaheadRange = {0, 32},
         .defaultLookahead = 0,
+        .keyframeIntervalRange = {1, 1000},
+        .defaultKeyframeInterval = 60,
     }
 };
 

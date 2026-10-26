@@ -91,6 +91,10 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .lookaheadRange = {{ enc.extra.lookahead_range | format_qp }},
         .defaultLookahead = {{ enc.extra.default_lookahead }},
 {% endif %}
+{% if enc.extra.keyframe_interval_range is defined %}
+        .keyframeIntervalRange = {{ enc.extra.keyframe_interval_range | format_qp }},
+        .defaultKeyframeInterval = {{ enc.extra.default_keyframe_interval }},
+{% endif %}
     }
 };
 {% endif %}

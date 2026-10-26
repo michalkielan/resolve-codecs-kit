@@ -30,6 +30,8 @@ NvencInfo: &NvencInfo
     default_multipass: 0
     lookahead_range: [0, 32]
     default_lookahead: 0
+    keyframe_interval_range: [1, 1000]
+    default_keyframe_interval: 60
 
 encoders:
   - name: AacInfo

@@ -48,6 +48,11 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
   if (encoderInfo_.videoInfo().lookaheadRange[1] > 0) {
     values->GetINT32(lookaheadId_.c_str(), lookahead_);
   }
+  if (encoderInfo_.videoInfo().keyframeIntervalRange[1] > 0) {
+    values->GetINT32(keyframeModeId_.c_str(), keyframeMode_);
+    keyframeMode_ = std::clamp(keyframeMode_, 0, 1);
+    values->GetINT32(keyframeIntervalId_.c_str(), keyframeInterval_);
+  }
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
@@ -87,6 +92,10 @@ void UIVideoSettingsController::initDefaults() {
   multipass_ = encoderInfo_.videoInfo().defaultMultipass;
   lookaheadId_ = makeConfigEntryName("lookahead");
   lookahead_ = encoderInfo_.videoInfo().defaultLookahead;
+  keyframeModeId_ = makeConfigEntryName("keyframe_mode");
+  keyframeIntervalId_ = makeConfigEntryName("keyframe_interval");
+  keyframeMode_ = 0;
+  keyframeInterval_ = encoderInfo_.videoInfo().defaultKeyframeInterval;
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
@@ -237,6 +246,33 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  if (videoInfo.keyframeIntervalRange[1] > 0) {
+    {
+      HostUIConfigEntryRef item(keyframeModeId_);
+      const std::vector<std::string> texts{"Automatic", "Every N frames"};
+      const std::vector<int32_t> values{0, 1};
+      item.MakeRadioBox("Keyframes", texts, values, keyframeMode_);
+      item.SetTriggersUpdate(true);
+      if (!item.IsSuccess() || !settingsList->Append(&item)) {
+        LogWithContext(logLevelError, "Failed to populate keyframe mode UI entry");
+        return errFail;
+      }
+    }
+
+    {
+      HostUIConfigEntryRef item(keyframeIntervalId_);
+      item.MakeSlider("Keyframe interval", "frames", keyframeInterval_,
+                      videoInfo.keyframeIntervalRange[0], videoInfo.keyframeIntervalRange[1],
+                      videoInfo.defaultKeyframeInterval);
+      item.SetTriggersUpdate(true);
+      item.SetDisabled(keyframeMode_ == 0);
+      if (!item.IsSuccess() || !settingsList->Append(&item)) {
+        LogWithContext(logLevelError, "Failed to populate keyframe interval UI entry");
+        return errFail;
+      }
+    }
+  }
+
   return StatusCode::errNone;
 }
 
@@ -271,6 +307,15 @@ int32_t UIVideoSettingsController::getMultipass() const noexcept {
 int32_t UIVideoSettingsController::getLookahead() const noexcept {
   const auto& range = encoderInfo_.videoInfo().lookaheadRange;
   return std::clamp(lookahead_, static_cast<int32_t>(range[0]), static_cast<int32_t>(range[1]));
+}
+
+int32_t UIVideoSettingsController::getKeyframeInterval() const noexcept {
+  if (keyframeMode_ == 0 || encoderInfo_.videoInfo().keyframeIntervalRange[1] == 0) {
+    return 0;
+  }
+  const auto& range = encoderInfo_.videoInfo().keyframeIntervalRange;
+  return std::clamp(keyframeInterval_, static_cast<int32_t>(range[0]),
+                    static_cast<int32_t>(range[1]));
 }
 
 std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {

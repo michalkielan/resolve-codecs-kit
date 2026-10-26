@@ -112,6 +112,10 @@ struct VideoEncoderExtra {
   std::array<uint8_t, 2> lookaheadRange{};
   /// Default number of lookahead frames.
   uint8_t defaultLookahead{};
+  /// Keyframe interval range in frames: {min, max}.
+  std::array<uint16_t, 2> keyframeIntervalRange{};
+  /// Default keyframe interval in frames.
+  uint16_t defaultKeyframeInterval{};
 };
 
 struct AudioEncoderExtra {
