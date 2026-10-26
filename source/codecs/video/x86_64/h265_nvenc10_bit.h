@@ -38,6 +38,7 @@ constexpr const EncoderInfo kH265NvencInfo10Bit = {
         .defaultPreset = 3,
         .bitDepth = 10,
         .supportsSpatialAq = true,
+        .supportsTemporalAq = true,
     }
 };
 

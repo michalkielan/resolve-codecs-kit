@@ -100,6 +100,8 @@ struct VideoEncoderExtra {
   uint32_t bitDepth{};
   /// Whether spatial adaptive quantization can be configured.
   bool supportsSpatialAq{};
+  /// Whether temporal adaptive quantization can be configured.
+  bool supportsTemporalAq{};
 };
 
 struct AudioEncoderExtra {

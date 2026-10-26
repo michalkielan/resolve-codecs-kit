@@ -37,6 +37,11 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
     values->GetUINT8(spatialAqId_.c_str(), spatialAq);
     spatialAq_ = spatialAq != 0;
   }
+  if (encoderInfo_.videoInfo().supportsTemporalAq) {
+    uint8_t temporalAq = 0;
+    values->GetUINT8(temporalAqId_.c_str(), temporalAq);
+    temporalAq_ = temporalAq != 0;
+  }
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
@@ -71,6 +76,7 @@ void UIVideoSettingsController::initDefaults() {
   bitrateId_ = makeConfigEntryName("bitrate");
   presetId_ = makeConfigEntryName("preset");
   spatialAqId_ = makeConfigEntryName("spatial_aq");
+  temporalAqId_ = makeConfigEntryName("temporal_aq");
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
@@ -181,6 +187,16 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  if (encoderInfo_.videoInfo().supportsTemporalAq) {
+    HostUIConfigEntryRef item(temporalAqId_);
+    item.MakeCheckBox("", "Temporal AQ", temporalAq_);
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate temporal AQ checkbox UI entry");
+      return errFail;
+    }
+  }
+
   return StatusCode::errNone;
 }
 
@@ -202,6 +218,10 @@ int32_t UIVideoSettingsController::getPreset() const noexcept {
 
 bool UIVideoSettingsController::getSpatialAq() const noexcept {
   return encoderInfo_.videoInfo().supportsSpatialAq && spatialAq_;
+}
+
+bool UIVideoSettingsController::getTemporalAq() const noexcept {
+  return encoderInfo_.videoInfo().supportsTemporalAq && temporalAq_;
 }
 
 std::string UIVideoSettingsController::makeConfigEntryName(std::string_view configEntryName) const {

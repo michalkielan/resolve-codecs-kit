@@ -65,6 +65,9 @@ constexpr const EncoderInfo k{{ enc.name }} = {
 {% if enc.extra.get('supports_spatial_aq', false) %}
         .supportsSpatialAq = {{ enc.extra.get('supports_spatial_aq', false) | cpp_bool }},
 {% endif %}
+{% if enc.extra.get('supports_temporal_aq', false) %}
+        .supportsTemporalAq = {{ enc.extra.get('supports_temporal_aq', false) | cpp_bool }},
+{% endif %}
     }
 };
 {% endif %}

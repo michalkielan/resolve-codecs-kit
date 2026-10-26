@@ -191,6 +191,7 @@ encoders:
       default_preset: 3
       bit_depth: 8
       supports_spatial_aq: true
+      supports_temporal_aq: true
 
   - name: H265NvencInfo8Bit
     type: video
@@ -219,6 +220,7 @@ encoders:
       default_preset: 3
       bit_depth: 8
       supports_spatial_aq: true
+      supports_temporal_aq: true
 
   - name: H265NvencInfo10Bit
     type: video
@@ -247,3 +249,4 @@ encoders:
       default_preset: 3
       bit_depth: 10
       supports_spatial_aq: true
+      supports_temporal_aq: true

@@ -38,6 +38,7 @@ constexpr const EncoderInfo kH264NvencInfo = {
         .defaultPreset = 3,
         .bitDepth = 8,
         .supportsSpatialAq = true,
+        .supportsTemporalAq = true,
     }
 };
 
