@@ -286,8 +286,8 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     if (ret < 0 && ret != AVERROR_EOF) {
       return StatusCode::errFail;
     }
-    while (drainEncoder() >= 0)
-      ;
+    while (drainEncoder() >= 0) {
+    }
   }
   return StatusCode::errNone;
 }
@@ -301,8 +301,8 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
     LogWithContext(logLevelError, "Failed to send frame, error: {}", avMakeErrorString(ret));
     return StatusCode::errFail;
   }
-  while (drainEncoder() >= 0)
-    ;
+  while (drainEncoder() >= 0) {
+  }
   return StatusCode::errNone;
 }
 
