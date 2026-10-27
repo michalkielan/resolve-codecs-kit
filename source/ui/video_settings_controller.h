@@ -16,7 +16,7 @@ class UIVideoSettingsController {
  private:
   void initDefaults();
   void setFirstSupportedQualityMode();
-  StatusCode renderQuality(HostListRef* settingsList) const;
+  StatusCode renderSettings(HostListRef* settingsList) const;
   std::string makeConfigEntryName(std::string_view configEntryName) const;
 
  public:

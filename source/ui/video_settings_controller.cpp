@@ -64,7 +64,7 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
 }
 
 StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
-  StatusCode err = renderQuality(settingsList);
+  StatusCode err = renderSettings(settingsList);
   if (err != errNone) {
     return err;
   }
@@ -124,7 +124,7 @@ void UIVideoSettingsController::setFirstSupportedQualityMode() {
   }
 }
 
-StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) const {
+StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) const {
   {
     HostUIConfigEntryRef item(presetId_);
 
