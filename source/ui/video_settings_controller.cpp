@@ -70,7 +70,7 @@ StatusCode UIVideoSettingsController::render(HostListRef* settingsList) const {
   }
 
   {
-    HostUIConfigEntryRef item(makeConfigEntryName("reset"));
+    HostUIConfigEntryRef item{makeConfigEntryName("reset")};
     item.MakeButton("Reset");
     item.SetTriggersUpdate(true);
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
@@ -126,7 +126,7 @@ void UIVideoSettingsController::setFirstSupportedQualityMode() {
 
 StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) const {
   {
-    HostUIConfigEntryRef item(presetId_);
+    HostUIConfigEntryRef item{presetId_};
 
     std::vector<std::string> textsVec;
     std::vector<int> valuesVec;
@@ -147,7 +147,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   {
-    HostUIConfigEntryRef item(qualityModeId_);
+    HostUIConfigEntryRef item{qualityModeId_};
 
     std::vector<std::string> textsVec;
     std::vector<int32_t> valuesVec;
@@ -212,7 +212,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   if (encoderInfo_.videoInfo().supportsSpatialAq) {
-    HostUIConfigEntryRef item(spatialAqId_);
+    HostUIConfigEntryRef item{spatialAqId_};
     item.MakeCheckBox("", "Spatial AQ", spatialAq_);
     item.SetTriggersUpdate(true);
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
@@ -222,7 +222,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   if (encoderInfo_.videoInfo().supportsTemporalAq) {
-    HostUIConfigEntryRef item(temporalAqId_);
+    HostUIConfigEntryRef item{temporalAqId_};
     item.MakeCheckBox("", "Temporal AQ", temporalAq_);
     item.SetTriggersUpdate(true);
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
@@ -233,7 +233,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
 
   const auto& videoInfo = encoderInfo_.videoInfo();
   if (!videoInfo.multipassModes.empty()) {
-    HostUIConfigEntryRef item(multipassId_);
+    HostUIConfigEntryRef item{multipassId_};
     std::vector<std::string> textsVec;
     std::vector<int32_t> valuesVec;
     for (int32_t i = 0; i < videoInfo.multipassModes.size(); ++i) {
@@ -251,7 +251,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   if (!videoInfo.aqModes.empty()) {
-    HostUIConfigEntryRef item(aqModeId_);
+    HostUIConfigEntryRef item{aqModeId_};
     std::vector<std::string> textsVec;
     std::vector<int32_t> valuesVec;
     for (int32_t i = 0; i < videoInfo.aqModes.size(); ++i) {
@@ -269,7 +269,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   if (!videoInfo.tuneModes.empty()) {
-    HostUIConfigEntryRef item(tuneModeId_);
+    HostUIConfigEntryRef item{tuneModeId_};
     std::vector<std::string> textsVec;
     std::vector<int32_t> valuesVec;
     for (int32_t i = 0; i < videoInfo.tuneModes.size(); ++i) {
@@ -285,7 +285,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
   }
 
   if (videoInfo.lookaheadRange.max > 0) {
-    HostUIConfigEntryRef item(lookaheadId_);
+    HostUIConfigEntryRef item{lookaheadId_};
     const auto& range = videoInfo.lookaheadRange;
     item.MakeSlider("Lookahead", "frames", lookahead_, range.min, range.max,
                     range.defaultValue.value_or(range.min));
@@ -298,7 +298,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
 
   if (videoInfo.keyframeIntervalRange.max > 0) {
     {
-      HostUIConfigEntryRef item(keyframeModeId_);
+      HostUIConfigEntryRef item{keyframeModeId_};
       const std::vector<std::string> texts{"Automatic", "Every N frames"};
       const std::vector<int32_t> values{0, 1};
       item.MakeRadioBox("Keyframes", texts, values, keyframeMode_);
@@ -310,7 +310,7 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
     }
 
     {
-      HostUIConfigEntryRef item(keyframeIntervalId_);
+      HostUIConfigEntryRef item{keyframeIntervalId_};
       const auto& range = videoInfo.keyframeIntervalRange;
       item.MakeSlider("Keyframe interval", "frames", keyframeInterval_,
                       range.min, range.max, range.defaultValue.value_or(range.min));
