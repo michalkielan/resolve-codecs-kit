@@ -50,6 +50,9 @@ void UIVideoSettingsController::load(IPropertyProvider* values) {
   if (!encoderInfo_.videoInfo().aqModes.empty()) {
     values->GetINT32(aqModeId_.c_str(), aqMode_);
   }
+  if (!encoderInfo_.videoInfo().tuneModes.empty()) {
+    values->GetINT32(tuneModeId_.c_str(), tuneMode_);
+  }
   if (encoderInfo_.videoInfo().lookaheadRange.max > 0) {
     values->GetINT32(lookaheadId_.c_str(), lookahead_);
   }
@@ -97,6 +100,8 @@ void UIVideoSettingsController::initDefaults() {
   multipass_ = encoderInfo_.videoInfo().defaultMultipass;
   aqModeId_ = makeConfigEntryName("aq_mode");
   aqMode_ = encoderInfo_.videoInfo().defaultAqMode;
+  tuneModeId_ = makeConfigEntryName("tune");
+  tuneMode_ = encoderInfo_.videoInfo().defaultTuneMode;
   lookaheadId_ = makeConfigEntryName("lookahead");
   lookahead_ = encoderInfo_.videoInfo().lookaheadRange.defaultValue.value_or(
       encoderInfo_.videoInfo().lookaheadRange.min);
@@ -263,6 +268,22 @@ StatusCode UIVideoSettingsController::renderQuality(HostListRef* settingsList) c
     }
   }
 
+  if (!videoInfo.tuneModes.empty()) {
+    HostUIConfigEntryRef item(tuneModeId_);
+    std::vector<std::string> textsVec;
+    std::vector<int32_t> valuesVec;
+    for (int32_t i = 0; i < videoInfo.tuneModes.size(); ++i) {
+      valuesVec.push_back(i);
+      textsVec.emplace_back(videoInfo.tuneModes[i]);
+    }
+    item.MakeComboBox("Tune", textsVec, valuesVec, tuneMode_);
+    item.SetTriggersUpdate(true);
+    if (!item.IsSuccess() || !settingsList->Append(&item)) {
+      LogWithContext(logLevelError, "Failed to populate tune UI entry");
+      return errFail;
+    }
+  }
+
   if (videoInfo.lookaheadRange.max > 0) {
     HostUIConfigEntryRef item(lookaheadId_);
     const auto& range = videoInfo.lookaheadRange;
@@ -335,6 +356,14 @@ int32_t UIVideoSettingsController::getMultipass() const noexcept {
 
 int32_t UIVideoSettingsController::getAqMode() const noexcept {
   return aqMode_;
+}
+
+int32_t UIVideoSettingsController::getTune() const noexcept {
+  return tuneMode_;
+}
+
+int32_t UIVideoSettingsController::getTuneMode() const noexcept {
+  return getTune();
 }
 
 int32_t UIVideoSettingsController::getLookahead() const noexcept {

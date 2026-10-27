@@ -18,6 +18,9 @@ constexpr const std::array<const std::string_view, 5> kLibX265InfoAqModes = {
 constexpr const std::array<const std::string_view, 5> kLibX265InfoAqModeLabels = {
 "Disabled", "Variance AQ", "Auto-variance AQ", "Auto-variance AQ (dark scenes)", "Auto-variance AQ (edge directed)"};
 
+constexpr const std::array<const std::string_view, 7> kLibX265InfoTuneModes = {
+"none", "animation", "grain", "fastdecode", "zerolatency", "psnr", "ssim"};
+
 } // namespace
 
 namespace rck::encoders {
@@ -42,6 +45,8 @@ constexpr const EncoderInfo kLibX265Info = {
         .aqModes = kLibX265InfoAqModes,
         .aqModeLabels = kLibX265InfoAqModeLabels,
         .defaultAqMode = 1,
+        .tuneModes = kLibX265InfoTuneModes,
+        .defaultTuneMode = 0,
     }
 };
 

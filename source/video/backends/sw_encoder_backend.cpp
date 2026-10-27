@@ -44,6 +44,21 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
       LogWithContext(logLevelError, "Read aq-mode failed: {}", err.what());
     }
   }
+
+  if (!videoEncoderExtra.tuneModes.empty()) {
+    try {
+      const auto& tune =
+          util::safe_span_get(videoEncoderExtra.tuneModes, settings.getTune());
+      if (tune != "none") {
+        const int ret = av_opt_set(codecContext->priv_data, "tune", tune.data(), 0);
+        if (ret < 0) {
+          LogWithContext(logLevelError, "Failed to set tune: {}", avMakeErrorString(ret));
+        }
+      }
+    } catch (const std::out_of_range& err) {
+      LogWithContext(logLevelError, "Read tune failed: {}", err.what());
+    }
+  }
 }
 
 StatusCode SwBackend::sendFrame(UniqueAVCodecContext& codecContext, AVFrame* frame, int64_t pts) {

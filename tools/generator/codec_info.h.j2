@@ -45,6 +45,13 @@ constexpr const std::array<const std::string_view, {{ enc.extra.aq_modes | lengt
 };
 {% endif %}
 {% endif %}
+{% if enc.type == "video" and (enc.extra.tune_modes is defined or enc.extra.tunes is defined) %}
+{% set tunes = enc.extra.tune_modes if enc.extra.tune_modes is defined else enc.extra.tunes %}
+
+constexpr const std::array<const std::string_view, {{ tunes | length }}> k{{ enc.name }}TuneModes = {
+    {% for mode in tunes %}"{{ mode }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% endif %}
 
 } // namespace
 
@@ -105,6 +112,10 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .aqModeLabels = k{{ enc.name }}AqModeLabels,
 {% endif %}
         .defaultAqMode = {{ enc.extra.default_aq_mode }},
+{% endif %}
+{% if enc.extra.tune_modes is defined or enc.extra.tunes is defined %}
+        .tuneModes = k{{ enc.name }}TuneModes,
+        .defaultTuneMode = {{ enc.extra.default_tune_mode if enc.extra.default_tune_mode is defined else enc.extra.default_tune }},
 {% endif %}
 {% if enc.extra.lookahead_range is defined %}
         .lookaheadRange = {{ enc.extra.lookahead_range | format_range }},

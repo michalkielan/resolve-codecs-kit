@@ -126,6 +126,10 @@ struct VideoEncoderExtra {
   std::span<const std::string_view> aqModeLabels{};
   /// Index of the default AQ mode.
   int defaultAqMode{};
+  /// Tune modes supported by this encoder.
+  std::span<const std::string_view> tuneModes{};
+  /// Index of the default tune mode.
+  int defaultTuneMode{};
   /// Lookahead frame range.
   ValueRange<uint8_t> lookaheadRange{};
   /// Keyframe interval range in frames.

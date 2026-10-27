@@ -109,6 +109,8 @@ encoders:
         "2": "Auto-variance AQ"
         "3": "Auto-variance AQ (dark scenes)"
       default_aq_mode: 1
+      tune_modes: ["none", "film", "animation", "grain", "stillimage", "fastdecode", "zerolatency", "psnr", "ssim"]
+      default_tune_mode: 0
 
   - name: LibX265Info
     type: video
@@ -135,6 +137,8 @@ encoders:
         "3": "Auto-variance AQ (dark scenes)"
         "4": "Auto-variance AQ (edge directed)"
       default_aq_mode: 1
+      tune_modes: ["none", "animation", "grain", "fastdecode", "zerolatency", "psnr", "ssim"]
+      default_tune_mode: 0
 
   - name: H264VaapiInfo
     type: video
