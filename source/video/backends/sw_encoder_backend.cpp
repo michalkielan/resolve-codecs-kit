@@ -1,4 +1,5 @@
 #include "video/backends/sw_encoder_backend.h"
+#include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
 
@@ -6,6 +7,9 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/opt.h>
 }
+
+#include <string>
+#include <string_view>
 
 namespace rck {
 
@@ -19,8 +23,27 @@ StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
 
 void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
-                             const VideoEncoderExtra& /*videoEncoderExtra*/) {
+                             const VideoEncoderExtra& videoEncoderExtra) {
   av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), 0);
+
+  if (!videoEncoderExtra.aqModes.empty()) {
+    try {
+      const auto& aqMode =
+          util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
+      int ret = 0;
+      if (codecContext->codec->name == "libx265") {
+        const std::string param = "aq-mode=" + std::string(aqMode);
+        ret = av_opt_set(codecContext->priv_data, "x265-params", param.c_str(), 0);
+      } else {
+        ret = av_opt_set(codecContext->priv_data, "aq-mode", aqMode.data(), 0);
+      }
+      if (ret < 0) {
+        LogWithContext(logLevelError, "Failed to set aq-mode: {}", avMakeErrorString(ret));
+      }
+    } catch (const std::out_of_range& err) {
+      LogWithContext(logLevelError, "Read aq-mode failed: {}", err.what());
+    }
+  }
 }
 
 StatusCode SwBackend::sendFrame(UniqueAVCodecContext& codecContext, AVFrame* frame, int64_t pts) {

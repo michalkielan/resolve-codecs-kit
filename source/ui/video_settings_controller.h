@@ -27,6 +27,7 @@ class UIVideoSettingsController {
   bool getSpatialAq() const noexcept;
   bool getTemporalAq() const noexcept;
   int32_t getMultipass() const noexcept;
+  int32_t getAqMode() const noexcept;
   int32_t getLookahead() const noexcept;
   int32_t getKeyframeInterval() const noexcept;
 
@@ -41,6 +42,7 @@ class UIVideoSettingsController {
   bool spatialAq_{};
   bool temporalAq_{};
   int32_t multipass_{};
+  int32_t aqMode_{};
   int32_t lookahead_{};
   int32_t keyframeMode_{};
   int32_t keyframeInterval_{};
@@ -52,6 +54,7 @@ class UIVideoSettingsController {
   std::string spatialAqId_;
   std::string temporalAqId_;
   std::string multipassId_;
+  std::string aqModeId_;
   std::string lookaheadId_;
   std::string keyframeModeId_;
   std::string keyframeIntervalId_;

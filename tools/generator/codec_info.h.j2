@@ -33,6 +33,18 @@ constexpr const std::array<const std::string_view, {{ enc.extra.multipass_modes 
 };
 {% endif %}
 {% endif %}
+{% if enc.type == "video" and enc.extra.aq_modes is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.aq_modes | length }}> k{{ enc.name }}AqModes = {
+    {% for mode in enc.extra.aq_modes %}"{{ mode }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% if enc.extra.aq_mode_labels is defined %}
+
+constexpr const std::array<const std::string_view, {{ enc.extra.aq_modes | length }}> k{{ enc.name }}AqModeLabels = {
+    {% for mode in enc.extra.aq_modes %}"{{ enc.extra.aq_mode_labels.get(mode, enc.extra.aq_mode_labels.get(mode | string, mode)) }}"{% if not loop.last %}, {% endif %}{% endfor %}
+};
+{% endif %}
+{% endif %}
 
 } // namespace
 
@@ -86,6 +98,13 @@ constexpr const EncoderInfo k{{ enc.name }} = {
         .multipassLabels = k{{ enc.name }}MultipassLabels,
 {% endif %}
         .defaultMultipass = {{ enc.extra.default_multipass }},
+{% endif %}
+{% if enc.extra.aq_modes is defined %}
+        .aqModes = k{{ enc.name }}AqModes,
+{% if enc.extra.aq_mode_labels is defined %}
+        .aqModeLabels = k{{ enc.name }}AqModeLabels,
+{% endif %}
+        .defaultAqMode = {{ enc.extra.default_aq_mode }},
 {% endif %}
 {% if enc.extra.lookahead_range is defined %}
         .lookaheadRange = {{ enc.extra.lookahead_range | format_range }},

@@ -120,6 +120,12 @@ struct VideoEncoderExtra {
   std::span<const std::string_view> multipassLabels{};
   /// Index of the default multipass mode.
   int defaultMultipass{};
+  /// AQ modes supported by this encoder.
+  std::span<const std::string_view> aqModes{};
+  /// Optional display labels aligned with the AQ modes.
+  std::span<const std::string_view> aqModeLabels{};
+  /// Index of the default AQ mode.
+  int defaultAqMode{};
   /// Lookahead frame range.
   ValueRange<uint8_t> lookaheadRange{};
   /// Keyframe interval range in frames.

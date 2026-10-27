@@ -12,6 +12,12 @@ constexpr const std::array<std::string_view, 4> kLibX264InfoSupportedContainers 
 constexpr const std::array<const std::string_view, 9> kLibX264InfoPresets = {
 "ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"};
 
+constexpr const std::array<const std::string_view, 4> kLibX264InfoAqModes = {
+"0", "1", "2", "3"};
+
+constexpr const std::array<const std::string_view, 4> kLibX264InfoAqModeLabels = {
+"Disabled", "Variance AQ", "Auto-variance AQ", "Auto-variance AQ (dark scenes)"};
+
 } // namespace
 
 namespace rck::encoders {
@@ -33,6 +39,9 @@ constexpr const EncoderInfo kLibX264Info = {
         .presets = kLibX264InfoPresets,
         .defaultPreset = 5,
         .bitDepth = 8,
+        .aqModes = kLibX264InfoAqModes,
+        .aqModeLabels = kLibX264InfoAqModeLabels,
+        .defaultAqMode = 1,
     }
 };
 

@@ -102,6 +102,13 @@ encoders:
       presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"]
       default_preset: 5
       bit_depth: 8
+      aq_modes: ["0", "1", "2", "3"]
+      aq_mode_labels:
+        "0": "Disabled"
+        "1": "Variance AQ"
+        "2": "Auto-variance AQ"
+        "3": "Auto-variance AQ (dark scenes)"
+      default_aq_mode: 1
 
   - name: LibX265Info
     type: video
@@ -120,6 +127,14 @@ encoders:
       presets: ["ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow", "placebo"]
       default_preset: 5
       bit_depth: 8
+      aq_modes: ["0", "1", "2", "3", "4"]
+      aq_mode_labels:
+        "0": "Disabled"
+        "1": "Variance AQ"
+        "2": "Auto-variance AQ"
+        "3": "Auto-variance AQ (dark scenes)"
+        "4": "Auto-variance AQ (edge directed)"
+      default_aq_mode: 1
 
   - name: H264VaapiInfo
     type: video
