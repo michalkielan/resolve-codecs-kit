@@ -33,7 +33,7 @@ class VideoEncoder : public IPluginCodecRef {
   static StatusCode registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo);
 
   /// @copydoc AudioEncoder::getEncoderSettings
-  static StatusCode getEncoderSettings(HostPropertyCollectionRef* values,
+  static StatusCode getEncoderSettings(HostPropertyCollectionRef* properties,
                                        HostListRef* settingsList,
                                        const EncoderInfo& encoderInfo);
 
