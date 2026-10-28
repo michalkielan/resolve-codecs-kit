@@ -122,9 +122,10 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     }
   }
 
-  const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
+  const std::string encoderName = std::string(encoderInfo_.encoderName);
+  const AVCodec* codec = avcodec_find_encoder_by_name(encoderName.c_str());
   if (codec == nullptr) {
-    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName.data());
+    LogWithContext(logLevelError, "Encoder '{}' not found", encoderName);
     return StatusCode::errFail;
   }
   codecContext_.reset(avcodec_alloc_context3(codec));
@@ -152,8 +153,8 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   }
   const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
   if (ret < 0) {
-    LogWithContext(logLevelError, "Could not open '{}' encoder, return code: {}",
-                   encoderInfo_.encoderName.data(), avMakeErrorString(ret));
+    LogWithContext(logLevelError, "Could not open '{}' encoder, return code: {}", encoderName,
+                   avMakeErrorString(ret));
     return StatusCode::errFail;
   }
   packet_.reset(av_packet_alloc());
@@ -161,8 +162,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   LogWithContext(logLevelInfo,
                  "Encoder {}, Init Bit Depth: {}, isFloat: {}, Sampling Rate: {}, Num Channels: "
                  "{}, Track Index: {}",
-                 encoderInfo_.encoderName.data(), outputBitDepth, isFloat, samplingRate,
-                 numChannels, trackIdx);
+                 encoderName, outputBitDepth, isFloat, samplingRate, numChannels, trackIdx);
   outputBitDepth_ = outputBitDepth;
   pcmFrameBuffer_.init({.numChannels = numChannels, .frameSize = codecContext_->frame_size});
   return StatusCode::errNone;
