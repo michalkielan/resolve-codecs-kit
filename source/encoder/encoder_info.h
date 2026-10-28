@@ -13,11 +13,11 @@
 namespace rck {
 
 /// Type of audio sample format.
-enum class AudioSampleFormat {
+enum class AudioSampleFormat : uint8_t {
   /// Planar format.
   FloatPlanar,
   /// Interleaved format.
-  Int16Interleaved
+  Int16Interleaved,
 };
 
 /// Type of pixel format.
