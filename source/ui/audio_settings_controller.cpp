@@ -35,7 +35,7 @@ void UIAudioSettingsController::load(IPropertyProvider* properties) {
 }
 
 StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
-  HostUIConfigEntryRef bitrateItem{makeConfigEntryName(kBitrateEntryName).c_str()};
+  HostUIConfigEntryRef bitrateItem{makeConfigEntryName(kBitrateEntryName)};
   bitrateItem.MakeSlider("Bit Rate", "kbps", bitrateKbps_, /*MinVal=*/64, /*MaxVal=*/512,
                          /*DefVal=*/kDefaultBitrateKbps, /*Step=*/32);
   bitrateItem.SetTriggersUpdate(true);
@@ -45,7 +45,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
   }
 
   if (encoderInfo_.audioInfo().supportedAfterBurner) {
-    HostUIConfigEntryRef afterburnerItem{makeConfigEntryName(kAfterburnerEntryName).c_str()};
+    HostUIConfigEntryRef afterburnerItem{makeConfigEntryName(kAfterburnerEntryName)};
     afterburnerItem.MakeCheckBox("", "Afterburner", afterburner_);
     afterburnerItem.SetTriggersUpdate(true);
     if (!afterburnerItem.IsSuccess() || !settingsList->Append(&afterburnerItem)) {
@@ -55,7 +55,7 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
   }
 
   if (encoderInfo_.audioInfo().supportedDithering) {
-    HostUIConfigEntryRef ditheringItem{makeConfigEntryName(kDitheringEntryName).c_str()};
+    HostUIConfigEntryRef ditheringItem{makeConfigEntryName(kDitheringEntryName)};
     ditheringItem.MakeCheckBox("", "Dithering", dithering_);
     ditheringItem.SetTriggersUpdate(false);
     if (!ditheringItem.IsSuccess() || !settingsList->Append(&ditheringItem)) {
