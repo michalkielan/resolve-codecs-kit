@@ -7,14 +7,14 @@
 
 namespace rck {
 
-static constexpr const float kInt16Scale{32767.0f};
-static constexpr const float kInt16MaxLevels{65536.0f};
+static constexpr const float kInt16Scale{32767.0F};
+static constexpr const float kInt16MaxLevels{65536.0F};
 
 static float dither() {
   static thread_local std::mt19937 rng(std::random_device{}());
-  static thread_local std::uniform_real_distribution<float> dist{-1.0f, 1.0f};
+  static thread_local std::uniform_real_distribution<float> dist{-1.0F, 1.0F};
 
-  return (dist(rng) + dist(rng)) * (1.0f / kInt16MaxLevels);
+  return (dist(rng) + dist(rng)) * (1.0F / kInt16MaxLevels);
 }
 
 void PcmFrameBuffer::init(PcmFrameBufferConfig bufferConfig) {
@@ -23,7 +23,7 @@ void PcmFrameBuffer::init(PcmFrameBufferConfig bufferConfig) {
   data_.clear();
   data_.resize(numChannels_);
   for (size_t ch = 0; ch < numChannels_; ++ch) {
-    data_[ch].resize(frameSize_, 0.0f);
+    data_[ch].resize(frameSize_, 0.0F);
   }
   fill_ = 0;
 }
@@ -70,8 +70,8 @@ void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcep
 
   for (int i = 0; i < frameSize_; ++i) {
     for (int ch = 0; ch < numChannels_; ++ch) {
-      const float sample{std::clamp(applyDither(data_[ch][i]), -1.0f, 1.0f)};
-      dst[i * numChannels_ + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
+      const float sample{std::clamp(applyDither(data_[ch][i]), -1.0F, 1.0F)};
+      dst[(i * numChannels_) + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
 }
@@ -82,7 +82,7 @@ void PcmFrameBuffer::padAndFlush() noexcept {
   }
   for (size_t ch = 0; ch < numChannels_; ++ch) {
     for (size_t i = fill_; i < frameSize_; ++i) {
-      data_[ch][i] = 0.0f;
+      data_[ch][i] = 0.0F;
     }
   }
 }
