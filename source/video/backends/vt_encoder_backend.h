@@ -7,7 +7,8 @@ namespace rck {
 
 class VtBackend : public VideoEncoderBackend {
  public:
-  IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext, util::FrameSize frameSize;
+  IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
+                            util::FrameSize frameSize,
                             AVPixelFormat pixelFormat) override;
 
   void applyOptions(UniqueAVCodecContext& codecContext,
