@@ -21,7 +21,7 @@ enum class AudioSampleFormat : uint8_t {
 };
 
 /// Type of pixel format.
-enum class PixelFormat {
+enum class PixelFormat : uint8_t {
   /// Planar YUV 4:2:0.
   Yuv420P,
   /// Semi-planar YUV 4:2:0 (Y + interleaved UV).
@@ -35,11 +35,11 @@ enum class PixelFormat {
 };
 
 /// Type of video encoder codec.
-enum class VidoeEncoderCodecType {
+enum class VidoeEncoderCodecType : uint8_t {
   /// LibX264 H.264 encoder.
   X264,
   /// Unknown or unsupported codec.
-  Unknown
+  Unknown,
 };
 
 /// FourCC code for AVC (H.264) video stream ('avc1').
@@ -56,7 +56,7 @@ constexpr const uint32_t kAv01FourCc{'av01'};
 /// - CQP: Constant quantizer (fixed quality, variable bitrate)
 /// - CRF: Perceptual quality target
 /// - VBR: Variable bitrate target
-enum class QualityMode : int32_t {
+enum class QualityMode : uint8_t {
   /// Constant quantizer
   CQP = 1 << 0,
   /// Constant rate factor
@@ -66,7 +66,7 @@ enum class QualityMode : int32_t {
 };
 
 /// Hardware acceleration backend used for encoding.
-enum class HardwareAcceleration {
+enum class HardwareAcceleration : uint8_t {
   /// Software encoding, no hardware acceleration
   None,
   /// NVENC hardware acceleration (Nvidia)
@@ -200,9 +200,9 @@ struct EncoderInfo {
   }
 };
 
-/// Returns in32_t from QualityMode enum.
-constexpr inline int32_t asInt(const QualityMode mode) noexcept {
-  return static_cast<int32_t>(mode);
+/// Returns uint8_t from QualityMode enum.
+constexpr inline uint8_t asInt(const QualityMode mode) noexcept {
+  return static_cast<uint8_t>(mode);
 }
 
 /// Returns string_view from QualityMode enum.
