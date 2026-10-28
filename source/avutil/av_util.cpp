@@ -13,14 +13,18 @@ extern "C" {
 
 #include "logger/logger.h"
 
+namespace {
+constexpr const std::size_t kLogMessageBufferSize{2048};
+}
+
 namespace rck {
 
 static void ffmpegLogCallback(void* context, int level, const char* format, va_list args) {
-  std::array<char, 2048> message{};
+  std::array<char, kLogMessageBufferSize> message{};
   int printPrefix = 1;
   av_log_format_line2(context, level, format, args, message.data(), message.size(), &printPrefix);
 
-  if (const auto end = std::strpbrk(message.data(), "\r\n"); end != nullptr) {
+  if (auto* const end = std::strpbrk(message.data(), "\r\n"); end != nullptr) {
     *end = '\0';
   }
   if (message[0] == '\0') {
@@ -70,7 +74,7 @@ void AVPacketDeleter::operator()(AVPacket* packet) const noexcept {
 std::string avMakeErrorString(int err) {
   std::array<char, AV_ERROR_MAX_STRING_SIZE> buf{};
   av_make_error_string(buf.data(), buf.size(), err);
-  return std::string(buf.data());
+  return std::string{buf.data()};
 }
 
 void setAvLogLevel() {
@@ -86,9 +90,9 @@ void setAvLogLevel() {
       {"3", AV_LOG_INFO},  {"4", AV_LOG_VERBOSE}, {"5", AV_LOG_DEBUG},
   };
 
-  const auto it = levels.find(level);
-  if (it != levels.end()) {
-    av_log_set_level(it->second);
+  const auto levelIt = levels.find(level);
+  if (levelIt != levels.end()) {
+    av_log_set_level(levelIt->second);
   }
 }
 

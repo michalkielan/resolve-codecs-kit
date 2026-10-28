@@ -12,7 +12,7 @@ namespace rck {
 
 /// @brief Custom deleter for AVBufferRef used with smart pointers.
 struct AVBufferRefDeleter {
-  void operator()(AVBufferRef* codecContext) const noexcept;
+  void operator()(AVBufferRef* bufferRef) const noexcept;
 };
 
 /// @brief Custom deleter for AVCodecContext used with smart pointers.
