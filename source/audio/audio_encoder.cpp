@@ -310,7 +310,7 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
 
 void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
   outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*p_NumValues=*/1);
-  const uint32_t sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
+  const auto sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
   outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*p_NumValues=*/1);
   const uint32_t numChannels = codecContext_->ch_layout.nb_channels;
   outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*p_NumValues=*/1);
