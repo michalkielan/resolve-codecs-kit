@@ -29,7 +29,7 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
     try {
       const auto& aqMode = util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
       int ret = 0;
-      if (codecContext->codec->name == "libx265") {
+      if (std::string(codecContext->codec->name) == "libx265") {
         const std::string param = "aq-mode=" + std::string(aqMode);
         ret = av_opt_set(codecContext->priv_data, "x265-params", param.c_str(), 0);
       } else {
