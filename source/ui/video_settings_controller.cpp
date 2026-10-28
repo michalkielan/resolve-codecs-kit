@@ -1,6 +1,7 @@
 #include "video_settings_controller.h"
 
 #include "IOPluginDefs.h"
+#include "common/constants.h"
 #include "logger/logger.h"
 
 #include <algorithm>
@@ -312,8 +313,8 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
     {
       HostUIConfigEntryRef item{keyframeIntervalId_};
       const auto& range = videoInfo.keyframeIntervalRange;
-      item.MakeSlider("Keyframe interval", "frames", keyframeInterval_,
-                      range.min, range.max, range.defaultValue.value_or(range.min));
+      item.MakeSlider("Keyframe interval", "frames", keyframeInterval_, range.min, range.max,
+                      range.defaultValue.value_or(range.min));
       item.SetTriggersUpdate(true);
       item.SetDisabled(keyframeMode_ == 0);
       if (!item.IsSuccess() || !settingsList->Append(&item)) {
@@ -335,7 +336,7 @@ int32_t UIVideoSettingsController::getQP() const noexcept {
 }
 
 int32_t UIVideoSettingsController::getBitRate() const noexcept {
-  return bitRate_ * 1000;
+  return bitRate_ * kBitsPerKilobit;
 }
 
 int32_t UIVideoSettingsController::getPreset() const noexcept {

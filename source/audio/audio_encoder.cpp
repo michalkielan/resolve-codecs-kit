@@ -113,7 +113,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   bool enableAfterburner = false;
   bool enableDithering = false;
   if (uiSettingsController_) {
-    bitRateBps = uiSettingsController_->getBitrateKbps() * 1000;
+    bitRateBps = uiSettingsController_->getBitrateKbps() * kBitsPerKilobit;
     if (audioInfo.supportedAfterBurner) {
       enableAfterburner = uiSettingsController_->getAfterburner();
     }
@@ -181,7 +181,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
   const auto bitrateKbpsSetting = uiSettingsController_->getBitrateKbps();
   if (bitrateKbpsSetting > 0) {
-    const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * 1000;
+    const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * kBitsPerKilobit;
     const StatusCode ret =
         hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*p_NumValues=*/1);
     if (ret != StatusCode::errNone) {
