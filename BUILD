@@ -188,8 +188,8 @@ cc_binary(
 cc_library(
     name = "mock_host_api",
     testonly = True,
-    srcs = ["source/test_util/mock_host_api.cpp"],
-    hdrs = ["source/test_util/mock_host_api.h"],
+    srcs = ["source/tests_util/mock_host_api.cpp"],
+    hdrs = ["source/tests_util/mock_host_api.h"],
     includes = ["source"],
     deps = [
         "//source/wrapper",
