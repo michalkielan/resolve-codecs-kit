@@ -24,7 +24,7 @@ extern "C" {
 namespace rck {
 
 static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
-static constexpr const float kInt16Max{32768.0f};
+static constexpr const float kInt16Max{32768.0F};
 static constexpr const uint32_t kSampleRate44100Hz = 44100;
 static constexpr const uint32_t kSampleRate48000Hz = 48000;
 
@@ -106,7 +106,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   properties->GetUINT32(pIOPropSamplingRate, samplingRate);
   uint32_t numChannels = 0;
   properties->GetUINT32(pIOPropNumChannels, numChannels);
-  uint32_t trackIdx = 0xFFFFFFFF;
+  uint32_t trackIdx = std::numeric_limits<uint32_t>::max();
   properties->GetUINT32(pIOPropTrackIdx, trackIdx);
   const auto& audioInfo = encoderInfo_.audioInfo();
   int bitRateBps = audioInfo.defaultBitRateBps;
@@ -197,7 +197,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   hostBuffer->GetUINT32(pIOPropSamplingRate, samplingRate);
   uint32_t numChannels = 0;
   hostBuffer->GetUINT32(pIOPropNumChannels, numChannels);
-  uint32_t trackIdx = 0xFFFFFFFF;
+  uint32_t trackIdx = std::numeric_limits<uint32_t>::max();
   hostBuffer->GetUINT32(pIOPropTrackIdx, trackIdx);
   LogWithContext(logLevelInfo,
                  "DoOpen params: bitDepth={}, isFloat={}, samplingRate={}, "
@@ -238,7 +238,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
     const uint32_t bytesPerSample = (inputBitDepth == 16) ? 2 : 3;
     const size_t totalSamples = bufSize / (numChannels * bytesPerSample);
-    std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0f));
+    std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0F));
     if (inputBitDepth == 16) {
       auto* src = reinterpret_cast<int16_t*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
