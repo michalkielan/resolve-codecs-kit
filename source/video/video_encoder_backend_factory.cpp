@@ -76,7 +76,7 @@ std::unique_ptr<VideoEncoderBackend> VideoEncoderBackendFactory::create(
 
   std::string errorMessage{"Unsupported HardwareAcceleration value"};
   LogWithContext(logLevelError, "{}'", errorMessage);
-  throw std::runtime_error(std::move(errorMessage));
+  throw std::runtime_error(errorMessage);
 }
 
 } // namespace rck
