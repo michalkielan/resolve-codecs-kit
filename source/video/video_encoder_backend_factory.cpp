@@ -44,20 +44,26 @@ struct VideoEncoderBackendMapping {
 /// depending on platform support.
 static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
 #ifdef VAAPI_SUPPORTED
-    {HardwareAcceleration::Vaapi,
-     +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VaapiBackend>(); }},
+    {.hwAcceleration = HardwareAcceleration::Vaapi,
+     .creator = +[]() -> std::unique_ptr<VideoEncoderBackend> {
+       return std::make_unique<VaapiBackend>();
+     }},
 #endif // VAAPI_SUPPORTED
 #ifdef VIDEO_TOOLBOX_SUPPORTED
-    {HardwareAcceleration::VideoToolbox,
-     +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VtBackend>(); }},
+    {.hwAcceleration = HardwareAcceleration::VideoToolbox,
+     .creator =
+         +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<VtBackend>(); }},
 #endif // VIDEO_TOOLBOX_SUPPORTED
 #ifdef NVENC_SUPPORTED
-    {HardwareAcceleration::Nvenc,
-     +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<NvencBackend>(); }},
+    {.hwAcceleration = HardwareAcceleration::Nvenc,
+     .creator = +[]() -> std::unique_ptr<VideoEncoderBackend> {
+       return std::make_unique<NvencBackend>();
+     }},
 #endif // NVENC_SUPPORTED
 
-    {HardwareAcceleration::None,
-     +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<SwBackend>(); }},
+    {.hwAcceleration = HardwareAcceleration::None,
+     .creator =
+         +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<SwBackend>(); }},
 };
 
 std::unique_ptr<VideoEncoderBackend> VideoEncoderBackendFactory::create(
