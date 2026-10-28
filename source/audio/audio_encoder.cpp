@@ -21,12 +21,16 @@ extern "C" {
 #include <bit>
 #include <cstring>
 
-namespace rck {
+namespace {
+constexpr const float k24BitMax{static_cast<float>(1 << 23)};
+constexpr const float kInt16Max{32768.0F};
+constexpr const uint32_t kSampleRate44100Hz{44100};
+constexpr const uint32_t kSampleRate48000Hz{48000};
+constexpr const uint32_t kBitDepth16{16};
+constexpr const uint32_t kBitDepth24{24};
+} // namespace
 
-static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
-static constexpr const float kInt16Max{32768.0F};
-static constexpr const uint32_t kSampleRate44100Hz = 44100;
-static constexpr const uint32_t kSampleRate48000Hz = 48000;
+namespace rck {
 
 StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo{};
@@ -59,7 +63,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   //
   // To enable float32 input: set pIOPropIsFloat=1 and include 32 in bitDepths.
   // Note: float32 is the only supported float option (no float64).
-  const std::vector<uint32_t> bitDepths({16, 24});
+  const std::vector<uint32_t> bitDepths({kBitDepth16, kBitDepth24});
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, bitDepths.data(),
                         static_cast<int>(bitDepths.size()));
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, bitDepths.data(),
@@ -98,10 +102,11 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
   uint32_t outputBitDepth = 0;
   properties->GetUINT32(pIOPropBitDepth, outputBitDepth);
-  if (outputBitDepth != 16 && outputBitDepth != 24) {
+  if (outputBitDepth != kBitDepth16 && outputBitDepth != kBitDepth24) {
     LogWithContext(logLevelError, "Only 16-bit or 24-bit PCM is supported, got {}", outputBitDepth);
     return StatusCode::errFail;
   }
+
   uint8_t isFloat = 0;
   properties->GetUINT8(pIOPropIsFloat, isFloat);
   uint32_t samplingRate = 0;
@@ -130,11 +135,13 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     LogWithContext(logLevelError, "Encoder '{}' not found", encoderName);
     return StatusCode::errFail;
   }
+
   codecContext_.reset(avcodec_alloc_context3(codec));
   if (codecContext_ == nullptr) {
     LogWithContext(logLevelError, "Could not allocate AVCodecContext");
     return StatusCode::errFail;
   }
+
   codecContext_->bit_rate = bitRateBps;
   switch (audioInfo.sampleFormat) {
   case AudioSampleFormat::FloatPlanar:
@@ -147,6 +154,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     LogWithContext(logLevelError, "Sample format unknown");
     return StatusCode::errFail;
   }
+
   codecContext_->sample_rate = static_cast<int>(samplingRate);
   av_channel_layout_default(&codecContext_->ch_layout, static_cast<int>(numChannels));
   codecContext_->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
@@ -159,6 +167,7 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
                    avMakeErrorString(ret));
     return StatusCode::errFail;
   }
+
   packet_.reset(av_packet_alloc());
   pts_ = 0;
   LogWithContext(logLevelInfo,
@@ -224,11 +233,12 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
   if (codecContext_ == nullptr) {
     return StatusCode::errFail;
   }
+
   uint32_t inputBitDepth = 0;
   if (hostBuffer != nullptr && !hostBuffer->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
     inputBitDepth = outputBitDepth_;
   }
-  if (inputBitDepth != 16 && inputBitDepth != 24) {
+  if (inputBitDepth != kBitDepth16 && inputBitDepth != kBitDepth24) {
     inputBitDepth = outputBitDepth_;
   }
   if (hostBuffer != nullptr) {
@@ -239,17 +249,17 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       return StatusCode::errNone;
     }
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
-    const uint32_t bytesPerSample = (inputBitDepth == 16) ? 2 : 3;
+    const uint32_t bytesPerSample = (inputBitDepth == kBitDepth16) ? 2 : 3;
     const size_t totalSamples = bufSize / (numChannels * bytesPerSample);
     std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0F));
-    if (inputBitDepth == 16) {
+    if (inputBitDepth == kBitDepth16) {
       auto* src = reinterpret_cast<int16_t*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
           planarPCM[ch][i] = static_cast<float>(src[(i * numChannels) + ch]) / kInt16Max;
         }
       }
-    } else if (inputBitDepth == 24) {
+    } else if (inputBitDepth == kBitDepth24) {
       auto* src = reinterpret_cast<unsigned char*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
@@ -274,6 +284,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
         if (ret != StatusCode::errNone) {
           return ret;
         }
+
         pcmFrameBuffer_.reset();
       }
       sampleIdx += chunk;
@@ -285,12 +296,14 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       if (ret != StatusCode::errNone) {
         return ret;
       }
+
       pcmFrameBuffer_.reset();
     }
     const int ret = avcodec_send_frame(codecContext_.get(), nullptr);
     if (ret < 0 && ret != AVERROR_EOF) {
       return StatusCode::errFail;
     }
+
     while (drainEncoder() >= 0) {
     }
   }
@@ -306,6 +319,7 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
     LogWithContext(logLevelError, "Failed to send frame, error: {}", avMakeErrorString(ret));
     return StatusCode::errFail;
   }
+
   while (drainEncoder() >= 0) {
   }
   return StatusCode::errNone;
@@ -330,10 +344,12 @@ int AudioEncoder::drainEncoder() {
   if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) {
     return ret;
   }
+
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to receive packet, error: {}", avMakeErrorString(ret));
     return ret;
   }
+
   HostBufferRef outBuf{};
   outBuf.Resize(packet_->size);
   char* outData = nullptr;
