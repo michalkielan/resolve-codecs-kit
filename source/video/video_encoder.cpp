@@ -177,9 +177,10 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   frameRateDen_ = commonProps_.GetFrameRateDen();
   pixelFormat_ = toAvPixelFormat(encoderInfo_.videoInfo().pixelFormat);
 
-  const AVCodec* codec = avcodec_find_encoder_by_name(encoderInfo_.encoderName.data());
+  const std::string encoderName = std::string(encoderInfo_.encoderName);
+  const AVCodec* codec = avcodec_find_encoder_by_name(encoderName.c_str());
   if (codec == nullptr) {
-    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo_.encoderName);
+    LogWithContext(logLevelError, "Encoder '{}' not found", encoderName);
     return StatusCode::errNoCodec;
   }
 
@@ -212,8 +213,8 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
     return StatusCode::errAlloc;
   }
   LogWithContext(logLevelInfo,
-                 "Encoder {}, Width: {}, Height: {}, FrameRateDen: {}, FrameRateNum: ",
-                 encoderInfo_.encoderName.data(), width_, height_, frameRateDen_, frameRateNum_);
+                 "Encoder {}, Width: {}, Height: {}, FrameRateDen: {}, FrameRateNum: ", encoderName,
+                 width_, height_, frameRateDen_, frameRateNum_);
 
   frame_.reset(av_frame_alloc());
   if (frame_ == nullptr) {
