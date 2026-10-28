@@ -40,12 +40,9 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 }
 
 /// @brief Software encoders available on all platforms.
-static constexpr std::array kSoftwareEncoders = {
-    &rck::encoders::kOpusInfo,
-    &rck::encoders::kAacInfo,
-    &rck::encoders::kFdkAacInfo,
-    &rck::encoders::kLibX264Info,
-    &rck::encoders::kLibX265Info,
+constexpr std::array kSoftwareEncoders = {
+    &rck::encoders::kOpusInfo,    &rck::encoders::kAacInfo,     &rck::encoders::kFdkAacInfo,
+    &rck::encoders::kLibX264Info, &rck::encoders::kLibX265Info,
 };
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
@@ -55,7 +52,7 @@ static constexpr std::array kPlatformEncoders = {
     &rck::encoders::kHevcVideoToolboxInfo,
 };
 #elif defined(__linux__) && (defined(__x86_64__) || defined(_M_X64))
-static constexpr std::array kPlatformEncoders = {
+constexpr std::array kPlatformEncoders = {
     &rck::encoders::kH264NvencInfo,      &rck::encoders::kH264VaapiInfo,
     &rck::encoders::kH265NvencInfo10Bit, &rck::encoders::kH265NvencInfo8Bit,
     &rck::encoders::kHevcVaapiInfo,
