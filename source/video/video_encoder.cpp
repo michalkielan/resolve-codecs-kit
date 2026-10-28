@@ -88,13 +88,13 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
 
   LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
   codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
-                        encoderInfo.uuid.size());
+                        static_cast<int>(encoderInfo.uuid.size()));
 
   codecInfo.SetProperty(pIOPropGroup, propTypeString, encoderInfo.codecGroup.data(),
-                        encoderInfo.codecGroup.size());
+                        static_cast<int>(encoderInfo.codecGroup.size()));
 
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
-                        encoderInfo.codecName.size());
+                        static_cast<int>(encoderInfo.codecName.size()));
 
   codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, 1);
 
@@ -333,7 +333,8 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     return StatusCode::errNoParam;
   }
 
-  const int requiredBufSize = av_image_get_buffer_size(pixelFormat_, width, height, /*align=*/1);
+  const int requiredBufSize = av_image_get_buffer_size(pixelFormat_, static_cast<int>(width),
+                                                       static_cast<int>(height), /*align=*/1);
   if (bufSize < requiredBufSize) {
     LogWithContext(logLevelError, "Failed for required buffer size");
     return StatusCode::errFail;

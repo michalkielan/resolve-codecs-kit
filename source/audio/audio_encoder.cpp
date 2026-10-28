@@ -37,10 +37,10 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
 
   codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
-                        encoderInfo.uuid.size());
+                        static_cast<int>(encoderInfo.uuid.size()));
 
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
-                        encoderInfo.codecName.size());
+                        static_cast<int>(encoderInfo.codecName.size()));
 
   const uint32_t fourCC = encoderInfo.fourCC;
   codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &fourCC, 1);
@@ -60,17 +60,19 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   // To enable float32 input: set pIOPropIsFloat=1 and include 32 in bitDepths.
   // Note: float32 is the only supported float option (no float64).
   const std::vector<uint32_t> bitDepths({16, 24});
-  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, bitDepths.data(), bitDepths.size());
-  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, bitDepths.data(), bitDepths.size());
+  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, bitDepths.data(),
+                        static_cast<int>(bitDepths.size()));
+  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, bitDepths.data(),
+                        static_cast<int>(bitDepths.size()));
 
   std::vector<uint32_t> samplingRates({kSampleRate44100Hz, kSampleRate48000Hz});
   codecInfo.SetProperty(pIOPropSamplingRate, propTypeUInt32, samplingRates.data(),
-                        samplingRates.size());
+                        static_cast<int>(samplingRates.size()));
 
   const std::string supportedContainers =
       makeSupportedContainersString(encoderInfo.supportedContainers);
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
-                        supportedContainers.size());
+                        static_cast<int>(supportedContainers.size()));
 
   if (!codecList->Append(&codecInfo)) {
     return StatusCode::errFail;
@@ -145,8 +147,8 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
     LogWithContext(logLevelError, "Sample format unknown");
     return StatusCode::errFail;
   }
-  codecContext_->sample_rate = samplingRate;
-  av_channel_layout_default(&codecContext_->ch_layout, numChannels);
+  codecContext_->sample_rate = static_cast<int>(samplingRate);
+  av_channel_layout_default(&codecContext_->ch_layout, static_cast<int>(numChannels));
   codecContext_->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
   if (enableAfterburner) {
     av_opt_set_int(codecContext_.get(), "afterburner", 1, AV_OPT_SEARCH_CHILDREN);
@@ -209,7 +211,8 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
       codecContext_->extradata_size > 0) {
     const std::vector<uint8_t> cookie(codecContext_->extradata,
                                       codecContext_->extradata + codecContext_->extradata_size);
-    hostBuffer->SetProperty(pIOPropMagicCookie, propTypeUInt8, cookie.data(), cookie.size());
+    hostBuffer->SetProperty(pIOPropMagicCookie, propTypeUInt8, cookie.data(),
+                            static_cast<int>(cookie.size()));
     uint32_t fourCC = 0;
     hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
   }
@@ -243,24 +246,24 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       auto* src = reinterpret_cast<int16_t*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
-          planarPCM[ch][i] = src[i * numChannels + ch] / kInt16Max;
+          planarPCM[ch][i] = static_cast<float>(src[(i * numChannels) + ch]) / kInt16Max;
         }
       }
     } else if (inputBitDepth == 24) {
       auto* src = reinterpret_cast<unsigned char*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
-          int idx = (i * numChannels + ch) * 3;
+          const int idx = static_cast<int>((i * numChannels) + ch) * 3;
           int32_t sample = (src[idx + 2] << 24) | (src[idx + 1] << 16) | (src[idx] << 8);
           sample >>= 8;
-          planarPCM[ch][i] = sample / k24BitMax;
+          planarPCM[ch][i] = static_cast<float>(sample) / k24BitMax;
         }
       }
     }
     size_t sampleIdx = 0;
     while (sampleIdx < totalSamples) {
-      const int chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
-                                 totalSamples - sampleIdx);
+      const size_t chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
+                                    totalSamples - sampleIdx);
       std::vector<const float*> chunkPtrs(numChannels);
       for (int ch = 0; ch < numChannels; ++ch) {
         chunkPtrs[ch] = &planarPCM[ch][sampleIdx];
