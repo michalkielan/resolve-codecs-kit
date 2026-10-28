@@ -201,12 +201,12 @@ struct EncoderInfo {
 };
 
 /// Returns uint8_t from QualityMode enum.
-constexpr inline uint8_t asInt(const QualityMode mode) noexcept {
+constexpr uint8_t asInt(const QualityMode mode) noexcept {
   return static_cast<uint8_t>(mode);
 }
 
 /// Returns string_view from QualityMode enum.
-constexpr inline std::string_view asString(QualityMode mode) noexcept {
+constexpr std::string_view asString(QualityMode mode) noexcept {
   switch (mode) {
   case QualityMode::CQP:
     return "CQP";
