@@ -13,6 +13,9 @@ static constexpr const std::string_view kDitheringEntryName{"dithering"};
 static constexpr const int32_t kDefaultBitrateKbps{128};
 static constexpr const bool kDefaultAfterburner{true};
 static constexpr const bool kDefaultDithering{false};
+static constexpr const int kBitrateSliderMinValue = 64;
+static constexpr const int kBitrateSliderMaxValue = 512;
+static constexpr const int kBitrateSliderStep = 32;
 
 UIAudioSettingsController::UIAudioSettingsController(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo},
@@ -36,8 +39,8 @@ void UIAudioSettingsController::load(IPropertyProvider* properties) {
 
 StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
   HostUIConfigEntryRef bitrateItem{makeConfigEntryName(kBitrateEntryName)};
-  bitrateItem.MakeSlider("Bit Rate", "kbps", bitrateKbps_, /*MinVal=*/64, /*MaxVal=*/512,
-                         /*DefVal=*/kDefaultBitrateKbps, /*Step=*/32);
+  bitrateItem.MakeSlider("Bit Rate", "kbps", bitrateKbps_, kBitrateSliderMinValue,
+                         kBitrateSliderMaxValue, kDefaultBitrateKbps, kBitrateSliderStep);
   bitrateItem.SetTriggersUpdate(true);
   if (!bitrateItem.IsSuccess() || !settingsList->Append(&bitrateItem)) {
     LogWithContext(logLevelError, "Failed to populate bitrate slider UI entry");
