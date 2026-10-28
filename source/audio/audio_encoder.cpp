@@ -240,14 +240,14 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     const size_t totalSamples = bufSize / (numChannels * bytesPerSample);
     std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0f));
     if (inputBitDepth == 16) {
-      auto src = reinterpret_cast<int16_t*>(pBuf);
+      auto* src = reinterpret_cast<int16_t*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
           planarPCM[ch][i] = src[i * numChannels + ch] / kInt16Max;
         }
       }
     } else if (inputBitDepth == 24) {
-      auto src = reinterpret_cast<unsigned char*>(pBuf);
+      auto* src = reinterpret_cast<unsigned char*>(pBuf);
       for (int i = 0; i < totalSamples; ++i) {
         for (int ch = 0; ch < numChannels; ++ch) {
           int idx = (i * numChannels + ch) * 3;
@@ -349,11 +349,11 @@ int AudioEncoder::drainEncoder() {
 void AudioEncoder::fillFrame(UniqueAVFrame& frame) const noexcept {
   switch (encoderInfo_.audioInfo().sampleFormat) {
   case AudioSampleFormat::FloatPlanar: {
-    auto dst = reinterpret_cast<float**>(frame->extended_data);
+    auto* dst = reinterpret_cast<float**>(frame->extended_data);
     pcmFrameBuffer_.fillFrame(dst);
   } break;
   case AudioSampleFormat::Int16Interleaved: {
-    auto dst = reinterpret_cast<int16_t*>(frame->data[0]);
+    auto* dst = reinterpret_cast<int16_t*>(frame->data[0]);
     pcmFrameBuffer_.fillFrame(dst);
   } break;
   default:
