@@ -27,11 +27,12 @@ static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
 /// @param uuid 16-byte encoder identifier (UUID).
 /// @return Pointer to EncoderInfo matching the UUID, or nullptr if not found.
 const rck::EncoderInfo* findEncoder(const uint8_t* uuid) {
-  auto it = std::ranges::find_if(rck::kEncoders, [uuid](const rck::EncoderInfo* encoderInfo) {
-    return std::equal(encoderInfo->uuid.begin(), encoderInfo->uuid.end(), uuid);
-  });
+  const auto* encoder =
+      std::ranges::find_if(rck::kEncoders, [uuid](const rck::EncoderInfo* encoderInfo) {
+        return std::equal(encoderInfo->uuid.begin(), encoderInfo->uuid.end(), uuid);
+      });
 
-  return it != rck::kEncoders.end() ? *it : nullptr;
+  return encoder != rck::kEncoders.end() ? *encoder : nullptr;
 }
 
 /// @brief Provides plugin metadata to the host.
@@ -142,16 +143,16 @@ StatusCode g_GetEncoderSettings(unsigned char* uuid,
                                 HostListRef* settingsList) {
   const rck::EncoderInfo* encoderInfo = findEncoder(uuid);
 
-  if (!encoderInfo) {
+  if (encoderInfo == nullptr) {
     return StatusCode::errNoCodec;
   }
 
   if (encoderInfo->isAudio()) {
     return rck::AudioEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
-  } else if (encoderInfo->isVideo()) {
-    return rck::VideoEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
-  } else [[unlikely]] {
-    LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
-    return StatusCode::errNoCodec;
   }
+  if (encoderInfo->isVideo()) {
+    return rck::VideoEncoder::getEncoderSettings(currentValues, settingsList, *encoderInfo);
+  }
+  LogWithContext(logLevelError, "Unsupported encoder '{}'", encoderInfo->encoderName);
+  return StatusCode::errNoCodec;
 }
