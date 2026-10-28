@@ -11,7 +11,7 @@ class UIAudioSettingsController {
  public:
   UIAudioSettingsController(const EncoderInfo& encoderInfo);
 
-  void load(IPropertyProvider* settingsList);
+  void load(IPropertyProvider* properties);
   StatusCode render(HostListRef* settingsList);
 
   bool getAfterburner() const noexcept;
