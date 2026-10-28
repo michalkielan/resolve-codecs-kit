@@ -32,7 +32,8 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   try {
     const auto& preset = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
     LogWithContext(logLevelInfo, "Setting NVENC preset to: {}", preset);
-    ret = av_opt_set(codecContext->priv_data, "preset", preset.data(), 0);
+    const std::string presetStr = std::string(preset);
+    ret = av_opt_set(codecContext->priv_data, "preset", presetStr.c_str(), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC preset: {}", avMakeErrorString(ret));
     }
@@ -87,7 +88,8 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   try {
     const auto& multipass =
         util::safe_span_get(videoEncoderExtra.multipassModes, settings.getMultipass());
-    ret = av_opt_set(codecContext->priv_data, "multipass", multipass.data(), 0);
+    const std::string multipassStr = std::string(multipass);
+    ret = av_opt_set(codecContext->priv_data, "multipass", multipassStr.c_str(), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC multipass mode: {}",
                      avMakeErrorString(ret));

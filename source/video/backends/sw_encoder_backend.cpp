@@ -33,7 +33,8 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
         const std::string param = "aq-mode=" + std::string(aqMode);
         ret = av_opt_set(codecContext->priv_data, "x265-params", param.c_str(), 0);
       } else {
-        ret = av_opt_set(codecContext->priv_data, "aq-mode", aqMode.data(), 0);
+        const std::string aqModeStr = std::string(aqMode);
+        ret = av_opt_set(codecContext->priv_data, "aq-mode", aqModeStr.c_str(), 0);
       }
       if (ret < 0) {
         LogWithContext(logLevelError, "Failed to set aq-mode: {}", avMakeErrorString(ret));
