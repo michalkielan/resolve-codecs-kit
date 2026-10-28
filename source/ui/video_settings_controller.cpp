@@ -114,12 +114,12 @@ void UIVideoSettingsController::initDefaults() {
 }
 
 void UIVideoSettingsController::setFirstSupportedQualityMode() {
-  if (!(static_cast<int32_t>(qualityMode_) & encoderInfo_.videoInfo().qualityModes)) {
-    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) {
+  if ((static_cast<int32_t>(qualityMode_) & encoderInfo_.videoInfo().qualityModes) == 0) {
+    if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) != 0) {
       qualityMode_ = QualityMode::CRF;
-    } else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) {
+    } else if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) != 0) {
       qualityMode_ = QualityMode::CQP;
-    } else if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) {
+    } else if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) != 0) {
       qualityMode_ = QualityMode::VBR;
     }
   }
@@ -153,17 +153,17 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
     std::vector<std::string> textsVec;
     std::vector<int32_t> valuesVec;
 
-    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) {
+    if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CRF)) != 0) {
       textsVec.emplace_back("Constant Rate Factor");
       valuesVec.push_back(asInt(QualityMode::CRF));
     }
 
-    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) {
+    if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::CQP)) != 0) {
       textsVec.emplace_back("Constant Quality");
       valuesVec.push_back(asInt(QualityMode::CQP));
     }
 
-    if (encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) {
+    if ((encoderInfo_.videoInfo().qualityModes & asInt(QualityMode::VBR)) != 0) {
       textsVec.emplace_back("Variable Rate");
       valuesVec.push_back(asInt(QualityMode::VBR));
     }
