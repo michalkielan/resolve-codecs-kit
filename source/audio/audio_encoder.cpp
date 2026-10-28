@@ -183,7 +183,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   if (bitrateKbpsSetting > 0) {
     const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * 1000;
     const StatusCode ret =
-        hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*NumValues=*/1);
+        hostBuffer->SetProperty(pIOPropBitRate, propTypeUInt32, &bitRateBps, /*p_NumValues=*/1);
     if (ret != StatusCode::errNone) {
       return ret;
     }
@@ -309,17 +309,17 @@ StatusCode AudioEncoder::sendFrameAndDrain() {
 }
 
 void AudioEncoder::setPacketPropertes(HostBufferRef& outBuf) const noexcept {
-  outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &outputBitDepth_, /*p_NumValues=*/1);
   const uint32_t sampleRate = static_cast<uint32_t>(codecContext_->sample_rate);
-  outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, /*p_NumValues=*/1);
   const uint32_t numChannels = codecContext_->ch_layout.nb_channels;
-  outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropNumChannels, propTypeUInt32, &numChannels, /*p_NumValues=*/1);
   constexpr const uint8_t isKeyFrame = 0;
-  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*p_NumValues=*/1);
   const int64_t packetPts = packet_->pts;
-  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packetPts, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packetPts, /*p_NumValues=*/1);
   const int64_t packetDuration = packet_->duration;
-  outBuf.SetProperty(pIOPropDuration, propTypeInt64, &packetDuration, /*NumValues=*/1);
+  outBuf.SetProperty(pIOPropDuration, propTypeInt64, &packetDuration, /*p_NumValues=*/1);
 }
 
 int AudioEncoder::drainEncoder() {
