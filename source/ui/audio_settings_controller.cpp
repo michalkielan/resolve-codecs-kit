@@ -70,9 +70,8 @@ StatusCode UIAudioSettingsController::render(HostListRef* settingsList) {
 bool UIAudioSettingsController::getAfterburner() const noexcept {
   if (encoderInfo_.audioInfo().supportedAfterBurner) {
     return afterburner_;
-  } else {
-    return false;
   }
+  return false;
 }
 
 int32_t UIAudioSettingsController::getBitrateKbps() const noexcept {
@@ -82,9 +81,8 @@ int32_t UIAudioSettingsController::getBitrateKbps() const noexcept {
 bool UIAudioSettingsController::getDithering() const noexcept {
   if (encoderInfo_.audioInfo().supportedDithering) {
     return dithering_;
-  } else {
-    return false;
   }
+  return false;
 }
 
 std::string UIAudioSettingsController::makeConfigEntryName(std::string_view configEntryName) const {
