@@ -25,6 +25,8 @@ namespace rck {
 
 static constexpr const float k24BitMax{static_cast<float>(1 << 23)};
 static constexpr const float kInt16Max{32768.0f};
+static constexpr const uint32_t kSampleRate44100Hz = 44100;
+static constexpr const uint32_t kSampleRate48000Hz = 48000;
 
 StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo) {
   HostPropertyCollectionRef codecInfo{};
@@ -61,7 +63,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, bitDepths.data(), bitDepths.size());
   codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, bitDepths.data(), bitDepths.size());
 
-  std::vector<uint32_t> samplingRates({44100, 48000});
+  std::vector<uint32_t> samplingRates({kSampleRate44100Hz, kSampleRate48000Hz});
   codecInfo.SetProperty(pIOPropSamplingRate, propTypeUInt32, samplingRates.data(),
                         samplingRates.size());
 
