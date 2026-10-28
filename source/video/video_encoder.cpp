@@ -3,8 +3,10 @@
 
 #include "video/video_encoder.h"
 
+#include "IOPluginDefs.h"
 #include "avutil/av_util.h"
 #include "common/scope_exit.h"
+#include "common/util.h"
 #include "encoder/encoder_info.h"
 #include "logger/logger.h"
 #include "plugin/plugin_utils.h"
@@ -96,16 +98,16 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
                         static_cast<int>(encoderInfo.codecName.size()));
 
-  codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, 1);
+  codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, /*p_NumValues=*/1);
 
   constexpr const uint32_t mediaVideo = MediaType::mediaVideo;
-  codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaVideo, 1);
+  codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaVideo, /*p_NumValues=*/1);
 
   constexpr const uint32_t direction = CodecDirection::dirEncode;
-  codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, 1);
+  codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, /*p_NumValues=*/1);
 
   const uint32_t colorModel = toColorModel(encoderInfo.videoInfo().pixelFormat);
-  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, 1);
+  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, /*p_NumValues=*/1);
   codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &encoderInfo.videoInfo().hSubsampling,
                         1);
   codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8, &encoderInfo.videoInfo().vSubsampling,
@@ -115,20 +117,22 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
                         static_cast<int>(kDataRange.size()));
 
   const uint32_t bitDepth = encoderInfo.videoInfo().bitDepth;
-  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
-  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
+  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
+  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
 
   constexpr const uint32_t temporalReordering = kTemporalReorderingOff;
-  codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporalReordering, 1);
+  codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporalReordering,
+                        /*p_NumValues=*/1);
 
   constexpr const uint8_t fieldSupport =
       FieldOrder::fieldProgressive | FieldOrder::fieldTop | FieldOrder::fieldBottom;
-  codecInfo.SetProperty(pIOPropFieldOrder, propTypeUInt8, &fieldSupport, 1);
+  codecInfo.SetProperty(pIOPropFieldOrder, propTypeUInt8, &fieldSupport, /*p_NumValues=*/1);
 
   constexpr const uint8_t isThreadSafe = 1;
-  codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &isThreadSafe, 1);
+  codecInfo.SetProperty(pIOPropThreadSafe, propTypeUInt8, &isThreadSafe, /*p_NumValues=*/1);
 
-  codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration, 1);
+  codecInfo.SetProperty(pIOPropHWAcc, propTypeUInt8, &encoderInfo.videoInfo().hwAcceleration,
+                        /*p_NumValues=*/1);
 
   const auto supportedContainers = makeSupportedContainersString(encoderInfo.supportedContainers);
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
@@ -147,7 +151,7 @@ StatusCode VideoEncoder::getEncoderSettings(HostPropertyCollectionRef* propertie
   HostCodecConfigCommon commonProps{};
   commonProps.Load(properties);
 
-  UIVideoSettingsController settings{{}, encoderInfo};
+  UIVideoSettingsController settings{/*commonProps=*/{}, encoderInfo};
   settings.load(properties);
 
   return settings.render(settingsList);
@@ -160,16 +164,17 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   uiSettingsController_->load(hostBuffer);
 
   constexpr const int16_t colorMatrix = kColorMatrixDefault;
-  hostBuffer->SetProperty(pIOColorMatrix, propTypeInt16, &colorMatrix, 1);
+  hostBuffer->SetProperty(pIOColorMatrix, propTypeInt16, &colorMatrix, /*p_NumValues=*/1);
 
   constexpr const int16_t colorPrimaries = kColorPrimariesDefault;
-  hostBuffer->SetProperty(pIOPropColorPrimaries, propTypeInt16, &colorPrimaries, 1);
+  hostBuffer->SetProperty(pIOPropColorPrimaries, propTypeInt16, &colorPrimaries, /*p_NumValues=*/1);
 
   constexpr const int16_t transferFunction = kTransferFunctionDefault;
-  hostBuffer->SetProperty(pIOTransferCharacteristics, propTypeInt16, &transferFunction, 1);
+  hostBuffer->SetProperty(pIOTransferCharacteristics, propTypeInt16, &transferFunction,
+                          /*p_NumValues=*/1);
 
   constexpr const uint8_t isMultiPass = kSinglePass;
-  hostBuffer->SetProperty(pIOPropMultiPass, propTypeUInt8, &isMultiPass, 1);
+  hostBuffer->SetProperty(pIOPropMultiPass, propTypeUInt8, &isMultiPass, /*p_NumValues=*/1);
 
   width_ = commonProps_.GetWidth();
   height_ = commonProps_.GetHeight();
@@ -192,8 +197,10 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
   codecContext_->width = static_cast<int>(width_);
   codecContext_->height = static_cast<int>(height_);
-  codecContext_->time_base = {static_cast<int>(frameRateDen_), static_cast<int>(frameRateNum_)};
-  codecContext_->framerate = {static_cast<int>(frameRateNum_), static_cast<int>(frameRateDen_)};
+  codecContext_->time_base = {.num = static_cast<int>(frameRateDen_),
+                              .den = static_cast<int>(frameRateNum_)};
+  codecContext_->framerate = {.num = static_cast<int>(frameRateNum_),
+                              .den = static_cast<int>(frameRateDen_)};
   codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
@@ -201,7 +208,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_,
                                        encoderInfo_.videoInfo());
 
-  const int ret = avcodec_open2(codecContext_.get(), codec, nullptr);
+  const int ret = avcodec_open2(codecContext_.get(), codec, /*options=*/nullptr);
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to open encoder context. {}", avMakeErrorString(ret));
     return StatusCode::errNoCodec;
@@ -232,10 +239,10 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
                             codecContext_->extradata_size);
   }
   const uint32_t fourCC = encoderInfo_.fourCC == kAvc1FourCc ? kAvcCFourCc : 0;
-  hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, 1);
+  hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, /*p_NumValues=*/1);
 
   const uint32_t temporal = codecContext_->has_b_frames;
-  hostBuffer->SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporal, 1);
+  hostBuffer->SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporal, /*p_NumValues=*/1);
 
   return StatusCode::errNone;
 }
@@ -243,7 +250,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 StatusCode VideoEncoder::sendOutputPacket() {
   auto packetGuard = util::makeScopeExit([this] { av_packet_unref(packet_.get()); });
 
-  HostBufferRef outBuf{/*IsPinned=*/false};
+  HostBufferRef outBuf{/*p_IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
     LogWithContext(logLevelError, "Failed to resize output buffer");
     return StatusCode::errAlloc;
@@ -265,10 +272,10 @@ StatusCode VideoEncoder::sendOutputPacket() {
     std::memcpy(outBufPtr, packet_->data, packet_->size);
   }
 
-  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packet_->pts, 1);
-  outBuf.SetProperty(pIOPropDTS, propTypeInt64, &packet_->dts, 1);
+  outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packet_->pts, /*p_NumValues=*/1);
+  outBuf.SetProperty(pIOPropDTS, propTypeInt64, &packet_->dts, /*p_NumValues=*/1);
   const uint8_t isKeyFrame = packet_->flags & AV_PKT_FLAG_KEY ? 1 : 0;
-  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, 1);
+  outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*p_NumValues=*/1);
 
   m_pCallback->SendOutput(&outBuf);
   return StatusCode::errNone;
@@ -326,22 +333,24 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     return StatusCode::errUnsupported;
   }
 
-  uint32_t width{}, height{};
-  if (!hostBuffer->GetUINT32(pIOPropWidth, width) ||
-      !hostBuffer->GetUINT32(pIOPropHeight, height)) {
+  util::FrameSize frameSize{};
+  if (!hostBuffer->GetUINT32(pIOPropWidth, frameSize.width) ||
+      !hostBuffer->GetUINT32(pIOPropHeight, frameSize.height)) {
     LogWithContext(logLevelError, "Width/height not set when encoding the frame");
     return StatusCode::errNoParam;
   }
 
-  const int requiredBufSize = av_image_get_buffer_size(pixelFormat_, static_cast<int>(width),
-                                                       static_cast<int>(height), /*align=*/1);
+  const int requiredBufSize =
+      av_image_get_buffer_size(pixelFormat_, static_cast<int>(frameSize.width),
+                               static_cast<int>(frameSize.height), /*align=*/1);
   if (bufSize < requiredBufSize) {
     LogWithContext(logLevelError, "Failed for required buffer size");
     return StatusCode::errFail;
   }
 
-  const int ret = av_image_fill_pointers(frame_->data, pixelFormat_, static_cast<int>(height),
-                                         reinterpret_cast<uint8_t*>(buffer), frame_->linesize);
+  const int ret =
+      av_image_fill_pointers(frame_->data, pixelFormat_, static_cast<int>(frameSize.height),
+                             reinterpret_cast<uint8_t*>(buffer), frame_->linesize);
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to populate the frame");
     return StatusCode::errFail;
@@ -357,7 +366,7 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
 }
 
 StatusCode VideoEncoder::DoProcess(HostBufferRef* hostBuffer) {
-  const auto status = sendFrame(hostBuffer);
+  const StatusCode status = sendFrame(hostBuffer);
   if (status != StatusCode::errNone) {
     return status;
   }
@@ -365,7 +374,7 @@ StatusCode VideoEncoder::DoProcess(HostBufferRef* hostBuffer) {
 }
 
 void VideoEncoder::DoFlush() {
-  const StatusCode status = DoProcess(nullptr);
+  const StatusCode status = DoProcess(/*hostBuffer=*/nullptr);
   if (status != StatusCode::errNone) {
     LogWithContext(logLevelError, "Flush failed with status {}", static_cast<int>(status));
   }
