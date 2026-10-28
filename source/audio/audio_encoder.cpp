@@ -222,7 +222,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     return StatusCode::errFail;
   }
   uint32_t inputBitDepth = 0;
-  if (hostBuffer && !hostBuffer->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
+  if (hostBuffer != nullptr && !hostBuffer->GetUINT32(pIOPropBitDepth, inputBitDepth)) {
     inputBitDepth = outputBitDepth_;
   }
   if (inputBitDepth != 16 && inputBitDepth != 24) {
