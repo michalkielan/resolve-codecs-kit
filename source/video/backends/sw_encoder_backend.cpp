@@ -14,8 +14,7 @@ extern "C" {
 namespace rck {
 
 StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
-                           uint32_t width,
-                           uint32_t height,
+                           util::FrameSize /*frameSize*/,
                            AVPixelFormat pixelFormat) {
   codecContext->pix_fmt = pixelFormat;
   return StatusCode::errNone;
@@ -28,8 +27,7 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
 
   if (!videoEncoderExtra.aqModes.empty()) {
     try {
-      const auto& aqMode =
-          util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
+      const auto& aqMode = util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
       int ret = 0;
       if (codecContext->codec->name == "libx265") {
         const std::string param = "aq-mode=" + std::string(aqMode);
@@ -47,8 +45,7 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
 
   if (!videoEncoderExtra.tuneModes.empty()) {
     try {
-      const auto& tune =
-          util::safe_span_get(videoEncoderExtra.tuneModes, settings.getTune());
+      const auto& tune = util::safe_span_get(videoEncoderExtra.tuneModes, settings.getTune());
       if (tune != "none") {
         const int ret = av_opt_set(codecContext->priv_data, "tune", tune.data(), 0);
         if (ret < 0) {

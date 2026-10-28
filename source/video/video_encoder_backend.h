@@ -3,6 +3,7 @@
 #include "IOPluginDefs.h"
 
 #include "avutil/av_util.h"
+#include "common/util.h"
 
 extern "C" {
 #include <libavutil/pixfmt.h>
@@ -22,8 +23,7 @@ class VideoEncoderBackend {
 
   /// @brief Called during DoOpen after AVCodecContext allocated.
   virtual IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
-                                    uint32_t width,
-                                    uint32_t height,
+                                    util::FrameSize frameSize,
                                     AVPixelFormat pixelFormat) = 0;
 
   /// @brief Apply CQP/CRF/VBR settings.

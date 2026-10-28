@@ -1,4 +1,5 @@
 #include "video/backends/vaapi_encoder_backend.h"
+#include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
 
@@ -49,8 +50,7 @@ static bool isIntelDevice(int nodeIndex) {
 }
 
 StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
-                              uint32_t width,
-                              uint32_t height,
+                              util::FrameSize frameSize,
                               AVPixelFormat pixelFormat) {
   codecContext->pix_fmt = AV_PIX_FMT_VAAPI;
   AVBufferRef* tmpHwDeviceContext = findVaapiDevice();
@@ -66,8 +66,8 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
   auto framesCtx = reinterpret_cast<AVHWFramesContext*>(hwFramesContext_->data);
   framesCtx->format = AV_PIX_FMT_VAAPI;
   framesCtx->sw_format = pixelFormat;
-  framesCtx->width = width;
-  framesCtx->height = height;
+  framesCtx->width = frameSize.width;
+  framesCtx->height = frameSize.height;
   framesCtx->initial_pool_size = kInitialHwPoolSize;
 
   const int ret = av_hwframe_ctx_init(hwFramesContext_.get());

@@ -196,7 +196,7 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
-  video_encoder_backend_->init(codecContext_, width_, height_, pixelFormat_);
+  video_encoder_backend_->init(codecContext_, {.width = width_, .height = height_}, pixelFormat_);
   video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_,
                                        encoderInfo_.videoInfo());
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/util.h"
 #include "video/video_encoder_backend.h"
 
 #include "avutil/av_util.h"
@@ -11,8 +12,7 @@ namespace rck {
 class VaapiBackend : public VideoEncoderBackend {
  public:
   IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
-                            uint32_t width,
-                            uint32_t height,
+                            util::FrameSize framSize,
                             AVPixelFormat pixelFormat) override;
 
   void applyOptions(UniqueAVCodecContext& codecContext,

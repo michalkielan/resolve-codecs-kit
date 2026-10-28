@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <stdexcept>
 
@@ -19,5 +20,14 @@ const T& safe_span_get(std::span<T> data, int idx) {
   }
   return data[idx];
 }
+
+/// Defines the frame dimensions.
+struct FrameSize {
+  /// Frame width in pixels.
+  uint32_t width;
+
+  /// Frame height in pixels.
+  uint32_t height;
+};
 
 } // namespace rck::util

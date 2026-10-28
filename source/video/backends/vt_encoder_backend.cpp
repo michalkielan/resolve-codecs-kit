@@ -15,8 +15,7 @@ extern "C" {
 namespace rck {
 
 StatusCode VtBackend::init(UniqueAVCodecContext& codecContext,
-                           uint32_t width,
-                           uint32_t height,
+                           util::FrameSize /*frameSize*/,
                            AVPixelFormat pixelFormat) {
   codecContext->pix_fmt = pixelFormat;
   return StatusCode::errNone;
