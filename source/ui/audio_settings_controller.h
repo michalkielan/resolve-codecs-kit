@@ -14,9 +14,9 @@ class UIAudioSettingsController {
   void load(IPropertyProvider* properties);
   StatusCode render(HostListRef* settingsList);
 
-  bool getAfterburner() const noexcept;
+  bool getAfterburner() const;
   int32_t getBitrateKbps() const noexcept;
-  bool getDithering() const noexcept;
+  bool getDithering() const;
 
  private:
   std::string makeConfigEntryName(std::string_view configEntryName) const;
