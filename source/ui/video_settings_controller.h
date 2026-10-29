@@ -29,7 +29,6 @@ class UIVideoSettingsController {
   int32_t getMultipass() const noexcept;
   int32_t getAqMode() const noexcept;
   int32_t getTune() const noexcept;
-  int32_t getTuneMode() const noexcept;
   int32_t getLookahead() const noexcept;
   int32_t getKeyframeInterval() const noexcept;
 

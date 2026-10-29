@@ -363,10 +363,6 @@ int32_t UIVideoSettingsController::getTune() const noexcept {
   return tuneMode_;
 }
 
-int32_t UIVideoSettingsController::getTuneMode() const noexcept {
-  return getTune();
-}
-
 int32_t UIVideoSettingsController::getLookahead() const noexcept {
   const auto& range = encoderInfo_.videoInfo().lookaheadRange;
   return std::clamp(lookahead_, static_cast<int32_t>(range.min), static_cast<int32_t>(range.max));
