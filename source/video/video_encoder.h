@@ -27,7 +27,7 @@ class VideoEncoder : public IPluginCodecRef {
   VideoEncoder(const EncoderInfo& encoderInfo);
 
   /// @brief Default destructor.
-  ~VideoEncoder() = default;
+  ~VideoEncoder() override = default;
 
   /// @copydoc AudioEncoder::registerCodecs
   static StatusCode registerCodecs(HostListRef* codecList, const EncoderInfo& encoderInfo);
