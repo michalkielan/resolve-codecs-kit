@@ -197,10 +197,14 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
   codecContext_->width = static_cast<int>(width_);
   codecContext_->height = static_cast<int>(height_);
-  codecContext_->time_base = {.num = static_cast<int>(frameRateDen_),
-                              .den = static_cast<int>(frameRateNum_)};
-  codecContext_->framerate = {.num = static_cast<int>(frameRateNum_),
-                              .den = static_cast<int>(frameRateDen_)};
+  codecContext_->time_base = {
+      .num = static_cast<int>(frameRateDen_),
+      .den = static_cast<int>(frameRateNum_),
+  };
+  codecContext_->framerate = {
+      .num = static_cast<int>(frameRateNum_),
+      .den = static_cast<int>(frameRateDen_),
+  };
   codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
@@ -269,12 +273,13 @@ StatusCode VideoEncoder::sendOutputPacket() {
       LogWithContext(logLevelError, "Failed to copy output buffer");
       return StatusCode::errAlloc;
     }
+
     std::memcpy(outBufPtr, packet_->data, packet_->size);
   }
 
   outBuf.SetProperty(pIOPropPTS, propTypeInt64, &packet_->pts, /*p_NumValues=*/1);
   outBuf.SetProperty(pIOPropDTS, propTypeInt64, &packet_->dts, /*p_NumValues=*/1);
-  const uint8_t isKeyFrame = packet_->flags & AV_PKT_FLAG_KEY ? 1 : 0;
+  const uint8_t isKeyFrame = (packet_->flags & AV_PKT_FLAG_KEY) != 0 ? 1 : 0;
   outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*p_NumValues=*/1);
 
   m_pCallback->SendOutput(&outBuf);
@@ -312,11 +317,11 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     if (ret == AVERROR(EAGAIN)) {
       return drainPackets();
     }
-
     if (ret < 0 && ret != AVERROR_EOF) {
       LogWithContext(logLevelError, "Failed to send flush frame. {}", avMakeErrorString(ret));
       return StatusCode::errFail;
     }
+
     return StatusCode::errNone;
   }
 

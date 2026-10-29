@@ -23,17 +23,17 @@ StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
 void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
-  av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), 0);
+  av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), /*search_flags=*/0);
 
   if (!videoEncoderExtra.aqModes.empty()) {
     try {
       const auto& aqMode = util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
       int ret = 0;
-      if (std::string(codecContext->codec->name) == "libx265") {
-        const std::string param = "aq-mode=" + std::string(aqMode);
+      if (std::string{codecContext->codec->name} == "libx265") {
+        const std::string param{"aq-mode=" + std::string(aqMode)};
         ret = av_opt_set(codecContext->priv_data, "x265-params", param.c_str(), 0);
       } else {
-        const std::string aqModeStr = std::string(aqMode);
+        const std::string aqModeStr{std::string(aqMode)};
         ret = av_opt_set(codecContext->priv_data, "aq-mode", aqModeStr.c_str(), 0);
       }
       if (ret < 0) {
@@ -48,7 +48,9 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
     try {
       const auto& tune = util::safe_span_get(videoEncoderExtra.tuneModes, settings.getTune());
       if (tune != "none") {
-        const int ret = av_opt_set(codecContext->priv_data, "tune", tune.data(), 0);
+        const std::string tuneStr{std::string(tune)};
+        const int ret =
+            av_opt_set(codecContext->priv_data, "tune", tuneStr.c_str(), /*search_flags=*/0);
         if (ret < 0) {
           LogWithContext(logLevelError, "Failed to set tune: {}", avMakeErrorString(ret));
         }
@@ -66,6 +68,7 @@ StatusCode SwBackend::sendFrame(UniqueAVCodecContext& codecContext, AVFrame* fra
     LogWithContext(logLevelError, "Failed to encode frame. {}", avMakeErrorString(ret));
     return StatusCode::errFail;
   }
+
   return StatusCode::errNone;
 }
 
