@@ -42,7 +42,7 @@ struct VideoEncoderBackendMapping {
 ///
 /// Contains all available video encoder backeds
 /// depending on platform support.
-static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
+static constexpr auto kVideoEncoderBackends = std::to_array<VideoEncoderBackendMapping>({
 #ifdef VAAPI_SUPPORTED
     {
         .hwAcceleration = HardwareAcceleration::Vaapi,
@@ -71,7 +71,7 @@ static constexpr VideoEncoderBackendMapping kVideoEncoderBackends[] = {
         .creator =
             +[]() -> std::unique_ptr<VideoEncoderBackend> { return std::make_unique<SwBackend>(); },
     },
-};
+});
 
 std::unique_ptr<VideoEncoderBackend> VideoEncoderBackendFactory::create(
     HardwareAcceleration hwAcceleration) {
