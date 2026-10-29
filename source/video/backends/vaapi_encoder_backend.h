@@ -12,7 +12,7 @@ namespace rck {
 class VaapiBackend : public VideoEncoderBackend {
  public:
   IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
-                            util::FrameSize framSize,
+                            util::FrameSize frameSize,
                             AVPixelFormat pixelFormat) override;
 
   void applyOptions(UniqueAVCodecContext& codecContext,

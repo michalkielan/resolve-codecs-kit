@@ -10,7 +10,6 @@ extern "C" {
 
 #include <cstdlib>
 #include <fstream>
-#include <utility>
 
 namespace rck {
 
@@ -63,11 +62,11 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
     return StatusCode::errUnsupported;
   }
 
-  auto framesCtx = reinterpret_cast<AVHWFramesContext*>(hwFramesContext_->data);
+  auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(hwFramesContext_->data);
   framesCtx->format = AV_PIX_FMT_VAAPI;
   framesCtx->sw_format = pixelFormat;
-  framesCtx->width = frameSize.width;
-  framesCtx->height = frameSize.height;
+  framesCtx->width = static_cast<int>(frameSize.width);
+  framesCtx->height = static_cast<int>(frameSize.height);
   framesCtx->initial_pool_size = kInitialHwPoolSize;
 
   const int ret = av_hwframe_ctx_init(hwFramesContext_.get());
@@ -78,7 +77,7 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
   }
 
   codecContext->hw_frames_ctx = av_buffer_ref(hwFramesContext_.get());
-  if (!codecContext->hw_frames_ctx) {
+  if (codecContext->hw_frames_ctx == nullptr) {
     return StatusCode::errUnsupported;
   }
 
