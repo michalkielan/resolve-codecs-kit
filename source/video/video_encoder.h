@@ -90,7 +90,7 @@ class VideoEncoder : public IPluginCodecRef {
   /// AVFrame used for storing raw input frames.
   UniqueAVFrame frame_{nullptr};
   /// Backend responsible for platform-specific or hardware-accelerated video encoding.
-  std::unique_ptr<VideoEncoderBackend> video_encoder_backend_;
+  std::unique_ptr<VideoEncoderBackend> videoEncoderBackend_;
 };
 
 } // namespace rck

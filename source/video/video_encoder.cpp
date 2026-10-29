@@ -73,8 +73,9 @@ static constexpr IOPlugin::ComponentOrder toColorModel(PixelFormat pixelFormat) 
 
 VideoEncoder::VideoEncoder(const EncoderInfo& encoderInfo) :
   encoderInfo_{encoderInfo},
-  video_encoder_backend_{
-      VideoEncoderBackendFactory::create(encoderInfo_.videoInfo().hwAcceleration)} {}
+  videoEncoderBackend_{
+      VideoEncoderBackendFactory::create(encoderInfo_.videoInfo().hwAcceleration),
+  } {}
 
 StatusCode VideoEncoder::DoInit(HostPropertyCollectionRef* /*properties*/) {
   setAvLogLevel();
@@ -208,9 +209,9 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
-  video_encoder_backend_->init(codecContext_, {.width = width_, .height = height_}, pixelFormat_);
-  video_encoder_backend_->applyOptions(codecContext_, *uiSettingsController_,
-                                       encoderInfo_.videoInfo());
+  videoEncoderBackend_->init(codecContext_, {.width = width_, .height = height_}, pixelFormat_);
+  videoEncoderBackend_->applyOptions(codecContext_, *uiSettingsController_,
+                                     encoderInfo_.videoInfo());
 
   const int ret = avcodec_open2(codecContext_.get(), codec, /*options=*/nullptr);
   if (ret < 0) {
@@ -367,7 +368,7 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
     return StatusCode::errNoParam;
   }
 
-  return video_encoder_backend_->sendFrame(codecContext_, frame_.get(), pts);
+  return videoEncoderBackend_->sendFrame(codecContext_, frame_.get(), pts);
 }
 
 StatusCode VideoEncoder::DoProcess(HostBufferRef* hostBuffer) {
