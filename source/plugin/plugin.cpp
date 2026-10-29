@@ -27,12 +27,12 @@ static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
 /// @param uuid 16-byte encoder identifier (UUID).
 /// @return Pointer to EncoderInfo matching the UUID, or nullptr if not found.
 const rck::EncoderInfo* findEncoder(const uint8_t* uuid) {
-  const auto* encoder =
+  const auto encoderIt =
       std::ranges::find_if(rck::kEncoders, [uuid](const rck::EncoderInfo* encoderInfo) {
         return std::equal(encoderInfo->uuid.begin(), encoderInfo->uuid.end(), uuid);
       });
 
-  return encoder != rck::kEncoders.end() ? *encoder : nullptr;
+  return encoderIt != rck::kEncoders.end() ? *encoderIt : nullptr;
 }
 
 /// @brief Provides plugin metadata to the host.
