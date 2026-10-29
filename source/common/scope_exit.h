@@ -8,8 +8,8 @@ namespace rck::util {
 template<typename F>
 class ScopeExit {
  public:
-  explicit ScopeExit(F&& f) noexcept(std::is_nothrow_move_constructible_v<F>) :
-    func_(std::forward<F>(f)), active_(true) {}
+  explicit ScopeExit(F&& func) noexcept(std::is_nothrow_move_constructible_v<F>) :
+    func_(std::forward<F>(func)) {}
 
   ScopeExit(ScopeExit&& other) noexcept(std::is_nothrow_move_constructible_v<F>) :
     func_(std::move(other.func_)), active_(other.active_) {
@@ -32,15 +32,15 @@ class ScopeExit {
 
  private:
   F func_;
-  bool active_;
+  bool active_{true};
 };
 
 template<typename F>
 ScopeExit(F) -> ScopeExit<F>;
 
 template<typename F>
-[[nodiscard]] auto makeScopeExit(F&& f) {
-  return ScopeExit<std::decay_t<F>>(std::forward<F>(f));
+[[nodiscard]] auto makeScopeExit(F&& func) {
+  return ScopeExit<std::decay_t<F>>(std::forward<F>(func));
 }
 
 } // namespace rck::util
