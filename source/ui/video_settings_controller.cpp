@@ -6,6 +6,12 @@
 
 #include <algorithm>
 
+namespace {
+constexpr const int kBitrateSliderMinValue = 100;
+constexpr const int kBitrateSliderMaxValue = 100000;
+constexpr const int kBitrateSliderStep = 1;
+} // namespace
+
 namespace rck {
 
 UIVideoSettingsController::UIVideoSettingsController(const EncoderInfo& encoderInfo) :
@@ -203,7 +209,8 @@ StatusCode UIVideoSettingsController::renderSettings(HostListRef* settingsList) 
 
   {
     HostUIConfigEntryRef item{bitrateId_};
-    item.MakeSlider("Bit Rate", "kb/s", bitRate_, 100, 100000, 1);
+    item.MakeSlider("Bit Rate", "kb/s", bitRate_, kBitrateSliderMinValue, kBitrateSliderMaxValue,
+                    kBitrateSliderStep);
     item.SetHidden(qualityMode_ != QualityMode::VBR);
 
     if (!item.IsSuccess() || !settingsList->Append(&item)) {
