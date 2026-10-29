@@ -257,7 +257,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     }
     const uint32_t numChannels = pcmFrameBuffer_.getNumChannels();
     const uint32_t bytesPerSample = (inputBitDepth == kBitDepth16) ? 2 : 3;
-    const size_t totalSamples = bufSize / (numChannels * bytesPerSample);
+    const size_t totalSamples = bufSize / (static_cast<size_t>(numChannels) * bytesPerSample);
     std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0F));
     if (inputBitDepth == kBitDepth16) {
       auto* src = reinterpret_cast<int16_t*>(pBuf);
@@ -290,7 +290,7 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       const size_t chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
                                     totalSamples - sampleIdx);
       std::vector<const float*> chunkPtrs(numChannels);
-      for (int channel = 0; channel < numChannels; ++channel) {
+      for (int channel = 0; std::cmp_less(channel, numChannels); ++channel) {
         chunkPtrs[channel] = &planarPCM[channel][sampleIdx];
       }
       pcmFrameBuffer_.add(chunkPtrs, chunk);
