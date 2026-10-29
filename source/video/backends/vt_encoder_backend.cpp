@@ -28,7 +28,7 @@ void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
     const auto& profile = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
     LogWithContext(logLevelInfo, "Setting video profile to: {}", profile);
     const std::string profileStr = std::string(profile);
-    av_opt_set(codecContext->priv_data, "profile", profileStr.c_str());
+    av_opt_set(codecContext->priv_data, "profile", profileStr.c_str(), /*search_flags=*/0);
   } catch (const std::out_of_range& err) {
     LogWithContext(logLevelError, "Read profile failed: {}", err.what());
   }
