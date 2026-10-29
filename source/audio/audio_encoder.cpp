@@ -20,6 +20,7 @@ extern "C" {
 
 #include <bit>
 #include <cstring>
+#include <utility>
 
 namespace {
 constexpr const float k24BitMax{static_cast<float>(1 << 23)};
@@ -254,19 +255,20 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
     std::vector<std::vector<float>> planarPCM(numChannels, std::vector<float>(totalSamples, 0.0F));
     if (inputBitDepth == kBitDepth16) {
       auto* src = reinterpret_cast<int16_t*>(pBuf);
-      for (int i = 0; i < totalSamples; ++i) {
-        for (int ch = 0; ch < numChannels; ++ch) {
-          planarPCM[ch][i] = static_cast<float>(src[(i * numChannels) + ch]) / kInt16Max;
+      for (int sample = 0; std::cmp_less(sample, totalSamples); ++sample) {
+        for (int channel = 0; std::cmp_less(channel, numChannels); ++channel) {
+          planarPCM[channel][sample] =
+              static_cast<float>(src[(sample * numChannels) + channel]) / kInt16Max;
         }
       }
     } else if (inputBitDepth == kBitDepth24) {
       auto* src = reinterpret_cast<unsigned char*>(pBuf);
-      for (int i = 0; i < totalSamples; ++i) {
-        for (int ch = 0; ch < numChannels; ++ch) {
-          const int idx = static_cast<int>((i * numChannels) + ch) * 3;
+      for (int sample = 0; std::cmp_less(sample, totalSamples); ++sample) {
+        for (int channel = 0; std::cmp_less(channel, numChannels); ++channel) {
+          const int idx = static_cast<int>((sample * numChannels) + channel) * 3;
           int32_t sample = (src[idx + 2] << 24) | (src[idx + 1] << 16) | (src[idx] << 8);
           sample >>= 8;
-          planarPCM[ch][i] = static_cast<float>(sample) / k24BitMax;
+          planarPCM[channel][sample] = static_cast<float>(sample) / k24BitMax;
         }
       }
     }
@@ -275,8 +277,8 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
       const size_t chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
                                     totalSamples - sampleIdx);
       std::vector<const float*> chunkPtrs(numChannels);
-      for (int ch = 0; ch < numChannels; ++ch) {
-        chunkPtrs[ch] = &planarPCM[ch][sampleIdx];
+      for (int channel = 0; channel < numChannels; ++channel) {
+        chunkPtrs[channel] = &planarPCM[channel][sampleIdx];
       }
       pcmFrameBuffer_.add(chunkPtrs, chunk);
       if (pcmFrameBuffer_.isFull()) {
@@ -355,7 +357,7 @@ int AudioEncoder::drainEncoder() {
   char* outData = nullptr;
   size_t outSize = 0;
   ScopedBufferLock outBufLock{&outBuf, &outData, &outSize};
-  if (outBufLock.isLocked() && outSize >= static_cast<size_t>(packet_->size)) {
+  if (outBufLock.isLocked() && std::cmp_greater_equal(outSize, packet_->size)) {
     std::memcpy(outData, packet_->data, packet_->size);
     outBufLock.unlock();
     setPacketPropertes(outBuf);

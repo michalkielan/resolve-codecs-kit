@@ -265,7 +265,7 @@ StatusCode VideoEncoder::sendOutputPacket() {
       return StatusCode::errAlloc;
     }
 
-    if (outBufSize < static_cast<size_t>(packet_->size)) [[unlikely]] {
+    if (std::cmp_less(outBufSize, packet_->size)) [[unlikely]] {
       LogWithContext(logLevelError, "Failed to copy output buffer");
       return StatusCode::errAlloc;
     }
@@ -343,7 +343,7 @@ StatusCode VideoEncoder::sendFrame(HostBufferRef* hostBuffer) {
   const int requiredBufSize =
       av_image_get_buffer_size(pixelFormat_, static_cast<int>(frameSize.width),
                                static_cast<int>(frameSize.height), /*align=*/1);
-  if (bufSize < requiredBufSize) {
+  if (std::cmp_less(bufSize, requiredBufSize)) {
     LogWithContext(logLevelError, "Failed for required buffer size");
     return StatusCode::errFail;
   }

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include <random>
+#include <utility>
 
 namespace rck {
 
@@ -22,25 +23,25 @@ void PcmFrameBuffer::init(PcmFrameBufferConfig bufferConfig) {
   numChannels_ = bufferConfig.numChannels;
   data_.clear();
   data_.resize(numChannels_);
-  for (size_t ch = 0; ch < numChannels_; ++ch) {
-    data_[ch].resize(frameSize_, 0.0F);
+  for (size_t channel = 0; channel < numChannels_; ++channel) {
+    data_[channel].resize(frameSize_, 0.0F);
   }
   fill_ = 0;
 }
 
 bool PcmFrameBuffer::isFull() const noexcept {
-  return fill_ >= frameSize_;
+  return std::cmp_greater_equal(fill_, frameSize_);
 }
 
 void PcmFrameBuffer::add(std::span<const float*> planarPCM, size_t samples) {
-  if (fill_ >= frameSize_) {
+  if (std::cmp_greater_equal(fill_, frameSize_)) {
     return;
   }
 
   const size_t samplesToCopy = std::min(samples, frameSize_ - fill_);
 
-  for (size_t ch = 0; ch < numChannels_; ++ch) {
-    std::memcpy(data_[ch].data() + fill_, planarPCM[ch], samplesToCopy * sizeof(float));
+  for (size_t channel = 0; channel < numChannels_; ++channel) {
+    std::memcpy(data_[channel].data() + fill_, planarPCM[channel], samplesToCopy * sizeof(float));
   }
 
   fill_ += samplesToCopy;
@@ -59,8 +60,8 @@ uint32_t PcmFrameBuffer::getNumChannels() const noexcept {
 }
 
 void PcmFrameBuffer::fillFrame(float* const* dst) const noexcept {
-  for (size_t ch = 0; ch < numChannels_; ++ch) {
-    std::memcpy(dst[ch], data_[ch].data(), frameSize_ * sizeof(float));
+  for (size_t channel = 0; channel < numChannels_; ++channel) {
+    std::memcpy(dst[channel], data_[channel].data(), frameSize_ * sizeof(float));
   }
 }
 
@@ -69,9 +70,9 @@ void PcmFrameBuffer::fillFrame(int16_t* dst, bool enableDithering) const noexcep
                                            : [](float sample) { return sample; };
 
   for (int i = 0; i < frameSize_; ++i) {
-    for (int ch = 0; ch < numChannels_; ++ch) {
-      const float sample{std::clamp(applyDither(data_[ch][i]), -1.0F, 1.0F)};
-      dst[(i * numChannels_) + ch] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
+    for (int channel = 0; std::cmp_less(channel, numChannels_); ++channel) {
+      const float sample{std::clamp(applyDither(data_[channel][i]), -1.0F, 1.0F)};
+      dst[(i * numChannels_) + channel] = static_cast<int16_t>(std::lrint(sample * kInt16Scale));
     }
   }
 }
@@ -80,9 +81,9 @@ void PcmFrameBuffer::padAndFlush() noexcept {
   if (fill_ == 0) {
     return;
   }
-  for (size_t ch = 0; ch < numChannels_; ++ch) {
-    for (size_t i = fill_; i < frameSize_; ++i) {
-      data_[ch][i] = 0.0F;
+  for (size_t channel = 0; channel < numChannels_; ++channel) {
+    for (size_t i = fill_; std::cmp_less(i, frameSize_); ++i) {
+      data_[channel][i] = 0.0F;
     }
   }
 }
