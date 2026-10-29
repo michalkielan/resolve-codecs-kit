@@ -29,6 +29,12 @@ constexpr const uint32_t kSampleRate44100Hz{44100};
 constexpr const uint32_t kSampleRate48000Hz{48000};
 constexpr const uint32_t kBitDepth16{16};
 constexpr const uint32_t kBitDepth24{24};
+
+constexpr const unsigned int kPcm24BitShift8{8};
+constexpr const unsigned int kPcm24BitShift16{16};
+constexpr const unsigned int kPcm24BitShift24{24};
+
+constexpr const size_t kBytesPerSample24Bit{3};
 } // namespace
 
 namespace rck {
@@ -262,16 +268,23 @@ StatusCode AudioEncoder::DoProcess(HostBufferRef* hostBuffer) {
         }
       }
     } else if (inputBitDepth == kBitDepth24) {
-      auto* src = reinterpret_cast<unsigned char*>(pBuf);
-      for (int sample = 0; std::cmp_less(sample, totalSamples); ++sample) {
-        for (int channel = 0; std::cmp_less(channel, numChannels); ++channel) {
-          const int idx = static_cast<int>((sample * numChannels) + channel) * 3;
-          int32_t sample = (src[idx + 2] << 24) | (src[idx + 1] << 16) | (src[idx] << 8);
-          sample >>= 8;
-          planarPCM[channel][sample] = static_cast<float>(sample) / k24BitMax;
+      const auto* src = reinterpret_cast<const unsigned char*>(pBuf);
+
+      for (size_t sampleIdx = 0; std::cmp_less(sampleIdx, totalSamples); ++sampleIdx) {
+        for (size_t channel = 0; std::cmp_less(channel, numChannels); ++channel) {
+          const size_t idx = ((sampleIdx * numChannels) + channel) * kBytesPerSample24Bit;
+
+          // PCM 24-bit little-endian, signed.
+          int32_t pcmSample = (static_cast<int32_t>(src[idx + 2]) << kPcm24BitShift24) |
+                              (static_cast<int32_t>(src[idx + 1]) << kPcm24BitShift16) |
+                              (static_cast<int32_t>(src[idx]) << kPcm24BitShift8);
+
+          pcmSample >>= kPcm24BitShift8;
+          planarPCM[channel][sampleIdx] = static_cast<float>(pcmSample) / k24BitMax;
         }
       }
     }
+
     size_t sampleIdx = 0;
     while (sampleIdx < totalSamples) {
       const size_t chunk = std::min(pcmFrameBuffer_.getFrameSize() - pcmFrameBuffer_.getFill(),
