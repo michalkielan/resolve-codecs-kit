@@ -3,10 +3,12 @@
 
 import uuid
 import yaml
-import sys
+import os
 import re
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
+
+WORKSPACE = Path(os.environ["BUILD_WORKSPACE_DIRECTORY"])
 
 
 def parse_uuid_from_file(path: Path) -> list[int] | None:
@@ -53,20 +55,22 @@ def to_snake_case(name: str) -> str:
     return snake.replace("_info", "")
 
 
-def output_path_for(enc: dict, output_dir: Path) -> Path:
+def output_path_for(enc: dict, source_path: Path) -> Path:
     """Derive output header path from encoder type and optional platform."""
     platform = enc.get("platform")
     codec_type = enc["type"]
     subdir = f"{codec_type}/{platform}" if platform else codec_type
-    return output_dir / subdir / f"{to_snake_case(enc['name']).removeprefix('lib_')}.h"
+    return source_path / subdir / f"{to_snake_case(enc['name']).removeprefix('lib_')}.h"
 
 
-def generate(yaml_path: Path, output_dir: Path):
+def generate(source_path: Path):
     """Generate one header per encoder defined in the YAML file."""
-    with open(yaml_path) as f:
+
+    codecs_config_path = source_path / "codecs.yaml"
+    with open(codecs_config_path) as f:
         data = yaml.safe_load(f)
 
-    template_path = Path(__file__).parent / "codec_info.h.j2"
+    template_path = source_path / "codec_info.h.j2"
     env = Environment(
         loader=FileSystemLoader(str(template_path.parent)),
         keep_trailing_newline=True,
@@ -81,17 +85,14 @@ def generate(yaml_path: Path, output_dir: Path):
     template = env.get_template(template_path.name)
 
     for enc in data["encoders"]:
-        out = output_path_for(enc, output_dir)
+        out = output_path_for(enc, source_path)
         existing_uuid = parse_uuid_from_file(out)
         enc["uuid"] = existing_uuid if existing_uuid else list(uuid.uuid4().bytes)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(template.render(source=yaml_path.name, enc=enc))
+        out.write_text(template.render(source=codecs_config_path.name, enc=enc))
         print(f"Generated {out}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} <codecs.yaml> <output_dir>")
-        sys.exit(1)
-    yaml_path, output_dir = sys.argv[1:]
-    generate(Path(yaml_path), Path(output_dir))
+    source_path = WORKSPACE / "source" / "codecs"
+    generate(Path(source_path))

@@ -1,4 +1,5 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
 package(default_visibility = ["//visibility:public"])
@@ -10,6 +11,12 @@ COMMON_COPTS = [
     "-Wno-multichar",
     "-Wno-sign-compare",
 ]
+
+compile_pip_requirements(
+    name = "requirements",
+    src = "requirements.in",
+    requirements_txt = "requirements.txt",
+)
 
 # Script that packages the Linux plugin bundle.
 # Copies the plugin library and ffmpeg shared libraries into the bundle
