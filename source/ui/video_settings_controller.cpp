@@ -7,9 +7,10 @@
 #include <algorithm>
 
 namespace {
-constexpr const int kBitrateSliderMinValue = 100;
-constexpr const int kBitrateSliderMaxValue = 100000;
-constexpr const int kBitrateSliderStep = 1;
+constexpr const int kBitrateSliderMinValue{100};
+constexpr const int kBitrateSliderMaxValue{100000};
+constexpr const int kBitrateSliderStep{1};
+constexpr const int32_t kDefaultBitrateKbps{6000};
 } // namespace
 
 namespace rck {
@@ -94,7 +95,7 @@ void UIVideoSettingsController::initDefaults() {
   setFirstSupportedQualityMode();
 
   qp_ = encoderInfo_.videoInfo().qp.defaultValue.value_or(encoderInfo_.videoInfo().qp.min);
-  bitRate_ = 6000;
+  bitRate_ = kDefaultBitrateKbps;
   preset_ = encoderInfo_.videoInfo().defaultPreset;
 
   qualityModeId_ = makeConfigEntryName("q_mode");
