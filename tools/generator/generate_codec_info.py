@@ -9,10 +9,17 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 WORKSPACE = Path(os.environ["BUILD_WORKSPACE_DIRECTORY"])
+CODECS_CONFIG_FILENAME = "codecs.yaml"
+CODECS_TEMPLATE_FILENAME = "codec_info.h.j2"
 
 
 def parse_uuid_from_file(path: Path) -> list[int] | None:
-    """Extract UUID bytes from an existing generated header, or None if not found."""
+    """Extract UUID bytes from an existing generated header, or None if not found.
+
+    @param path: The Path to the source file containing the UUID definition
+    @return: A list of 16 integers representing UUID bytes (big-endian), or None if not found
+    @raises: RuntimeError if regex pattern matching fails to extract valid UUID format
+    """
     try:
         content = path.read_text()
         match = re.search(r"\.uuid\s*=\s*\{([^}]+)\}", content)
@@ -25,14 +32,25 @@ def parse_uuid_from_file(path: Path) -> list[int] | None:
     return None
 
 
-def format_uuid(u: list[int]) -> str:
-    """Format UUID bytes as a C++ brace-enclosed hex list."""
-    pairs = [f"0x{b:02x}" for b in u]
+def format_uuid(uuid: list[int]) -> str:
+    """Format UUID bytes as a C++ brace-enclosed hex list.
+
+    @param uuid: A list of 16 integers representing UUID bytes (big-endian)
+    @return: A string formatted as "{0x<big_endian_byte>, ...}"
+    """
+    pairs = [f"0x{b:02x}" for b in uuid]
     return "{" + ", ".join(pairs) + "}"
 
 
 def format_range(value: dict[str, int]) -> str:
-    """Format a range mapping as a C++ designated initializer."""
+    """Format a range mapping as a C++ designated initializer.
+
+    Converts a dictionary defining bit depth ranges and defaults (min, max, default)
+    into a C++ style string for encoder configuration.
+
+    @param value: A dictionary containing "min", "max", and optionally "default" key-value pairs
+    @return: A string formatted as ".min = 6, .max = 10, .defaultValue = 8" in braces
+    """
     fields = [f".min = {value['min']}", f".max = {value['max']}"]
     if "default" in value:
         fields.append(f".defaultValue = {value['default']}")
@@ -40,37 +58,63 @@ def format_range(value: dict[str, int]) -> str:
 
 
 def quality_mode(mode: str) -> str:
-    """Format quality mode as integers."""
+    """Format quality mode as integers for encoder configuration.
+
+    @param mode: A string representing the quality mode to format
+    @return: A formatted string representing the quality mode as C++ enum constant
+    """
     return f"asInt(QualityMode::{mode})"
 
 
-def cpp_bool(v: bool) -> str:
-    """Convert Python bool to C++ literal."""
-    return "true" if v else "false"
+def cpp_bool(value: bool) -> str:
+    """Convert Python bool to C++ literal.
+
+    @param value: A Python boolean value (True or False)
+    @return: The string "true" if v is True, otherwise "false"
+    """
+    return "true" if value else "false"
 
 
 def to_snake_case(name: str) -> str:
-    """Convert CamelCase encoder name to snake_case filename, stripping _info suffix."""
+    """Convert CamelCase encoder name to snake_case filename, stripping _info suffix.
+
+    @param name: A string representing an encoder type identifier (e.g., "lib_AADAC")
+    @return: A snake_case string suitable for use in filenames, without _info suffix
+    """
     snake = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
     return snake.replace("_info", "")
 
 
-def output_path_for(enc: dict, source_path: Path) -> Path:
-    """Derive output header path from encoder type and optional platform."""
-    platform = enc.get("platform")
-    codec_type = enc["type"]
+def make_encoder_path(encoder: dict, source_path: Path) -> Path:
+    """Derive output header path from encoder type and optional platform.
+
+    @param encoder: A dictionary containing the encoder configuration with at least a "name"
+                key, optionally a "type" key (required, e.g., "vp9"), and optionally a
+                "platform" key (e.g., "x86_64")
+    @param source_path: The base Path where the codec definition files are located
+    @return: A Path representing the generated C++ header file location
+    """
+    platform = encoder.get("platform")
+    codec_type = encoder["type"]
     subdir = f"{codec_type}/{platform}" if platform else codec_type
-    return source_path / subdir / f"{to_snake_case(enc['name']).removeprefix('lib_')}.h"
+    return (
+        source_path
+        / subdir
+        / f"{to_snake_case(encoder['name']).removeprefix('lib_')}.h"
+    )
 
 
 def generate(source_path: Path):
-    """Generate one header per encoder defined in the YAML file."""
+    """Generate C++ encoder info headers from YAML codec definition file(s).
 
-    codecs_config_path = source_path / "codecs.yaml"
-    with open(codecs_config_path) as f:
-        data = yaml.safe_load(f)
+    @param source_path: The Path to the source directory.
+    @return: None
+    """
+    codecs_config_path = source_path / CODECS_CONFIG_FILENAME
+    with open(codecs_config_path) as codecs_config_fd:
+        data = yaml.safe_load(codecs_config_fd)
 
-    template_path = source_path / "codec_info.h.j2"
+    template_path = source_path / CODECS_TEMPLATE_FILENAME
     env = Environment(
         loader=FileSystemLoader(str(template_path.parent)),
         keep_trailing_newline=True,
@@ -84,13 +128,15 @@ def generate(source_path: Path):
 
     template = env.get_template(template_path.name)
 
-    for enc in data["encoders"]:
-        out = output_path_for(enc, source_path)
-        existing_uuid = parse_uuid_from_file(out)
-        enc["uuid"] = existing_uuid if existing_uuid else list(uuid.uuid4().bytes)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(template.render(source=codecs_config_path.name, enc=enc))
-        print(f"Generated {out}")
+    for encoder in data["encoders"]:
+        encoder_path = make_encoder_path(encoder, source_path)
+        existing_uuid = parse_uuid_from_file(encoder_path)
+        encoder["uuid"] = existing_uuid if existing_uuid else list(uuid.uuid4().bytes)
+        encoder_path.parent.mkdir(parents=True, exist_ok=True)
+        encoder_path.write_text(
+            template.render(source=codecs_config_path.name, enc=encoder)
+        )
+        print(f"Generated: {encoder_path}")
 
 
 if __name__ == "__main__":
