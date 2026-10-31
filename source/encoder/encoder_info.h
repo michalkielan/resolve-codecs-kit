@@ -57,6 +57,8 @@ constexpr const uint32_t kAv01FourCc{'av01'};
 /// - CRF: Perceptual quality target
 /// - VBR: Variable bitrate target
 enum class QualityMode : uint8_t {
+  /// Unknown
+  Unknown = 0,
   /// Constant quantizer
   CQP = 1 << 0,
   /// Constant rate factor
