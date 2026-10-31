@@ -41,7 +41,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     LogWithContext(logLevelError, "Read NVENC preset failed: {}", err.what());
   }
 
-  std::string rateControl;
+  std::string rateControl{};
   switch (settings.getQualityMode()) {
   case QualityMode::CQP:
     rateControl = "constqp";
@@ -68,15 +68,20 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     codecContext->bit_rate = settings.getBitRate();
   }
 
-  ret = av_opt_set_int(codecContext->priv_data, "spatial-aq",
-                       static_cast<int64_t>(settings.getSpatialAq()), 0);
-  if (ret < 0) {
-    LogWithContext(logLevelError, "Failed to set NVENC spatial AQ: {}", avMakeErrorString(ret));
+  if (videoEncoderExtra.supportsSpatialAq) {
+    ret = av_opt_set_int(codecContext->priv_data, "spatial-aq",
+                         static_cast<int64_t>(settings.getSpatialAq()), 0);
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to set NVENC spatial AQ: {}", avMakeErrorString(ret));
+    }
   }
-  ret = av_opt_set_int(codecContext->priv_data, "temporal-aq",
-                       static_cast<int64_t>(settings.getTemporalAq()), 0);
-  if (ret < 0) {
-    LogWithContext(logLevelError, "Failed to set NVENC temporal AQ: {}", avMakeErrorString(ret));
+
+  if (videoEncoderExtra.supportsTemporalAq) {
+    ret = av_opt_set_int(codecContext->priv_data, "temporal-aq",
+                         static_cast<int64_t>(settings.getTemporalAq()), 0);
+    if (ret < 0) {
+      LogWithContext(logLevelError, "Failed to set NVENC temporal AQ: {}", avMakeErrorString(ret));
+    }
   }
   ret = av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
   if (ret < 0) {

@@ -351,11 +351,11 @@ int32_t UIVideoSettingsController::getPreset() const noexcept {
 }
 
 bool UIVideoSettingsController::getSpatialAq() const noexcept {
-  return encoderInfo_.videoInfo().supportsSpatialAq && spatialAq_;
+  return spatialAq_;
 }
 
 bool UIVideoSettingsController::getTemporalAq() const noexcept {
-  return encoderInfo_.videoInfo().supportsTemporalAq && temporalAq_;
+  return temporalAq_;
 }
 
 int32_t UIVideoSettingsController::getMultipass() const noexcept {
