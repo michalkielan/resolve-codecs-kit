@@ -130,26 +130,17 @@ configure_make_variant(
     """,
     toolchain = "@rules_foreign_cc//toolchains:preinstalled_make_toolchain",
     visibility = ["//visibility:public"],
-    deps = select({
-        "@platforms//os:macos": [
-            "@fdk_aac",
-            "@opus",
-            "@x264",
-            "@x265",
-        ],
+    deps = [
+        "@fdk_aac",
+        "@opus",
+        "@x264",
+        "@x265",
+    ] + select({
         "@platforms//os:linux": [
-            "@fdk_aac",
             "@nv_codec_headers",
-            "@opus",
-            "@x264",
-            "@x265",
         ],
         "@platforms//os:windows": [
-            "@fdk_aac",
             "@nv_codec_headers",
-            "@opus",
-            "@x264",
-            "@x265",
         ],
         "//conditions:default": [],
     }),
