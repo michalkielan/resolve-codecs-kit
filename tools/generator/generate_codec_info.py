@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate C++ encoder info headers from a YAML codec definition file."""
 
-import uuid
-import yaml
 import os
 import re
+import uuid
 from pathlib import Path
+import yaml
 from jinja2 import Environment, FileSystemLoader
 
 WORKSPACE = Path(os.environ["BUILD_WORKSPACE_DIRECTORY"])
@@ -32,13 +32,13 @@ def parse_uuid_from_file(path: Path) -> list[int] | None:
     return None
 
 
-def format_uuid(uuid: list[int]) -> str:
+def format_uuid(codec_uuid: list[int]) -> str:
     """Format UUID bytes as a C++ brace-enclosed hex list.
 
-    @param uuid: A list of 16 integers representing UUID bytes (big-endian)
+    @param codec_uuid: A list of 16 integers representing UUID bytes (big-endian)
     @return: A string formatted as "{0x<big_endian_byte>, ...}"
     """
-    pairs = [f"0x{b:02x}" for b in uuid]
+    pairs = [f"0x{b:02x}" for b in codec_uuid]
     return "{" + ", ".join(pairs) + "}"
 
 
@@ -111,7 +111,7 @@ def generate(source_path: Path):
     @return: None
     """
     codecs_config_path = source_path / CODECS_CONFIG_FILENAME
-    with open(codecs_config_path) as codecs_config_fd:
+    with open(codecs_config_path, encoding="utf-8") as codecs_config_fd:
         data = yaml.safe_load(codecs_config_fd)
 
     template_path = source_path / CODECS_TEMPLATE_FILENAME
@@ -140,5 +140,4 @@ def generate(source_path: Path):
 
 
 if __name__ == "__main__":
-    source_path = WORKSPACE / "source" / "codecs"
-    generate(Path(source_path))
+    generate(source_path=WORKSPACE / "source" / "codecs")

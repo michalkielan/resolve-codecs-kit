@@ -11,21 +11,21 @@ OS="$(uname -s)"
 
 case "$OS" in
 Linux*)
-  PLATFORM="linux-amd64"
-  INSTALL_DIR="/opt/resolve/IOPlugins"
-  ;;
+    PLATFORM="linux-amd64"
+    INSTALL_DIR="/opt/resolve/IOPlugins"
+    ;;
 Darwin*)
-  PLATFORM="darwin-amd64"
-  INSTALL_DIR="/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins"
-  ;;
+    PLATFORM="darwin-amd64"
+    INSTALL_DIR="/Library/Application Support/Blackmagic Design/DaVinci Resolve/IOPlugins"
+    ;;
 MINGW* | MSYS* | CYGWIN* | Windows_NT)
-  PLATFORM="windows-amd64"
-  INSTALL_DIR="$PROGRAMDATA/Blackmagic Design/DaVinci Resolve/IOPlugins"
-  ;;
+    PLATFORM="windows-amd64"
+    INSTALL_DIR="$PROGRAMDATA/Blackmagic Design/DaVinci Resolve/IOPlugins"
+    ;;
 *)
-  echo "Unsupported OS: $OS"
-  exit 1
-  ;;
+    echo "Unsupported OS: $OS"
+    exit 1
+    ;;
 esac
 
 echo "Platform: $PLATFORM"
@@ -38,11 +38,11 @@ cd "$WORKDIR"
 echo "== Downloading Bazelisk =="
 BAZELISK="bazelisk"
 if [ "$PLATFORM" = "windows-amd64" ]; then
-  BAZELISK="bazelisk.exe"
+    BAZELISK="bazelisk.exe"
 fi
 
 curl -L -o "$BAZELISK" \
-  "https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-$PLATFORM"
+    "https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-$PLATFORM"
 chmod +x "$BAZELISK"
 
 # -----------------------------
@@ -51,7 +51,7 @@ chmod +x "$BAZELISK"
 echo "== Downloading repo snapshot =="
 REPO_TAR="$WORKDIR/repo.tar.gz"
 curl -L -o "$REPO_TAR" \
-  "https://github.com/$REPO_USER/$REPO_NAME/archive/refs/heads/$BRANCH.tar.gz"
+    "https://github.com/$REPO_USER/$REPO_NAME/archive/refs/heads/$BRANCH.tar.gz"
 
 mkdir repo
 tar -xzf "$REPO_TAR" -C repo --strip-components=1
@@ -64,12 +64,12 @@ echo "== Building plugin =="
 # Locate artifact
 ARTIFACT=$(ls bazel-bin/*.tar.gz 2>/dev/null || true)
 if [ -z "$ARTIFACT" ]; then
-  ARTIFACT=$(ls bazel-bin/*.zip 2>/dev/null || true)
+    ARTIFACT=$(ls bazel-bin/*.zip 2>/dev/null || true)
 fi
 
 if [ -z "$ARTIFACT" ]; then
-  echo "Error: Could not find build artifact"
-  exit 1
+    echo "Error: Could not find build artifact"
+    exit 1
 fi
 echo "Artifact: $ARTIFACT"
 
@@ -79,16 +79,16 @@ mkdir -p "$INSTALL_DIR"
 
 case "$ARTIFACT" in
 *.tar.gz)
-  tar -xzf "$ARTIFACT" -C "$INSTALL_DIR"
-  ;;
+    tar -xzf "$ARTIFACT" -C "$INSTALL_DIR"
+    ;;
 *.zip)
-  # Requires PowerShell or unzip in PATH
-  if command -v powershell >/dev/null 2>&1; then
-    powershell -Command "Expand-Archive -LiteralPath '$ARTIFACT' -DestinationPath '$INSTALL_DIR'"
-  else
-    unzip "$ARTIFACT" -d "$INSTALL_DIR"
-  fi
-  ;;
+    # Requires PowerShell or unzip in PATH
+    if command -v powershell >/dev/null 2>&1; then
+        powershell -Command "Expand-Archive -LiteralPath '$ARTIFACT' -DestinationPath '$INSTALL_DIR'"
+    else
+        unzip "$ARTIFACT" -d "$INSTALL_DIR"
+    fi
+    ;;
 esac
 
 echo "== Done =="
