@@ -1,6 +1,7 @@
 #include "video/backends/nvenc_encoder_backend.h"
 #include "IOPluginDefs.h"
 #include "avutil/av_util.h"
+#include "common/constants.h"
 #include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
@@ -12,6 +13,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <algorithm>
 #include <string>
 
 using namespace IOPlugin;
@@ -30,7 +32,8 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
                                 const VideoEncoderExtra& videoEncoderExtra) {
   int ret{};
   try {
-    const auto& preset = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
+    const auto& preset = util::safe_span_get(videoEncoderExtra.presets,
+                                             settings.videoEncoderParameters().preset.value);
     LogWithContext(logLevelInfo, "Setting NVENC preset to: {}", preset);
     const std::string presetStr = std::string(preset);
     ret = av_opt_set(codecContext->priv_data, "preset", presetStr.c_str(), 0);
@@ -42,7 +45,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   }
 
   std::string rateControl{};
-  switch (settings.getQualityMode()) {
+  switch (settings.videoEncoderParameters().qualityMode.value) {
   case QualityMode::CQP:
     rateControl = "constqp";
     break;
@@ -51,7 +54,7 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
     break;
   default:
     LogWithContext(logLevelError, "Unsupported NVENC quality mode: {}",
-                   static_cast<int>(settings.getQualityMode()));
+                   static_cast<int>(settings.videoEncoderParameters().qualityMode.value));
     return;
   }
 
@@ -59,42 +62,56 @@ void NvencBackend::applyOptions(UniqueAVCodecContext& codecContext,
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to set NVENC rate control mode: {}",
                    avMakeErrorString(ret));
-  } else if (settings.getQualityMode() == QualityMode::CQP) {
-    ret = av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), /*search_flags=*/0);
+  } else if (settings.videoEncoderParameters().qualityMode.value == QualityMode::CQP) {
+    ret = av_opt_set_int(codecContext->priv_data, "qp",
+                         std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
+                         /*search_flags=*/0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC QP: {}", avMakeErrorString(ret));
     }
   } else {
-    codecContext->bit_rate = settings.getBitRate();
+    codecContext->bit_rate = settings.videoEncoderParameters().bitRate.value * kBitsPerKilobit;
   }
 
   if (videoEncoderExtra.supportsSpatialAq) {
-    ret = av_opt_set_int(codecContext->priv_data, "spatial-aq",
-                         static_cast<int64_t>(settings.getSpatialAq()), 0);
+    ret =
+        av_opt_set_int(codecContext->priv_data, "spatial-aq",
+                       static_cast<int64_t>(settings.videoEncoderParameters().spatialAq.value), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC spatial AQ: {}", avMakeErrorString(ret));
     }
   }
 
   if (videoEncoderExtra.supportsTemporalAq) {
-    ret = av_opt_set_int(codecContext->priv_data, "temporal-aq",
-                         static_cast<int64_t>(settings.getTemporalAq()), 0);
+    ret =
+        av_opt_set_int(codecContext->priv_data, "temporal-aq",
+                       static_cast<int64_t>(settings.videoEncoderParameters().temporalAq.value), 0);
     if (ret < 0) {
       LogWithContext(logLevelError, "Failed to set NVENC temporal AQ: {}", avMakeErrorString(ret));
     }
   }
-  ret = av_opt_set_int(codecContext->priv_data, "rc-lookahead", settings.getLookahead(), 0);
+  const auto& lookaheadRange = videoEncoderExtra.lookaheadRange;
+  const auto lookahead = std::clamp(settings.videoEncoderParameters().lookahead.value,
+                                    static_cast<int32_t>(lookaheadRange.min),
+                                    static_cast<int32_t>(lookaheadRange.max));
+  ret = av_opt_set_int(codecContext->priv_data, "rc-lookahead", lookahead, 0);
   if (ret < 0) {
     LogWithContext(logLevelError, "Failed to set NVENC lookahead: {}", avMakeErrorString(ret));
   }
-  const int32_t keyframeInterval = settings.getKeyframeInterval();
+  const auto& keyframeIntervalRange = videoEncoderExtra.keyframeIntervalRange;
+  const int32_t keyframeInterval =
+      settings.videoEncoderParameters().keyframeMode.value == 0 || keyframeIntervalRange.max == 0
+          ? 0
+          : std::clamp(settings.videoEncoderParameters().keyframeInterval.value,
+                       static_cast<int32_t>(keyframeIntervalRange.min),
+                       static_cast<int32_t>(keyframeIntervalRange.max));
   if (keyframeInterval > 0) {
     codecContext->gop_size = keyframeInterval;
   }
 
   try {
-    const auto& multipass =
-        util::safe_span_get(videoEncoderExtra.multipassModes, settings.getMultipass());
+    const auto& multipass = util::safe_span_get(videoEncoderExtra.multipassModes,
+                                                settings.videoEncoderParameters().multipass.value);
     const std::string multipassStr = std::string(multipass);
     ret = av_opt_set(codecContext->priv_data, "multipass", multipassStr.c_str(), 0);
     if (ret < 0) {

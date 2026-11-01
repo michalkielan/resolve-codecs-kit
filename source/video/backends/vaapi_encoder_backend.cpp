@@ -1,4 +1,5 @@
 #include "video/backends/vaapi_encoder_backend.h"
+#include "common/constants.h"
 #include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
@@ -8,6 +9,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 
@@ -87,23 +89,26 @@ StatusCode VaapiBackend::init(UniqueAVCodecContext& codecContext,
 void VaapiBackend::applyOptions(UniqueAVCodecContext& codecContext,
                                 const UIVideoSettingsController& settings,
                                 const VideoEncoderExtra& /*videoEncoderExtra*/) {
-  switch (settings.getQualityMode()) {
+  switch (settings.videoEncoderParameters().qualityMode.value) {
   case QualityMode::CQP:
     av_opt_set(codecContext->priv_data, "rc_mode", "CQP", /*search_flags=*/0);
-    codecContext->global_quality = settings.getQP();
+    codecContext->global_quality = std::max<int32_t>(0, settings.videoEncoderParameters().qp.value);
     break;
   case QualityMode::CRF:
-    av_opt_set_int(codecContext->priv_data, "crf", settings.getQP(), /*search_flags=*/0);
+    av_opt_set_int(codecContext->priv_data, "crf",
+                   std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
+                   /*search_flags=*/0);
     break;
   case QualityMode::VBR:
-    codecContext->bit_rate = settings.getBitRate();
+    codecContext->bit_rate = settings.videoEncoderParameters().bitRate.value * kBitsPerKilobit;
     break;
   default:
     LogWithContext(logLevelError, "Unsupported VAAPI quality mode: {}",
-                   static_cast<int>(settings.getQualityMode()));
+                   static_cast<int>(settings.videoEncoderParameters().qualityMode.value));
     std::abort();
   }
-  av_opt_set_int(codecContext->priv_data, "quality", settings.getPreset(), /*search_flags=*/0);
+  av_opt_set_int(codecContext->priv_data, "quality", settings.videoEncoderParameters().preset.value,
+                 /*search_flags=*/0);
 }
 
 StatusCode VaapiBackend::sendFrame(UniqueAVCodecContext& codecContext,

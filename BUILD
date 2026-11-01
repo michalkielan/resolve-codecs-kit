@@ -116,6 +116,7 @@ cc_binary(
         "source/plugin/scoped_buffer_lock.h",
         "source/ui/audio_settings_controller.cpp",
         "source/ui/audio_settings_controller.h",
+        "source/ui/encoder_parameter.h",
         "source/ui/video_settings_controller.cpp",
         "source/ui/video_settings_controller.h",
         "source/video/backends/nvenc_encoder_backend.cpp",

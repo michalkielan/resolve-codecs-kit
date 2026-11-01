@@ -1,9 +1,38 @@
 #pragma once
 
 #include "encoder/encoder_info.h"
+#include "ui/encoder_parameter.h"
 #include "wrapper/host_api.h"
 
 namespace rck {
+
+/// UI-configurable video encoder settings.
+struct UIVideoEncoderParameters {
+  /// Selected rate-control mode.
+  UIEncoderParameter<QualityMode> qualityMode;
+  /// Quantization parameter.
+  UIEncoderParameter<int32_t> qp;
+  /// Target bitrate in kilobits per second.
+  UIEncoderParameter<int32_t> bitRate;
+  /// Selected encoder preset index.
+  UIEncoderParameter<int32_t> preset;
+  /// Whether spatial adaptive quantization is enabled.
+  UIEncoderParameter<bool> spatialAq;
+  /// Whether temporal adaptive quantization is enabled.
+  UIEncoderParameter<bool> temporalAq;
+  /// Selected multipass mode index.
+  UIEncoderParameter<int32_t> multipass;
+  /// Selected adaptive quantization mode index.
+  UIEncoderParameter<int32_t> aqMode;
+  /// Selected tune mode index.
+  UIEncoderParameter<int32_t> tuneMode;
+  /// Lookahead depth in frames.
+  UIEncoderParameter<int32_t> lookahead;
+  /// Whether keyframe interval is automatic or explicitly configured.
+  UIEncoderParameter<int32_t> keyframeMode;
+  /// Keyframe interval in frames.
+  UIEncoderParameter<int32_t> keyframeInterval;
+};
 
 class UIVideoSettingsController {
  public:
@@ -12,6 +41,7 @@ class UIVideoSettingsController {
                             const EncoderInfo& encoderInfo);
   void load(IPropertyProvider* values);
   StatusCode render(HostListRef* settingsList) const;
+  const UIVideoEncoderParameters& videoEncoderParameters() const noexcept;
 
  private:
   void initDefaults();
@@ -19,48 +49,10 @@ class UIVideoSettingsController {
   StatusCode renderSettings(HostListRef* settingsList) const;
   std::string makeConfigEntryName(std::string_view configEntryName) const;
 
- public:
-  QualityMode getQualityMode() const noexcept;
-  int32_t getQP() const noexcept;
-  int32_t getBitRate() const noexcept;
-  int32_t getPreset() const noexcept;
-  bool getSpatialAq() const noexcept;
-  bool getTemporalAq() const noexcept;
-  int32_t getMultipass() const noexcept;
-  int32_t getAqMode() const noexcept;
-  int32_t getTune() const noexcept;
-  int32_t getLookahead() const noexcept;
-  int32_t getKeyframeInterval() const noexcept;
-
  private:
   HostCodecConfigCommon commonProps_;
   EncoderInfo encoderInfo_;
-
-  QualityMode qualityMode_{};
-  int32_t qp_{};
-  int32_t bitRate_{};
-  int32_t preset_{};
-  bool spatialAq_{};
-  bool temporalAq_{};
-  int32_t multipass_{};
-  int32_t aqMode_{};
-  int32_t tuneMode_{};
-  int32_t lookahead_{};
-  int32_t keyframeMode_{};
-  int32_t keyframeInterval_{};
-
-  std::string qualityModeId_;
-  std::string qpId_;
-  std::string bitrateId_;
-  std::string presetId_;
-  std::string spatialAqId_;
-  std::string temporalAqId_;
-  std::string multipassId_;
-  std::string aqModeId_;
-  std::string tuneModeId_;
-  std::string lookaheadId_;
-  std::string keyframeModeId_;
-  std::string keyframeIntervalId_;
+  UIVideoEncoderParameters videoEncoderParameters_;
 };
 
 } // namespace rck

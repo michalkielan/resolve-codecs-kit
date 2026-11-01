@@ -127,12 +127,14 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   bool enableAfterburner = false;
   bool enableDithering = false;
   if (uiSettingsController_) {
-    bitRateBps = uiSettingsController_->getBitrateKbps() * kBitsPerKilobit;
+    const auto& audioEncoderParameters = uiSettingsController_->audioEncoderParameters();
+    bitRateBps = audioEncoderParameters.bitrateKbps.value * kBitsPerKilobit;
     if (audioInfo.supportedAfterBurner) {
-      enableAfterburner = uiSettingsController_->getAfterburner();
+      enableAfterburner = audioEncoderParameters.afterburner.value;
     }
     if (audioInfo.supportedDithering) {
-      enableDithering = uiSettingsController_->getDithering();
+      enableDithering = audioEncoderParameters.dithering.value;
+      LogWithContext(logLevelWarn, "Dithering not supported");
     }
   }
 
@@ -197,7 +199,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
   uiSettingsController_ = std::make_unique<UIAudioSettingsController>(encoderInfo_);
   uiSettingsController_->load(hostBuffer);
 
-  const auto bitrateKbpsSetting = uiSettingsController_->getBitrateKbps();
+  const auto bitrateKbpsSetting = uiSettingsController_->audioEncoderParameters().bitrateKbps.value;
   if (bitrateKbpsSetting > 0) {
     const uint64_t bitRateBps = static_cast<uint64_t>(bitrateKbpsSetting) * kBitsPerKilobit;
     const StatusCode ret =
@@ -221,7 +223,7 @@ StatusCode AudioEncoder::DoOpen(HostBufferRef* hostBuffer) {
                  "DoOpen params: bitDepth={}, isFloat={}, samplingRate={}, "
                  "numChannels={}, trackIdx={}, bitrate={} Kbps",
                  bitDepth, isFloat, samplingRate, numChannels, trackIdx,
-                 uiSettingsController_->getBitrateKbps());
+                 uiSettingsController_->audioEncoderParameters().bitrateKbps.value);
 
   if (codecContext_ != nullptr && codecContext_->extradata != nullptr &&
       codecContext_->extradata_size > 0) {

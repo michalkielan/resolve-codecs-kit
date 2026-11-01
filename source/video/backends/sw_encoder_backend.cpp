@@ -8,6 +8,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 
@@ -23,11 +24,14 @@ StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
 void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
-  av_opt_set_int(codecContext->priv_data, "qp", settings.getQP(), /*search_flags=*/0);
+  av_opt_set_int(codecContext->priv_data, "qp",
+                 std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
+                 /*search_flags=*/0);
 
   if (!videoEncoderExtra.aqModes.empty()) {
     try {
-      const auto& aqMode = util::safe_span_get(videoEncoderExtra.aqModes, settings.getAqMode());
+      const auto& aqMode = util::safe_span_get(videoEncoderExtra.aqModes,
+                                               settings.videoEncoderParameters().aqMode.value);
       int ret = 0;
       if (std::string{codecContext->codec->name} == "libx265") {
         const std::string param{"aq-mode=" + std::string(aqMode)};
@@ -46,7 +50,8 @@ void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
 
   if (!videoEncoderExtra.tuneModes.empty()) {
     try {
-      const auto& tune = util::safe_span_get(videoEncoderExtra.tuneModes, settings.getTune());
+      const auto& tune = util::safe_span_get(videoEncoderExtra.tuneModes,
+                                             settings.videoEncoderParameters().tuneMode.value);
       if (tune != "none") {
         const std::string tuneStr{std::string(tune)};
         const int ret =

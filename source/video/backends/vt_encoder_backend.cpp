@@ -1,5 +1,6 @@
 #include "video/backends/vt_encoder_backend.h"
 #include "IOPluginDefs.h"
+#include "common/constants.h"
 #include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
@@ -9,6 +10,7 @@ extern "C" {
 #include <libavutil/opt.h>
 }
 
+#include <algorithm>
 #include <cstdlib>
 #include <utility>
 
@@ -25,7 +27,8 @@ void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
   try {
-    const auto& profile = util::safe_span_get(videoEncoderExtra.presets, settings.getPreset());
+    const auto& profile = util::safe_span_get(videoEncoderExtra.presets,
+                                              settings.videoEncoderParameters().preset.value);
     LogWithContext(logLevelInfo, "Setting video profile to: {}", profile);
     const std::string profileStr = std::string(profile);
     av_opt_set(codecContext->priv_data, "profile", profileStr.c_str(), /*search_flags=*/0);
@@ -33,18 +36,18 @@ void VtBackend::applyOptions(UniqueAVCodecContext& codecContext,
     LogWithContext(logLevelError, "Read profile failed: {}", err.what());
   }
 
-  const auto qualityMode = settings.getQualityMode();
+  const auto qualityMode = settings.videoEncoderParameters().qualityMode.value;
   LogWithContext(logLevelInfo, "Setting quality mode to: {}", asString(qualityMode));
   switch (qualityMode) {
   case QualityMode::CQP:
-    codecContext->global_quality = settings.getQP();
+    codecContext->global_quality = std::max<int32_t>(0, settings.videoEncoderParameters().qp.value);
     break;
   case QualityMode::VBR:
-    codecContext->bit_rate = settings.getBitRate();
+    codecContext->bit_rate = settings.videoEncoderParameters().bitRate.value * kBitsPerKilobit;
     break;
   default:
     LogWithContext(logLevelError, "Unsupported VideoToolbox quality mode: {}",
-                   static_cast<int>(settings.getQualityMode()));
+                   static_cast<int>(settings.videoEncoderParameters().qualityMode.value));
     std::abort();
   }
 }
