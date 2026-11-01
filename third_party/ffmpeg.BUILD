@@ -135,6 +135,7 @@ configure_make_variant(
             "@fdk_aac",
             "@opus",
             "@x264",
+            "@x265",
         ],
         "@platforms//os:linux": [
             "@fdk_aac",
