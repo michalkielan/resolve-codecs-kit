@@ -5,6 +5,9 @@
 ### Added
 - Log ffmpeg build configuration and cpu flags.
 
+### Changed
+- Build pkgconfig from source instead of use the preinstalled one.
+
 0.1.0 - 2026-11-02
 ------------------
 

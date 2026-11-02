@@ -9,8 +9,13 @@ build --enable_platform_specific_config
 build:linux --workspace_status_command=tools/fetch_version.sh
 build:macos --workspace_status_command=tools/fetch_version.sh
 build:linux --copt=-D_GNU_SOURCE
+build:linux --host_copt=-std=gnu17
 build:windows --workspace_status_command=tools/fetch_version.bat
 
 build:windows --action_env=BAZEL_SH
 build:windows --strategy=ForeignCc=standalone
+startup:windows --windows_enable_symlinks
+startup:windows --output_user_root=C:/b
+build:windows --enable_runfiles
+build:windows --action_env=MSYS=winsymlinks:nativestrict
 build:msvc --config=windows

@@ -58,12 +58,9 @@ configure_make_variant(
             # built by Bazel. $$EXT_BUILD_DEPS$$ is a rules_foreign_cc placeholder that
             # expands to the directory containing all built dependencies.
             "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig",
-            # On macOS, Bazel's sandbox only includes /bin:/usr/bin:/usr/local/bin by
-            # default. Homebrew installs pkg-config to /opt/homebrew/bin, need  to be
-            # explicitly added to PATH.
-            # TODO: replace with a hermetic pkg-config built from source via use_repo_rule
-            # to remove the dependency on the host machine having pkg-config installed.
-            "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+        },
+        "@platforms//os:linux": {
+            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig:$$EXT_BUILD_DEPS$$/nv_codec_headers/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libdrm/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libva/lib/pkgconfig",
         },
         "@platforms//os:windows": {
             # rules_foreign_cc assigns this PATH inside the MSYS2 shell, so it
@@ -137,6 +134,7 @@ configure_make_variant(
         "@x265",
     ] + select({
         "@platforms//os:linux": [
+            "@libva",
             "@nv_codec_headers",
         ],
         "@platforms//os:windows": [
@@ -149,6 +147,10 @@ configure_make_variant(
 filegroup(
     name = "runtime_libs",
     srcs = [":ffmpeg"] + select({
+        "@platforms//os:linux": [
+            "@libdrm",
+            "@libva",
+        ],
         "@platforms//os:windows": [
             "@fdk_aac",
             "@x265",

@@ -39,10 +39,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
             clang \
-            libdrm-dev \
-            libva-dev \
-            nasm \
-            pkg-config
+            nasm
 
       - name: Build Linux resolve-codecs-kit bundle
         run: >-

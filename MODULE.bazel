@@ -12,6 +12,12 @@ bazel_dep(name = "rules_cc", version = "0.2.22")
 bazel_dep(name = "rules_foreign_cc", version = "0.15.1")
 bazel_dep(name = "rules_python", version = "2.4.6")
 
+foreign_cc_tools = use_extension(
+    "@rules_foreign_cc//foreign_cc:extensions.bzl",
+    "tools",
+)
+use_repo(foreign_cc_tools, "meson_src")
+
 python = use_extension(
     "@rules_python//python/extensions:python.bzl",
     "python",
@@ -63,6 +69,22 @@ http_archive(
 )
 
 http_archive(
+    name = "libdrm",
+    build_file = "//third_party:libdrm.BUILD",
+    sha256 = "ac36293f61ca4aafaf4b16a2a7afff312aa4f5c37c9fbd797de9e3c0863ca379",
+    strip_prefix = "libdrm-2.4.124",
+    url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.124.tar.xz",
+)
+
+http_archive(
+    name = "libva",
+    build_file = "//third_party:libva.BUILD",
+    sha256 = "467c418c2640a178c6baad5be2e00d569842123763b80507721ab87eb7af8735",
+    strip_prefix = "libva-2.22.0",
+    url = "https://github.com/intel/libva/archive/refs/tags/2.22.0.tar.gz",
+)
+
+http_archive(
     name = "nv_codec_headers",
     build_file = "//third_party:nv_codec_headers.BUILD",
     sha256 = "86d15d1a7c0ac73a0eafdfc57bebfeba7da8264595bf531cf4d8db1c22940116",
@@ -95,5 +117,5 @@ http_archive(
 )
 
 register_toolchains(
-    "@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain",
+    "@rules_foreign_cc//toolchains:built_pkgconfig_toolchain",
 )
