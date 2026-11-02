@@ -12,6 +12,10 @@
 #include "video/video_encoder.h"
 #include "wrapper/host_api.h"
 
+extern "C" {
+#include <libavutil/cpu.h>
+}
+
 /// @brief Minimum supported API version.
 static constexpr const unsigned int kMinApiVersion = 1;
 
@@ -83,6 +87,11 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
   return StatusCode::errNone;
 }
 
+template<int Flag>
+constexpr std::string_view HasCpuFeature(const int cpuFlags) noexcept {
+  return (cpuFlags & Flag) ? "true" : "false";
+}
+
 StatusCode g_HandlePluginStart() {
   // perform libs initialization if needed
   LogWithContext(logLevelInfo, "Plugin version: {}", kVersion);
@@ -90,6 +99,23 @@ StatusCode g_HandlePluginStart() {
                  rck::utils::architectureInfo());
   LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
   LogWithContext(logLevelInfo, "FFmpeg build configuration: {}", avutil_configuration());
+
+  const int cpuFlags = av_get_cpu_flags();
+  LogWithContext(
+      logLevelInfo,
+      "FFmpeg CPU capabilities ("
+#if defined(__x86_64__) || defined(_M_X64)
+      "x86_64): SSE2: {}, SSSE3: {}, SSE4: {}, AVX: {}, AVX2: {}, "
+      "AVX512: {}",
+      HasCpuFeature<AV_CPU_FLAG_SSE2>(cpuFlags), HasCpuFeature<AV_CPU_FLAG_SSSE3>(cpuFlags),
+      HasCpuFeature<AV_CPU_FLAG_SSE4>(cpuFlags), HasCpuFeature<AV_CPU_FLAG_AVX>(cpuFlags),
+      HasCpuFeature<AV_CPU_FLAG_AVX2>(cpuFlags), HasCpuFeature<AV_CPU_FLAG_AVX512>(cpuFlags)
+#elif defined(__aarch64__) || defined(_M_ARM64)
+      "ARM64): ARMV8: {}, NEON: {}, SVE: {}, SVE2: {}",
+      HasCpuFeature<AV_CPU_FLAG_ARMV8>(cpuFlags), HasCpuFeature<AV_CPU_FLAG_NEON>(cpuFlags),
+      HasCpuFeature<AV_CPU_FLAG_SVE>(cpuFlags), HasCpuFeature<AV_CPU_FLAG_SVE2>(cpuFlags)
+#endif
+  );
 
   return StatusCode::errNone;
 }

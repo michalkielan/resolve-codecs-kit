@@ -3,7 +3,7 @@
 [Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.1.0...HEAD)
 --------------------------------------------------------------------------------------
 ### Added
-- Log ffmpeg build configuration.
+- Log ffmpeg build configuration and cpu flags.
 
 0.1.0 - 2026-11-02
 ------------------
