@@ -2,8 +2,6 @@
 
 [Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.1.0...HEAD)
 --------------------------------------------------------------------------------------
-### Changed
-- Bump bazel from 9.3.0 to 9.3.1
 
 0.1.0 - 2026-11-02
 ------------------
