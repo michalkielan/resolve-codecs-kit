@@ -85,9 +85,11 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
 
 StatusCode g_HandlePluginStart() {
   // perform libs initialization if needed
-  LogWithContext(logLevelInfo, "Version: {}", kVersion);
+  LogWithContext(logLevelInfo, "Plugin version: {}", kVersion);
   LogWithContext(logLevelInfo, "Platform: {} {}", rck::utils::platformInfo(),
                  rck::utils::architectureInfo());
+  LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
+  LogWithContext(logLevelInfo, "FFmpeg build configuration: {}", avutil_configuration());
 
   return StatusCode::errNone;
 }
