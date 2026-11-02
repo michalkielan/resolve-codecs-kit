@@ -1,0 +1,12 @@
+diff --git a/autoconf/private/checker/compilation.cc b/autoconf/private/checker/compilation.cc
+--- a/autoconf/private/checker/compilation.cc
++++ b/autoconf/private/checker/compilation.cc
+@@ -63,3 +63,7 @@
+-    return std::string(buffer.data());
++    std::string short_path(buffer.data());
++    if (short_path.find_first_of(" \t()&|<>^") != std::string::npos) {
++        return "\"" + short_path + "\"";
++    }
++    return short_path;
+ }
+ #endif

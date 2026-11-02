@@ -13,11 +13,17 @@ bazel_dep(name = "rules_cc", version = "0.2.22")
 bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_python", version = "2.4.6")
 
+single_version_override(
+    module_name = "rules_cc_autoconf",
+    patches = ["//third_party:rules_cc_autoconf-msvc-path-quoting.patch"],
+    patch_strip = 1,
+)
+
 foreign_cc_tools = use_extension(
     "@rules_foreign_cc//foreign_cc:extensions.bzl",
     "tools",
 )
-foreign_cc_tools.pkgconfig(
+foreign_cc_tools.m4(
     mode = "system",
     exec_compatible_with = ["@platforms//os:windows"],
 )
