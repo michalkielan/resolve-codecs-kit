@@ -34,9 +34,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
 
-      - name: Install MacOS build dependencies
-        run: brew install pkg-config
-
       - name: Build MacOS resolve-codecs-kit bundle
         run: >-
           bazel build

@@ -32,9 +32,6 @@ jobs:
           update: true
           install: >-
             make
-            pkgconf
-            autoconf
-            automake
             m4
             nasm
           path-type: inherit
