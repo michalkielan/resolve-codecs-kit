@@ -17,6 +17,7 @@ meson_with_requirements(
         "freedreno-kgsl": "false",
         "intel": "disabled",
         "install-test-programs": "false",
+        "libdir": "lib",
         "man-pages": "disabled",
         "nouveau": "disabled",
         "omap": "disabled",

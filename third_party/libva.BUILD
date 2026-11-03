@@ -11,6 +11,7 @@ meson_with_requirements(
     lib_source = ":sources",
     options = {
         "enable_docs": "false",
+        "libdir": "lib",
         "with_glx": "no",
         "with_wayland": "no",
         "with_win32": "no",
