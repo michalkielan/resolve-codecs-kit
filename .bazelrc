@@ -13,7 +13,6 @@ build:windows --workspace_status_command=tools/fetch_version.bat
 
 build:windows --action_env=BAZEL_SH
 build:windows --strategy=ForeignCc=standalone
-startup:windows --windows_enable_symlinks
 startup:windows --output_user_root=C:/b
 build:windows --enable_runfiles
 build:windows --action_env=MSYS=winsymlinks:nativestrict
