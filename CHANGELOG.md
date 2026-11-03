@@ -8,6 +8,9 @@
 ### Changed
 - Migrate pkg-config->pkgconf
 
+### Fixed
+- Audio encoder unit test
+
 0.1.0 - 2026-11-02
 ------------------
 

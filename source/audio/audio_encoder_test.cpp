@@ -7,10 +7,10 @@
 #include "IOPluginProps.h"
 #include "audio/audio_encoder.h"
 #include "tests_util/mock_host_api.h"
-#include "ui/audio_settings_controller.h"
 #include "wrapper/host_api.h"
 
 using namespace IOPlugin;
+using namespace rck;
 
 constexpr const std::array<std::string_view, 3> kDummyAudioEncoderInfoSupportedContainers = {
     "m4a", "mkv", "mov"};
@@ -23,9 +23,13 @@ constexpr const EncoderInfo kDummyAudioEncoderInfo = {
     .fourCC = 'aac ',
     .encoderName = "aac",
     .supportedContainers = kDummyAudioEncoderInfoSupportedContainers,
-    .extra = AudioEncoderExtra{.defaultBitRateBps = kDefaultBitrate,
-                               .audioEncoderCodecType = AudioEncoderCodecType::Aac}
-
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = 128000,
+            .sampleFormat = AudioSampleFormat::FloatPlanar,
+            .supportedAfterBurner = false,
+            .supportedDithering = false,
+        },
 };
 
 constexpr const EncoderInfo kUnknownAudioEncoderInfo = {
@@ -36,9 +40,13 @@ constexpr const EncoderInfo kUnknownAudioEncoderInfo = {
     .fourCC = '1234',
     .encoderName = "dummy",
     .supportedContainers = kDummyAudioEncoderInfoSupportedContainers,
-    .extra = AudioEncoderExtra{.defaultBitRateBps = kDefaultBitrate,
-                               .audioEncoderCodecType = AudioEncoderCodecType::Unknown}
-
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = 128000,
+            .sampleFormat = AudioSampleFormat::FloatPlanar,
+            .supportedAfterBurner = false,
+            .supportedDithering = false,
+        },
 };
 
 class AudioEncoderTestable : public AudioEncoder {
@@ -58,12 +66,12 @@ class AudioEncoderTest : public MockHostAPITest {
 
   void initCodecProperties(HostPropertyCollectionRef& codecInfo, const EncoderInfo& encoderInfo) {
     codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
-                          kDummyAudioEncoderInfo.uuid.size());
+                          encoderInfo.uuid.size());
 
     codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
-                          kDummyAudioEncoderInfo.codecName.size());
+                          encoderInfo.codecName.size());
 
-    uint32_t fourCC = kDummyAudioEncoderInfo.fourCC;
+    uint32_t fourCC = encoderInfo.fourCC;
     codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &fourCC, 1);
 
     uint32_t mediaAudioVal = MediaType::mediaAudio;
@@ -77,8 +85,8 @@ class AudioEncoderTest : public MockHostAPITest {
     uint32_t bitDepth = 24;
     codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
 
-    uint32_t isFloat = 0;
-    codecInfo.SetProperty(pIOPropIsFloat, propTypeUInt32, &isFloat, 1);
+    uint8_t isFloat = 0;
+    codecInfo.SetProperty(pIOPropIsFloat, propTypeUInt8, &isFloat, 1);
 
     uint32_t sampleRate = 48000;
     codecInfo.SetProperty(pIOPropSamplingRate, propTypeUInt32, &sampleRate, 1);

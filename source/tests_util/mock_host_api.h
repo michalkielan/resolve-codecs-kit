@@ -25,14 +25,15 @@ class MockHostAPI {
 
   static IOPlugin::StatusCode HandleMessage(IOPlugin::MessageID p_MsgID, ...);
 
-  static const IOPlugin::APIContext kApi;
+  static IOPlugin::APIContext createApi();
 };
 
 class MockHostAPITest : public ::testing::Test {
  protected:
   void SetUp() override {
     MockHostAPI::instance().clear();
-    SetHostAPI(&MockHostAPI::kApi);
+    const auto api = MockHostAPI::createApi();
+    SetHostAPI(&api);
   }
 
   void TearDown() override {
