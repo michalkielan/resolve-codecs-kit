@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
@@ -95,10 +95,6 @@ powershell -NoProfile -Command "Compress-Archive -Path 'bundle\\resolve_codecs_k
 cc_binary(
     name = "resolve_codecs_kit",
     srcs = [
-        "source/audio/audio_encoder.cpp",
-        "source/audio/audio_encoder.h",
-        "source/audio/pcm_frame_buffer.cpp",
-        "source/audio/pcm_frame_buffer.h",
         "source/avutil/av_util.cpp",
         "source/avutil/av_util.h",
         "source/codecs/audio/aac.h",
@@ -128,6 +124,10 @@ cc_binary(
         "source/video/video_encoder_backend.h",
         "source/video/video_encoder_backend_factory.cpp",
         "source/video/video_encoder_backend_factory.h",
+        "//source/audio:audio_encoder.cpp",
+        "//source/audio:audio_encoder.h",
+        "//source/audio:pcm_frame_buffer.cpp",
+        "//source/audio:pcm_frame_buffer.h",
     ] + select({
         "@platforms//os:linux": [
             "source/codecs/video/linux/h264_vaapi.h",
@@ -193,77 +193,9 @@ cc_binary(
     ],
 )
 
-cc_library(
-    name = "resolve_codecs_kit_lib",
-    srcs = [
-        "source/audio/audio_encoder.cpp",
-        "source/audio/audio_encoder.h",
-        "source/audio/pcm_frame_buffer.cpp",
-        "source/audio/pcm_frame_buffer.h",
-        "source/avutil/av_util.cpp",
-        "source/avutil/av_util.h",
-        "source/codecs/audio/aac.h",
-        "source/codecs/audio/fdk_aac.h",
-        "source/encoder/encoder_info.h",
-        "source/plugin/plugin_utils.cpp",
-        "source/plugin/plugin_utils.h",
-        "source/plugin/scoped_buffer_lock.cpp",
-        "source/plugin/scoped_buffer_lock.h",
-        "source/ui/audio_settings_controller.cpp",
-        "source/ui/audio_settings_controller.h",
-        "source/ui/encoder_parameter.h",
-    ] + select({
-        "@platforms//os:macos": [
-            "source/codecs/audio/macos/aac_at.h",
-        ],
-        "//conditions:default": [],
-    }),
-    copts = CPP_STD + select({
-        "@platforms//os:linux": COMMON_COPTS,
-        "@platforms//os:macos": COMMON_COPTS,
-        "@platforms//os:windows": [
-            "/EHsc",
-            "/wd4101",
-        ],
-        "//conditions:default": [],
-    }),
-    features = select({
-        "@platforms//os:windows": ["-default_cpp_std"],
-        "//conditions:default": [],
-    }),
-    includes = ["source"],
-    deps = [
-        "//source/common",
-        "//source/logger",
-        "//source/wrapper",
-        "@ffmpeg",
-    ],
-)
-
-cc_library(
-    name = "mock_host_api",
-    testonly = True,
-    srcs = ["source/tests_util/mock_host_api.cpp"],
-    hdrs = ["source/tests_util/mock_host_api.h"],
-    includes = ["source"],
-    deps = [
-        "//source/wrapper",
-        "@googletest//:gtest",
-    ],
-)
-
-cc_test(
-    name = "audio_encoder_test",
-    srcs = ["source/audio/audio_encoder_test.cpp"],
-    copts = CPP_STD,
-    deps = [
-        ":mock_host_api",
-        ":resolve_codecs_kit_lib",
-        "//source/wrapper",
-        "@ffmpeg",
-        "@googletest//:gtest",
-        "@googletest//:gtest_main",
-    ],
+exports_files(
+    glob(["source/**"]),
+    visibility = ["//visibility:public"],
 )
 
 config_setting(
