@@ -7,7 +7,6 @@
 #include "IOPluginProps.h"
 #include "audio/audio_encoder.h"
 #include "tests_util/mock_host_api.h"
-#include "ui/audio_settings_controller.h"
 #include "wrapper/host_api.h"
 
 using namespace IOPlugin;
@@ -24,12 +23,13 @@ constexpr const EncoderInfo kDummyAudioEncoderInfo = {
     .fourCC = 'aac ',
     .encoderName = "aac",
     .supportedContainers = kDummyAudioEncoderInfoSupportedContainers,
-    .extra = AudioEncoderExtra{
-        .defaultBitRateBps = 128000,
-        .sampleFormat = AudioSampleFormat::FloatPlanar,
-        .supportedAfterBurner = false,
-        .supportedDithering = false,
-    },
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = 128000,
+            .sampleFormat = AudioSampleFormat::FloatPlanar,
+            .supportedAfterBurner = false,
+            .supportedDithering = false,
+        },
 };
 
 constexpr const EncoderInfo kUnknownAudioEncoderInfo = {
@@ -40,12 +40,13 @@ constexpr const EncoderInfo kUnknownAudioEncoderInfo = {
     .fourCC = '1234',
     .encoderName = "dummy",
     .supportedContainers = kDummyAudioEncoderInfoSupportedContainers,
-    .extra = AudioEncoderExtra{
-        .defaultBitRateBps = 128000,
-        .sampleFormat = AudioSampleFormat::FloatPlanar,
-        .supportedAfterBurner = false,
-        .supportedDithering = false,
-    },
+    .extra =
+        AudioEncoderExtra{
+            .defaultBitRateBps = 128000,
+            .sampleFormat = AudioSampleFormat::FloatPlanar,
+            .supportedAfterBurner = false,
+            .supportedDithering = false,
+        },
 };
 
 class AudioEncoderTestable : public AudioEncoder {

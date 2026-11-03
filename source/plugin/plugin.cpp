@@ -16,9 +16,6 @@ extern "C" {
 #include <libavutil/cpu.h>
 }
 
-/// @brief Minimum supported API version.
-static constexpr const unsigned int kMinApiVersion = 1;
-
 /// @brief Plugin UUID.
 static constexpr const std::array<uint8_t, kUuidLength> kPluginUuid = {
     0xf4, 0x31, 0x7f, 0x72, 0x33, 0xe5, 0xd4, 0xeb, 0x24, 0xd2, 0xa9, 0xe5, 0x58, 0x60, 0x62, 0xb5};
