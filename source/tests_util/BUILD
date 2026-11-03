@@ -12,7 +12,7 @@ COMMON_COPTS = [
 ]
 
 cc_library(
-    name = "host_mock_api",
+    name = "mock_host_api",
     testonly = True,
     srcs = ["mock_host_api.cpp"],
     hdrs = ["mock_host_api.h"],
@@ -21,11 +21,6 @@ cc_library(
         "//source/wrapper",
         "@googletest//:gtest",
     ],
-)
-
-alias(
-    name = "mock_host_api",
-    actual = ":host_mock_api",
 )
 
 cc_library(
@@ -73,9 +68,4 @@ cc_library(
         "//source/wrapper",
         "@ffmpeg",
     ],
-)
-
-alias(
-    name = "resolve_codecs_kit_lib",
-    actual = ":resolve_codecs_kit_test_lib",
 )

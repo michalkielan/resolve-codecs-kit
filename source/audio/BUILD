@@ -14,7 +14,7 @@ cc_test(
     copts = CPP_STD,
     includes = [".."],
     deps = [
-        "//source/tests_util:host_mock_api",
+        "//source/tests_util:mock_host_api",
         "//source/tests_util:resolve_codecs_kit_test_lib",
         "//source/wrapper",
         "@ffmpeg",
