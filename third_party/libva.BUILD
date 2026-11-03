@@ -7,7 +7,6 @@ filegroup(
 
 meson_with_requirements(
     name = "libva",
-    requirements = [],
     lib_source = ":sources",
     options = {
         "enable_docs": "false",
@@ -30,7 +29,8 @@ meson_with_requirements(
         "libva.so.2",
         "libva.so.2.2200.0",
     ],
+    requirements = [],
     target_compatible_with = ["@platforms//os:linux"],
-    deps = ["@libdrm//:libdrm"],
     visibility = ["//visibility:public"],
+    deps = ["@libdrm"],
 )

@@ -7,7 +7,6 @@ filegroup(
 
 meson_with_requirements(
     name = "libdrm",
-    requirements = [],
     lib_source = ":sources",
     options = {
         "amdgpu": "disabled",
@@ -35,6 +34,7 @@ meson_with_requirements(
         "libdrm.so.2",
         "libdrm.so.2.124.0",
     ],
+    requirements = [],
     target_compatible_with = ["@platforms//os:linux"],
     visibility = ["//visibility:public"],
 )
