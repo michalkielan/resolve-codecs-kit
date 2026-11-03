@@ -12,8 +12,15 @@ build:linux --copt=-D_GNU_SOURCE
 build:windows --workspace_status_command=tools/fetch_version.bat
 
 build:windows --action_env=BAZEL_SH
+
+# Run rules_foreign_cc actions outside the Windows sandbox.
 build:windows --strategy=ForeignCc=standalone
+
+# Keep Bazel's output paths short to avoid Windows path-length issues.
 startup:windows --output_user_root=C:/b
+
+# Provide runfiles required by rules_foreign_cc on Windows.
 build:windows --enable_runfiles
+
+# Make MSYS create native Windows symlinks for foreign builds.
 build:windows --action_env=MSYS=winsymlinks:nativestrict
-build:msvc --config=windows
