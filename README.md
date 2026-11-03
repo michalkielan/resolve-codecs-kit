@@ -1,5 +1,9 @@
 # resolve-codecs-kit
 
+[![Build Linux](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-linux.yml/badge.svg)](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-linux.yml)
+[![Build macOS](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-macos.yml/badge.svg)](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-macos.yml)
+[![Build Windows](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-windows.yml/badge.svg)](https://github.com/michalkielan/resolve-codecs-kit/actions/workflows/build-windows.yml)
+
 **An FFmpeg-powered DaVinci Resolve plugin that adds audio and video codec options for exporting media.**
 
 The plugin provides configurable encoder choices across supported platforms, including software and hardware-accelerated codecs.
