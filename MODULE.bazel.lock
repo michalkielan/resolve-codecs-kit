@@ -252,7 +252,7 @@
   "moduleExtensions": {
     "@@hedron_compile_commands+//:workspace_setup.bzl%hedron_compile_commands_extension": {
       "general": {
-        "bzlTransitiveDigest": "0zPCGDR5z4sUfp9FkccoK5MZfTIiy8QTnuJOC7t3mqM=",
+        "bzlTransitiveDigest": "VKEmPr7MT1P804IDmQM/jmNu9PsxMc7rhjjAe4NyGdg=",
         "usagesDigest": "CbJ2MjubH36j9xaONhhASfhodhpi5fzvuyg/IW2f7Ds=",
         "recordedInputs": [
           "REPO_MAPPING:hedron_compile_commands+,bazel_tools bazel_tools"
@@ -262,7 +262,7 @@
     },
     "@@hedron_compile_commands+//:workspace_setup_transitive.bzl%hedron_compile_commands_extension": {
       "general": {
-        "bzlTransitiveDigest": "Kayx4q5dOQHibo9D2BBer/LJlAmUARyYZGSf62SJUJU=",
+        "bzlTransitiveDigest": "IfDf0vEa2jjQ11RNpUM0u4xftPXIs+pyM8IMVkRqVMk=",
         "usagesDigest": "yxZQbFglJyjpn7JZ9mhIc3EhLzZivlbs6wiHWOKJ/UA=",
         "recordedInputs": [],
         "generatedRepoSpecs": {}
@@ -270,7 +270,7 @@
     },
     "@@hedron_compile_commands+//:workspace_setup_transitive_transitive.bzl%hedron_compile_commands_extension": {
       "general": {
-        "bzlTransitiveDigest": "iJf+rzc+yeILXszJayN8HDOU365vOknI+7JpC84BdIs=",
+        "bzlTransitiveDigest": "1p58k3o2Jgjt/pBE7cb8WmmkplrSguIKma/h32x7X10=",
         "usagesDigest": "GkOuy/k8wz0dbKMeEJFKEJB3CWkMZt3DYcPgj4lALkI=",
         "recordedInputs": [],
         "generatedRepoSpecs": {}
@@ -278,7 +278,7 @@
     },
     "@@hedron_compile_commands+//:workspace_setup_transitive_transitive_transitive.bzl%hedron_compile_commands_extension": {
       "general": {
-        "bzlTransitiveDigest": "8sWqae2J0n35Tq4ABGyfENrfehE+0QznPA43F+U+dng=",
+        "bzlTransitiveDigest": "arNWX4EleUjJxqkM5nCRTj+ce05Zz1gSdGH1DCKOoLs=",
         "usagesDigest": "WZExKK/BI4lqpUZfPpv4YARDE1Y7igQB+wYGKvNoCKs=",
         "recordedInputs": [],
         "generatedRepoSpecs": {}

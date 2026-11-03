@@ -9,6 +9,7 @@ bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
 
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_cc", version = "0.2.22")
+bazel_dep(name = "m4", version = "1.4.21.bcr.8")
 #bazel_dep(name = "rules_foreign_cc", version = "0.16.0")
 bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_python", version = "2.4.6")
@@ -26,6 +27,16 @@ foreign_cc_tools = use_extension(
 foreign_cc_tools.m4(
     mode = "system",
     exec_compatible_with = ["@platforms//os:windows"],
+)
+foreign_cc_tools.m4(
+    mode = "custom",
+    target = "@m4",
+    exec_compatible_with = ["@platforms//os:linux"],
+)
+foreign_cc_tools.m4(
+    mode = "custom",
+    target = "@m4",
+    exec_compatible_with = ["@platforms//os:macos"],
 )
 
 python = use_extension(
