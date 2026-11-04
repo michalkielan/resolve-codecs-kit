@@ -96,6 +96,7 @@ StatusCode g_HandlePluginStart() {
                  rck::utils::architectureInfo());
   LogWithContext(logLevelInfo, "FFmpeg version: {}", av_version_info());
   LogWithContext(logLevelInfo, "FFmpeg build configuration: {}", avutil_configuration());
+  LogWithContext(logLevelInfo, "FFmpeg licence: {}", avutil_license());
 
   const int cpuFlags = av_get_cpu_flags();
   LogWithContext(

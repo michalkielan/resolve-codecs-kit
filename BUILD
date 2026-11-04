@@ -160,6 +160,10 @@ cc_binary(
         ],
         "//conditions:default": [],
     }),
+    defines = select({
+        ":enable_gpl": ["ENABLE_GPL"],
+        "//conditions:default": [],
+    }),
     features = select({
         "@platforms//os:windows": ["-default_cpp_std"],
         "//conditions:default": [],
@@ -196,6 +200,21 @@ cc_binary(
 exports_files(
     glob(["source/**"]),
     visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "enable_gpl",
+    define_values = {
+        "enable_gpl": "true",
+    },
+)
+
+config_setting(
+    name = "windows_enable_gpl",
+    constraint_values = ["@platforms//os:windows"],
+    define_values = {
+        "enable_gpl": "true",
+    },
 )
 
 config_setting(

@@ -4,6 +4,7 @@
 --------------------------------------------------------------------------------------
 ### Added
 - Log ffmpeg build configuration and cpu flags.
+- Support GPL-compatible builds.
 
 ### Changed
 - Migrate pkg-config->pkgconf

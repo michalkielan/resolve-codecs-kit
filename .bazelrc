@@ -6,6 +6,9 @@ common --color=yes
 
 build --enable_platform_specific_config
 
+# Use to enable GPL-compatible FFmpeg builds.
+build:enable_gpl --define=enable_gpl=true
+
 build:linux --workspace_status_command=tools/fetch_version.sh
 build:macos --workspace_status_command=tools/fetch_version.sh
 build:linux --copt=-D_GNU_SOURCE

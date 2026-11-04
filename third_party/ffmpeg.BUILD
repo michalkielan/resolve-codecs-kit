@@ -15,14 +15,19 @@ configure_make_variant(
         "--disable-programs",
         "--disable-static",
         "--enable-gpl",
-        "--enable-libfdk-aac",
         "--enable-libopus",
         "--enable-libx264",
         "--enable-libx265",
-        "--enable-nonfree",
         "--enable-pic",
         "--enable-shared",
+        "--enable-version3",
     ] + select({
+        "@//:enable_gpl": [],
+        "//conditions:default": [
+            "--enable-libfdk-aac",
+            "--enable-nonfree",
+        ],
+    }) + select({
         "@platforms//os:macos": [
             "--enable-audiotoolbox",
             "--enable-encoder=aac_at",
@@ -128,11 +133,13 @@ configure_make_variant(
     toolchain = "@rules_foreign_cc//toolchains:preinstalled_make_toolchain",
     visibility = ["//visibility:public"],
     deps = [
-        "@fdk_aac",
         "@opus",
         "@x264",
         "@x265",
     ] + select({
+        "@//:enable_gpl": [],
+        "//conditions:default": ["@fdk_aac"],
+    }) + select({
         "@platforms//os:linux": [
             "@libva",
             "@nv_codec_headers",
@@ -151,10 +158,11 @@ filegroup(
             "@libdrm",
             "@libva",
         ],
-        "@platforms//os:windows": [
-            "@fdk_aac",
-            "@x265",
-        ],
+        "@platforms//os:windows": ["@x265"],
+        "//conditions:default": [],
+    }) + select({
+        "@//:windows_enable_gpl": [],
+        "@platforms//os:windows": ["@fdk_aac"],
         "//conditions:default": [],
     }),
     visibility = ["//visibility:public"],
