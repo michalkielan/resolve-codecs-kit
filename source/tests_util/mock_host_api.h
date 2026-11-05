@@ -1,12 +1,15 @@
 #pragma once
+
 #include "IOPluginDefs.h"
 #include "wrapper/host_api.h"
 #include <gtest/gtest.h>
+#include <cstdint>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 struct MockProperty {
-  IOPlugin::PropertyType type;
+  IOPlugin::PropertyType type{};
   std::vector<uint8_t> data;
 };
 
@@ -17,15 +20,20 @@ class MockHostAPI {
     return inst;
   }
 
-  void clear() {
+  void clear() noexcept {
     properties_.clear();
   }
 
-  std::unordered_map<std::string, MockProperty> properties_;
+  std::unordered_map<std::string, MockProperty>& properties() noexcept {
+    return properties_;
+  }
 
   static IOPlugin::StatusCode HandleMessage(IOPlugin::MessageID p_MsgID, ...);
 
   static IOPlugin::APIContext createApi();
+
+ private:
+  std::unordered_map<std::string, MockProperty> properties_;
 };
 
 class MockHostAPITest : public ::testing::Test {

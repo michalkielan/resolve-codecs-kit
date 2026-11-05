@@ -1,8 +1,17 @@
 #include "tests_util/mock_host_api.h"
 
 #include <cstdarg>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <utility>
+#include <vector>
 
 #include "common/constants.h"
+#include "wrapper/IOPluginDefs.h"
+#include "wrapper/IOPluginProps.h"
+#include "wrapper/host_api.h"
+#include "wrapper/plugin_api.h"
 
 IOPlugin::APIContext MockHostAPI::createApi() {
   IOPlugin::APIContext api{};
@@ -12,7 +21,7 @@ IOPlugin::APIContext MockHostAPI::createApi() {
 }
 
 IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...) {
-  auto& properties = MockHostAPI::instance().properties_;
+  auto& properties = MockHostAPI::instance().properties();
   va_list args;
   va_start(args, p_MsgID);
 
@@ -33,11 +42,11 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
   if (p_MsgID == msgPropSet) {
     va_arg(args, void*); // m_pOpaque
     PropertyID propID = va_arg(args, PropertyID);
-    PropertyType propType = static_cast<PropertyType>(va_arg(args, int)); // enum → int
+    const auto propType = static_cast<PropertyType>(va_arg(args, int));
     const void* pValue = va_arg(args, const void*);
-    int numValues = va_arg(args, int);
+    const int numValues = va_arg(args, int);
 
-    size_t byteSize = 0;
+    std::size_t byteSize = 0;
     switch (propType) {
     case propTypeUInt32:
       byteSize = numValues * sizeof(uint32_t);
@@ -62,9 +71,11 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
       break;
     }
 
-    auto* bytes = reinterpret_cast<const uint8_t*>(pValue);
-    properties[propID].data = std::vector<uint8_t>(bytes, bytes + byteSize);
-    properties[propID].type = propType;
+    std::vector<uint8_t> data(byteSize);
+    if (byteSize > 0) {
+      std::memcpy(data.data(), pValue, byteSize);
+    }
+    properties.insert_or_assign(propID, MockProperty{propType, std::move(data)});
     va_end(args);
     return StatusCode::errNone;
   }
@@ -76,10 +87,10 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
     const void** ppValue = va_arg(args, const void**);
     int* pNumValues = va_arg(args, int*);
 
-    auto it = properties.find(propID);
-    if (it != properties.end()) {
-      *ppValue = it->second.data.data();
-      *pType = it->second.type;
+    const auto property = properties.find(propID);
+    if (property != properties.end()) {
+      *ppValue = property->second.data.data();
+      *pType = property->second.type;
       *pNumValues = 1;
       va_end(args);
       return StatusCode::errNone;
@@ -92,15 +103,13 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
   return errUnsupported;
 }
 
-#include "wrapper/plugin_api.h"
-
-#if defined(_MSC_VER)
+#ifdef _MSC_VER
 #define WEAK_STUB
 #else
 #define WEAK_STUB __attribute__((weak))
 #endif
 
-WEAK_STUB StatusCode g_HandleCreateObj(unsigned char*, ObjectRef*) {
+WEAK_STUB StatusCode g_HandleCreateObj(unsigned char* /*p_pUUID*/, ObjectRef* /*p_ppObj*/) {
   return errUnsupported;
 }
 WEAK_STUB StatusCode g_HandlePluginStart() {
@@ -109,17 +118,17 @@ WEAK_STUB StatusCode g_HandlePluginStart() {
 WEAK_STUB StatusCode g_HandlePluginTerminate() {
   return errNone;
 }
-WEAK_STUB StatusCode g_HandleGetInfo(HostPropertyCollectionRef*) {
+WEAK_STUB StatusCode g_HandleGetInfo(HostPropertyCollectionRef* /*p_pBag*/) {
   return errNone;
 }
-WEAK_STUB StatusCode g_ListCodecs(HostListRef*) {
+WEAK_STUB StatusCode g_ListCodecs(HostListRef* /*p_pList*/) {
   return errNone;
 }
-WEAK_STUB StatusCode g_ListContainers(HostListRef*) {
+WEAK_STUB StatusCode g_ListContainers(HostListRef* /*p_pList*/) {
   return errNone;
 }
-WEAK_STUB StatusCode g_GetEncoderSettings(unsigned char*,
-                                          HostPropertyCollectionRef*,
-                                          HostListRef*) {
+WEAK_STUB StatusCode g_GetEncoderSettings(unsigned char* /*p_pUUID*/,
+                                          HostPropertyCollectionRef* /*p_pValues*/,
+                                          HostListRef* /*p_pSettingsList*/) {
   return errUnsupported;
 }
