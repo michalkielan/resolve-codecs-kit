@@ -10,6 +10,7 @@
 
 struct MockProperty {
   IOPlugin::PropertyType type{};
+  int numValues{};
   std::vector<uint8_t> data;
 };
 

@@ -14,13 +14,13 @@
 
 namespace {
 
-constexpr std::array<std::string_view, 3> kDummyAudioEncoderInfoSupportedContainers = {
+constexpr std::array<std::string_view, 3> kDummyAudioEncoderInfoSupportedContainers{
     "m4a",
     "mkv",
     "mov",
 };
 
-constexpr rck::EncoderInfo kDummyAudioEncoderInfo = {
+constexpr rck::EncoderInfo kDummyAudioEncoderInfo{
     .uuid =
         {
             0xd8,
@@ -54,7 +54,7 @@ constexpr rck::EncoderInfo kDummyAudioEncoderInfo = {
         },
 };
 
-constexpr rck::EncoderInfo kUnknownAudioEncoderInfo = {
+constexpr rck::EncoderInfo kUnknownAudioEncoderInfo{
     .uuid =
         {
             0x1a,
@@ -88,10 +88,10 @@ constexpr rck::EncoderInfo kUnknownAudioEncoderInfo = {
         },
 };
 
-constexpr uint32_t kChannelCount = 2;
-constexpr uint32_t kBitDepth = 24;
-constexpr uint32_t kSampleRate = 48000;
-constexpr size_t kBufferSize = 1024;
+constexpr uint32_t kChannelCount{2};
+constexpr uint32_t kBitDepth{24};
+constexpr uint32_t kSampleRate{48000};
+constexpr size_t kBufferSize{1024};
 
 class AudioEncoderTestable : public rck::AudioEncoder {
  public:
@@ -113,32 +113,32 @@ class AudioEncoderTest : public MockHostAPITest {
                           encoderInfo.codecName.data(),
                           static_cast<int>(encoderInfo.codecName.size()));
 
-    uint32_t fourCC = encoderInfo.fourCC;
+    uint32_t fourCC{encoderInfo.fourCC};
     codecInfo.SetProperty(IOPlugin::pIOPropFourCC, IOPlugin::propTypeUInt32, &fourCC, 1);
 
-    uint32_t mediaAudioVal = IOPlugin::MediaType::mediaAudio;
+    uint32_t mediaAudioVal{IOPlugin::MediaType::mediaAudio};
     codecInfo.SetProperty(IOPlugin::pIOPropMediaType, IOPlugin::propTypeUInt32, &mediaAudioVal, 1);
 
-    uint32_t dirEncodeVal = IOPlugin::CodecDirection::dirEncode;
+    uint32_t dirEncodeVal{IOPlugin::CodecDirection::dirEncode};
     codecInfo.SetProperty(IOPlugin::pIOPropCodecDirection, IOPlugin::propTypeUInt32, &dirEncodeVal,
                           1);
-    uint32_t numChannels = kChannelCount;
+    uint32_t numChannels{kChannelCount};
     codecInfo.SetProperty(IOPlugin::pIOPropNumChannels, IOPlugin::propTypeUInt32, &numChannels, 1);
 
-    uint32_t bitDepth = kBitDepth;
+    uint32_t bitDepth{kBitDepth};
     codecInfo.SetProperty(IOPlugin::pIOPropBitDepth, IOPlugin::propTypeUInt32, &bitDepth, 1);
 
-    uint8_t isFloat = 0;
+    uint8_t isFloat{};
     codecInfo.SetProperty(IOPlugin::pIOPropIsFloat, IOPlugin::propTypeUInt8, &isFloat, 1);
 
-    uint32_t sampleRate = kSampleRate;
+    uint32_t sampleRate{kSampleRate};
     codecInfo.SetProperty(IOPlugin::pIOPropSamplingRate, IOPlugin::propTypeUInt32, &sampleRate, 1);
   }
 };
 
 TEST_F(AudioEncoderTest, AudioEncoderInitTestIsSuccess) {
   int dummy = 0;
-  IOPlugin::HostPropertyCollectionRef codecInfo(&dummy);
+  IOPlugin::HostPropertyCollectionRef codecInfo{&dummy};
 
   ASSERT_TRUE(codecInfo.IsValid());
 
@@ -154,7 +154,7 @@ TEST_F(AudioEncoderTest, AudioEncoderInitTestIsSuccess) {
 
 TEST_F(AudioEncoderTest, AudioEncoderInitTestFailsOnWrongCodec) {
   int dummy = 0;
-  IOPlugin::HostPropertyCollectionRef codecInfo(&dummy);
+  IOPlugin::HostPropertyCollectionRef codecInfo{&dummy};
 
   ASSERT_TRUE(codecInfo.IsValid());
 

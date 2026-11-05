@@ -5,6 +5,7 @@
 ### Added
 - Log ffmpeg build configuration and cpu flags.
 - Support GPL-compatible builds.
+- Video encoder unit test
 
 ### Changed
 - Migrate pkg-config->pkgconf

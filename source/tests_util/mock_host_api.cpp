@@ -33,7 +33,7 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
   if (p_MsgID == msgCreate) {
     va_arg(args, void*); // uuid
     void** ppOpaque = va_arg(args, void**);
-    static int dummyObj = 0;
+    static int dummyObj{};
     *ppOpaque = &dummyObj;
     va_end(args);
     return StatusCode::errNone;
@@ -41,12 +41,12 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
 
   if (p_MsgID == msgPropSet) {
     va_arg(args, void*); // m_pOpaque
-    PropertyID propID = va_arg(args, PropertyID);
-    const auto propType = static_cast<PropertyType>(va_arg(args, int));
-    const void* pValue = va_arg(args, const void*);
-    const int numValues = va_arg(args, int);
+    PropertyID propID{va_arg(args, PropertyID)};
+    const auto propType{static_cast<PropertyType>(va_arg(args, int))};
+    const void* pValue{va_arg(args, const void*)};
+    const int numValues{va_arg(args, int)};
 
-    std::size_t byteSize = 0;
+    std::size_t byteSize{};
     switch (propType) {
     case propTypeUInt32:
       byteSize = numValues * sizeof(uint32_t);
@@ -75,23 +75,23 @@ IOPlugin::StatusCode MockHostAPI::HandleMessage(IOPlugin::MessageID p_MsgID, ...
     if (byteSize > 0) {
       std::memcpy(data.data(), pValue, byteSize);
     }
-    properties.insert_or_assign(propID, MockProperty{propType, std::move(data)});
+    properties.insert_or_assign(propID, MockProperty{propType, numValues, std::move(data)});
     va_end(args);
     return StatusCode::errNone;
   }
 
   if (p_MsgID == msgPropGet) {
     va_arg(args, void*); // m_pOpaque
-    PropertyID propID = va_arg(args, PropertyID);
-    PropertyType* pType = va_arg(args, PropertyType*);
-    const void** ppValue = va_arg(args, const void**);
-    int* pNumValues = va_arg(args, int*);
+    PropertyID propID{va_arg(args, PropertyID)};
+    PropertyType* pType{va_arg(args, PropertyType*)};
+    const void** ppValue{va_arg(args, const void**)};
+    int* pNumValues{va_arg(args, int*)};
 
     const auto property = properties.find(propID);
     if (property != properties.end()) {
       *ppValue = property->second.data.data();
       *pType = property->second.type;
-      *pNumValues = 1;
+      *pNumValues = property->second.numValues;
       va_end(args);
       return StatusCode::errNone;
     }

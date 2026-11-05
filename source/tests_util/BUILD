@@ -39,13 +39,38 @@ cc_library(
         "//:source/ui/audio_settings_controller.cpp",
         "//:source/ui/audio_settings_controller.h",
         "//:source/ui/encoder_parameter.h",
+        "//:source/ui/video_settings_controller.cpp",
+        "//:source/ui/video_settings_controller.h",
         "//source/audio:audio_encoder.cpp",
         "//source/audio:audio_encoder.h",
         "//source/audio:pcm_frame_buffer.cpp",
         "//source/audio:pcm_frame_buffer.h",
+        "//source/video:backends/sw_encoder_backend.cpp",
+        "//source/video:backends/sw_encoder_backend.h",
+        "//source/video:video_encoder.cpp",
+        "//source/video:video_encoder.h",
+        "//source/video:video_encoder_backend.h",
+        "//source/video:video_encoder_backend_factory.cpp",
+        "//source/video:video_encoder_backend_factory.h",
     ] + select({
+        "@platforms//os:linux": [
+            "//source/video:backends/vaapi_encoder_backend.cpp",
+            "//source/video:backends/vaapi_encoder_backend.h",
+        ],
         "@platforms//os:macos": [
             "//:source/codecs/audio/macos/aac_at.h",
+            "//source/video:backends/vt_encoder_backend.cpp",
+            "//source/video:backends/vt_encoder_backend.h",
+        ],
+        "//conditions:default": [],
+    }) + select({
+        "@platforms//os:linux": [
+            "//source/video:backends/nvenc_encoder_backend.cpp",
+            "//source/video:backends/nvenc_encoder_backend.h",
+        ],
+        "@platforms//os:windows": [
+            "//source/video:backends/nvenc_encoder_backend.cpp",
+            "//source/video:backends/nvenc_encoder_backend.h",
         ],
         "//conditions:default": [],
     }),
