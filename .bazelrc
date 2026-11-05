@@ -9,9 +9,11 @@ build --enable_platform_specific_config
 # Use to enable GPL-compatible FFmpeg builds.
 build:enable_gpl --define=enable_gpl=true
 
+build:linux --copt=-D_GNU_SOURCE
+
+# Fetch git revision information
 build:linux --workspace_status_command=tools/fetch_version.sh
 build:macos --workspace_status_command=tools/fetch_version.sh
-build:linux --copt=-D_GNU_SOURCE
 build:windows --workspace_status_command=tools/fetch_version.bat
 
 build:windows --action_env=BAZEL_SH
