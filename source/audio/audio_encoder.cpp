@@ -102,6 +102,8 @@ StatusCode AudioEncoder::getEncoderSettings(HostPropertyCollectionRef* propertie
 
 AudioEncoder::AudioEncoder(const EncoderInfo& encoderInfo) : encoderInfo_{encoderInfo} {}
 
+AudioEncoder::~AudioEncoder() = default;
+
 StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   static_assert(std::endian::native == std::endian::little,
                 "Only little-endian platforms are supported");

@@ -18,6 +18,7 @@ cc_library(
     hdrs = ["mock_host_api.h"],
     includes = [".."],
     deps = [
+        "//source/common",
         "//source/wrapper",
         "@googletest//:gtest",
     ],

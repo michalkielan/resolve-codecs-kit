@@ -28,7 +28,7 @@ class AudioEncoder : public IPluginCodecRef {
   AudioEncoder(const EncoderInfo& encoderInfo);
 
   /// @brief Default destructor.
-  ~AudioEncoder() override = default;
+  ~AudioEncoder() override;
 
   /// @brief Register available codecs into the host.
   ///
