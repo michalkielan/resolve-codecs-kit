@@ -10,6 +10,7 @@ cmake(
     name = "opus",
     cache_entries = {
         "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_INSTALL_LIBDIR": "lib",
         "OPUS_BUILD_PROGRAMS": "OFF",
         "OPUS_BUILD_SHARED_LIBRARY": "OFF",
         "OPUS_BUILD_STATIC_LIBRARY": "ON",
