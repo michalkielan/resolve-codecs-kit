@@ -1,0 +1,13 @@
+bazel-*
+.cache
+.vscode
+.idea
+*.swp
+*~
+build
+out
+dist
+*.zip
+*.tar.gz
+Dockerfile*
+.dockerignore
