@@ -1,0 +1,8 @@
+{
+  "name": "Ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "../..",
+    "target": "build"
+  }
+}

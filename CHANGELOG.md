@@ -6,6 +6,7 @@
 - Log ffmpeg build configuration and cpu flags.
 - Support GPL-compatible builds.
 - Video encoder unit test
+- Dockerfiles for building.
 
 ### Changed
 - Migrate pkg-config->pkgconf
