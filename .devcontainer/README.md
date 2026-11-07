@@ -25,6 +25,14 @@ docker run --rm -v "$PWD:/out:Z" resolve-codecs-kit-ubuntu-builder \
   cp /bazel-bin/resolve_codecs_kit-linux-x86_64.tar.gz /out/
 ```
 
+## Arch Linux
+
+```sh
+docker build -f .devcontainer/archlinux/Dockerfile \
+  -t resolve-codecs-kit-archlinux-builder .
+docker run --rm -v "$PWD:/out:Z" resolve-codecs-kit-archlinux-builder \
+  cp /bazel-bin/resolve_codecs_kit-linux-x86_64.tar.gz /out/
+```
 
 The archive will be copied to the repository root. Extract it into DaVinci
 Resolve's IOPlugins directory to install the bundle.

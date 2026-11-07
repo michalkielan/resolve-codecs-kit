@@ -1,0 +1,8 @@
+{
+  "name": "Arch Linux",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "../..",
+    "target": "build"
+  }
+}
