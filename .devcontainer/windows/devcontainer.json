@@ -1,0 +1,8 @@
+{
+  "name": "Windows",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "../..",
+    "target": "builder"
+  }
+}
