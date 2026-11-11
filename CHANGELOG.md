@@ -7,6 +7,7 @@
 - Support GPL-compatible builds.
 - Video encoder unit test
 - Dockerfiles for building.
+- Cirrus CLI for macos building.
 
 ### Changed
 - Migrate pkg-config->pkgconf
