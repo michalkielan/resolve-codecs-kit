@@ -1,29 +1,23 @@
 name: Build Windows bundle
-
 on:
   push:
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: windows-2025
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-
       - name: Set up Visual Studio environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-
       - name: Set up MSYS2 build utilities
         id: msys2
         uses: msys2/setup-msys2@v2
@@ -31,11 +25,8 @@ jobs:
           msystem: MSYS
           update: true
           install: >-
-            make
-            m4
-            nasm
+            make m4 nasm
           path-type: inherit
-
       - name: Configure MSYS2 tools for Bazel
         shell: pwsh
         env:
@@ -55,12 +46,10 @@ jobs:
           "BAZEL_SH=$bazelSh" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "MSYSTEM=MSYS" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           & $make --version
-
       - name: Set up Bazel
         uses: bazel-contrib/setup-bazel@0.19.1
         with:
           bazelisk-cache: true
-
       - name: Restore Bazel caches
         uses: actions/cache@v6
         with:
@@ -70,10 +59,6 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
-
       - name: Build Windows resolve-codecs-kit bundle
         run: >-
-          bazel build
-          --disk_cache="$env:USERPROFILE\.cache\bazel-disk"
-          --repository_cache="$env:USERPROFILE\.cache\bazel-repository"
-          //:resolve_codecs_kit_dvcp_bundle
+          bazel build --disk_cache="$env:USERPROFILE\.cache\bazel-disk" --repository_cache="$env:USERPROFILE\.cache\bazel-repository" //:resolve_codecs_kit_dvcp_bundle

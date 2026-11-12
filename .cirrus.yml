@@ -4,33 +4,27 @@
 #
 # The task builds the macOS bundle and exports the resulting zip archive to 
 # <bundle name>/resolve_codecs_kit-macos-arm64.zip.
-
 macos_bundle_task:
   name: Build macOS bundle
   macos_instance:
     image: ghcr.io/cirruslabs/macos-golden-gate-xcode:latest
-
   env:
     PATH: /opt/homebrew/bin:/opt/homebrew/sbin:$PATH
     HOMEBREW_NO_AUTO_UPDATE: "1"
     HOMEBREW_NO_INSTALL_CLEANUP: "1"
-
   clean_script:
     - rm -rf bazel-* external
-
   install_bazelisk_script:
     # Fix DNS.
     - sudo networksetup -setdnsservers Ethernet 9.9.9.9 149.112.112.112
     - brew install bazelisk
     - bazel --version
-
   build_script:
     - sudo xcode-select -s /Library/Developer/CommandLineTools
     # Cirrus CLI does not propagate permissions.
     - chmod +x tools/fetch_version.sh scripts/gen_dvcp_bundle/macos/fix_dylibs.sh
     - bazel build //:resolve_codecs_kit_dvcp_bundle
     - cp -f bazel-bin/resolve_codecs_kit-macos-arm64.zip .
-
   bundle_artifacts:
     path: resolve_codecs_kit-macos-arm64.zip
     type: application/zip

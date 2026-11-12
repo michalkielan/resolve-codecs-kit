@@ -1,4 +1,4 @@
-NvencInfo: &NvencInfo
+nvenc_info: &nvenc_info
   type: video
   platform: x86_64
   supported_containers: ["m4a", "mkv", "mov", "mp4"]
@@ -30,7 +30,6 @@ NvencInfo: &NvencInfo
     default_multipass: 0
     lookahead_range: {min: 0, max: 32}
     keyframe_interval_range: {min: 1, max: 1000}
-
 encoders:
   - name: AacInfo
     type: audio
@@ -44,7 +43,6 @@ encoders:
       sample_format: FloatPlanar
       supported_after_burner: false
       supported_dithering: false
-
   - name: FdkAacInfo
     type: audio
     codec_group: "Audio"
@@ -57,7 +55,6 @@ encoders:
       sample_format: Int16Interleaved
       supported_after_burner: true
       supported_dithering: true
-
   - name: OpusInfo
     type: audio
     codec_group: "Audio"
@@ -70,7 +67,6 @@ encoders:
       sample_format: FloatPlanar
       supported_after_burner: false
       supported_dithering: false
-
   - name: AacAtInfo
     type: audio
     platform: macos
@@ -84,7 +80,6 @@ encoders:
       sample_format: Int16Interleaved
       supported_after_burner: false
       supported_dithering: true
-
   - name: LibX264Info
     type: video
     codec_group: "H.264"
@@ -111,7 +106,6 @@ encoders:
       default_aq_mode: 1
       tune_modes: ["none", "film", "animation", "grain", "stillimage", "fastdecode", "zerolatency", "psnr", "ssim"]
       default_tune_mode: 0
-
   - name: LibX265Info
     type: video
     codec_group: "H.265"
@@ -139,7 +133,6 @@ encoders:
       default_aq_mode: 1
       tune_modes: ["none", "animation", "grain", "fastdecode", "zerolatency", "psnr", "ssim"]
       default_tune_mode: 0
-
   - name: H264VaapiInfo
     type: video
     platform: linux
@@ -158,7 +151,6 @@ encoders:
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
       bit_depth: 8
-
   - name: HevcVaapiInfo
     type: video
     platform: linux
@@ -177,7 +169,6 @@ encoders:
       presets: ["Speed", "Balanced", "Quality"]
       default_preset: 1
       bit_depth: 8
-
   - name: H264VideoToolboxInfo
     type: video
     platform: macos
@@ -196,7 +187,6 @@ encoders:
       presets: ["baseline", "constrained_baseline", "main", "extended", "high", "constrained_high"]
       default_preset: 4
       bit_depth: 8
-
   - name: HevcVideoToolboxInfo
     type: video
     platform: macos
@@ -215,32 +205,29 @@ encoders:
       presets: ["main"]
       default_preset: 0
       bit_depth: 8
-
   - name: H264NvencInfo
-    <<: *NvencInfo
+    !!merge <<: *nvenc_info
     codec_group: "H.264"
     codec_name: "H264 NVENC"
     four_cc: "avc1"
     encoder_name: "h264_nvenc"
     extra:
-      <<: *NvencInfoExtra
-
+      !!merge <<: *NvencInfoExtra
   - name: H265NvencInfo8Bit
-    <<: *NvencInfo
+    !!merge <<: *nvenc_info
     codec_group: "H.265"
     codec_name: "H265 NVENC 8 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
     extra:
-      <<: *NvencInfoExtra
-
+      !!merge <<: *NvencInfoExtra
   - name: H265NvencInfo10Bit
-    <<: *NvencInfo
+    !!merge <<: *nvenc_info
     codec_group: "H.265"
     codec_name: "H265 NVENC 10 bit"
     four_cc: "hvc1"
     encoder_name: "hevc_nvenc"
     extra:
-      <<: *NvencInfoExtra
+      !!merge <<: *NvencInfoExtra
       pixel_format: P010
       bit_depth: 10

@@ -1,29 +1,23 @@
 name: Build macOS bundle
-
 on:
   push:
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: macos-26
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-
       - name: Set up Bazel
         uses: bazel-contrib/setup-bazel@0.19.1
         with:
           bazelisk-cache: true
-
       - name: Restore Bazel caches
         uses: actions/cache@v6
         with:
@@ -33,10 +27,6 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
-
       - name: Build MacOS resolve-codecs-kit bundle
         run: >-
-          bazel build
-          --disk_cache="$HOME/.cache/bazel-disk"
-          --repository_cache="$HOME/.cache/bazel-repository"
-          //:resolve_codecs_kit_dvcp_bundle
+          bazel build --disk_cache="$HOME/.cache/bazel-disk" --repository_cache="$HOME/.cache/bazel-repository" //:resolve_codecs_kit_dvcp_bundle
