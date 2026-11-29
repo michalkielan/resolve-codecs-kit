@@ -115,6 +115,10 @@ cc_binary(
         "source/ui/encoder_parameter.h",
         "source/ui/video_settings_controller.cpp",
         "source/ui/video_settings_controller.h",
+        "//source/audio:audio_encoder.cpp",
+        "//source/audio:audio_encoder.h",
+        "//source/audio:pcm_frame_buffer.cpp",
+        "//source/audio:pcm_frame_buffer.h",
         "//source/video:backends/nvenc_encoder_backend.cpp",
         "//source/video:backends/nvenc_encoder_backend.h",
         "//source/video:backends/sw_encoder_backend.cpp",
@@ -124,10 +128,6 @@ cc_binary(
         "//source/video:video_encoder_backend.h",
         "//source/video:video_encoder_backend_factory.cpp",
         "//source/video:video_encoder_backend_factory.h",
-        "//source/audio:audio_encoder.cpp",
-        "//source/audio:audio_encoder.h",
-        "//source/audio:pcm_frame_buffer.cpp",
-        "//source/audio:pcm_frame_buffer.h",
     ] + select({
         "@platforms//os:linux": [
             "source/codecs/video/linux/h264_vaapi.h",

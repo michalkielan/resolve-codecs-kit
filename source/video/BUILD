@@ -3,7 +3,11 @@ load("//tools/build_defs:cpp_flags.bzl", "CPP_STD")
 
 package(default_visibility = ["//visibility:public"])
 
-exports_files(glob(["*.cpp", "*.h", "backends/*"]))
+exports_files(glob([
+    "*.cpp",
+    "*.h",
+    "backends/*",
+]))
 
 cc_test(
     name = "video_encoder_test",
