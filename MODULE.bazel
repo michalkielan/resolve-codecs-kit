@@ -11,7 +11,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_cc", version = "0.2.22")
 bazel_dep(name = "m4", version = "1.4.21.bcr.8")
 bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
-bazel_dep(name = "rules_python", version = "2.4.6")
+bazel_dep(name = "rules_python", version = "2.5.1")
 
 single_version_override(
     module_name = "rules_cc_autoconf",
