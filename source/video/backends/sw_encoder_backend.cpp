@@ -1,4 +1,5 @@
 #include "video/backends/sw_encoder_backend.h"
+#include "common/constants.h"
 #include "common/util.h"
 #include "logger/logger.h"
 #include "ui/video_settings_controller.h"
@@ -24,9 +25,42 @@ StatusCode SwBackend::init(UniqueAVCodecContext& codecContext,
 void SwBackend::applyOptions(UniqueAVCodecContext& codecContext,
                              const UIVideoSettingsController& settings,
                              const VideoEncoderExtra& videoEncoderExtra) {
-  av_opt_set_int(codecContext->priv_data, "qp",
-                 std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
-                 /*search_flags=*/0);
+  if (!videoEncoderExtra.presets.empty()) {
+    try {
+      const auto& preset = util::safe_span_get(videoEncoderExtra.presets,
+                                               settings.videoEncoderParameters().preset.value);
+      const std::string presetStr{preset};
+      if (codecContext->codec_id == AV_CODEC_ID_VP9) {
+        av_opt_set(codecContext->priv_data, "deadline", presetStr.c_str(), /*search_flags=*/0);
+      } else {
+        av_opt_set(codecContext->priv_data, "preset", presetStr.c_str(), /*search_flags=*/0);
+      }
+    } catch (const std::out_of_range& err) {
+      LogWithContext(logLevelError, "Read preset failed: {}", err.what());
+    }
+  }
+
+  const auto qualityMode = settings.videoEncoderParameters().qualityMode.value;
+  switch (qualityMode) {
+  case QualityMode::CRF:
+    if (codecContext->codec_id == AV_CODEC_ID_VP9) {
+      codecContext->bit_rate = 0;
+    }
+    av_opt_set_int(codecContext->priv_data, "crf",
+                   std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
+                   /*search_flags=*/0);
+    break;
+  case QualityMode::CQP:
+    av_opt_set_int(codecContext->priv_data, "qp",
+                   std::max<int32_t>(0, settings.videoEncoderParameters().qp.value),
+                   /*search_flags=*/0);
+    break;
+  case QualityMode::VBR:
+    codecContext->bit_rate = settings.videoEncoderParameters().bitRate.value * kBitsPerKilobit;
+    break;
+  default:
+    break;
+  }
 
   if (!videoEncoderExtra.aqModes.empty()) {
     try {

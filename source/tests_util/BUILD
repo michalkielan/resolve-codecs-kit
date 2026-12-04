@@ -31,6 +31,7 @@ cc_library(
         "//:source/avutil/av_util.h",
         "//:source/codecs/audio/aac.h",
         "//:source/codecs/audio/fdk_aac.h",
+        "//:source/codecs/video/vpx_vp9.h",
         "//:source/encoder/encoder_info.h",
         "//:source/plugin/plugin_utils.cpp",
         "//:source/plugin/plugin_utils.h",

@@ -140,6 +140,24 @@ encoders:
       tune_modes: ["none", "animation", "grain", "fastdecode", "zerolatency", "psnr", "ssim"]
       default_tune_mode: 0
 
+  - name: LibVpxVp9Info
+    type: video
+    codec_group: "VP9"
+    codec_name: "VP9 VP9"
+    four_cc: "vp09"
+    encoder_name: "libvpx-vp9"
+    supported_containers: ["mov", "mp4"]
+    extra:
+      hw_acceleration: None
+      pixel_format: Yuv420P
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CRF, VBR]
+      qp: {min: 0, default: 31, max: 63}
+      presets: ["good", "best", "realtime"]
+      default_preset: 0
+      bit_depth: 8
+
   - name: H264VaapiInfo
     type: video
     platform: linux

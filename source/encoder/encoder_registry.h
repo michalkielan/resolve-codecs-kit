@@ -3,6 +3,7 @@
 #include "codecs/audio/aac.h"
 #include "codecs/audio/fdk_aac.h"
 #include "codecs/audio/opus.h"
+#include "codecs/video/vpx_vp9.h"
 #include "codecs/video/x264.h"
 #include "codecs/video/x265.h"
 
@@ -41,11 +42,14 @@ constexpr std::array<T, N1 + N2> concatArrays(const std::array<T, N1>& lhs,
 
 /// @brief Software encoders available on all platforms.
 constexpr std::array kSoftwareEncoders = {
-    &rck::encoders::kOpusInfo,    &rck::encoders::kAacInfo,
+    &rck::encoders::kOpusInfo,
+    &rck::encoders::kAacInfo,
 #if !defined(ENABLE_GPL)
     &rck::encoders::kFdkAacInfo,
 #endif // !defined(ENABLE_GPL)
-    &rck::encoders::kLibX264Info, &rck::encoders::kLibX265Info,
+    &rck::encoders::kLibX264Info,
+    &rck::encoders::kLibX265Info,
+    &rck::encoders::kLibVpxVp9Info,
 };
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)

@@ -99,7 +99,8 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
                         static_cast<int>(encoderInfo.codecName.size()));
 
-  codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, /*p_NumValues=*/1);
+  const auto fourCCStatus =
+      codecInfo.SetProperty(pIOPropFourCC, propTypeUInt32, &encoderInfo.fourCC, /*p_NumValues=*/1);
 
   constexpr const uint32_t mediaVideo = MediaType::mediaVideo;
   codecInfo.SetProperty(pIOPropMediaType, propTypeUInt32, &mediaVideo, /*p_NumValues=*/1);
@@ -108,18 +109,35 @@ StatusCode VideoEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropCodecDirection, propTypeUInt32, &direction, /*p_NumValues=*/1);
 
   const uint32_t colorModel = toColorModel(encoderInfo.videoInfo().pixelFormat);
-  codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, /*p_NumValues=*/1);
-  codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8, &encoderInfo.videoInfo().hSubsampling,
-                        1);
-  codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8, &encoderInfo.videoInfo().vSubsampling,
-                        1);
+  const auto colorModelStatus =
+      codecInfo.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, /*p_NumValues=*/1);
+  const auto hSubsamplingStatus =
+      codecInfo.SetProperty(pIOPropHSubsampling, propTypeUInt8,
+                            &encoderInfo.videoInfo().hSubsampling, 1);
+  const auto vSubsamplingStatus =
+      codecInfo.SetProperty(pIOPropVSubsampling, propTypeUInt8,
+                            &encoderInfo.videoInfo().vSubsampling, 1);
 
   codecInfo.SetProperty(pIOPropDataRange, propTypeUInt8, kDataRange.data(),
                         static_cast<int>(kDataRange.size()));
 
   const uint32_t bitDepth = encoderInfo.videoInfo().bitDepth;
-  codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
-  codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
+  const auto bitDepthStatus =
+      codecInfo.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
+  const auto bitsPerSampleStatus =
+      codecInfo.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, /*p_NumValues=*/1);
+  if (encoderInfo.encoderName == "libvpx-vp9") {
+    LogWithContext(logLevelInfo,
+                   "VP9 codec registration metadata: "
+                   "fourCC=0x{:08x} status={} colorModel={} status={} hSubsampling={} status={} "
+                   "vSubsampling={} status={} bitDepth={} status={} bitsPerSampleStatus={}",
+                   encoderInfo.fourCC, static_cast<int>(fourCCStatus), colorModel,
+                   static_cast<int>(colorModelStatus),
+                   encoderInfo.videoInfo().hSubsampling, static_cast<int>(hSubsamplingStatus),
+                   encoderInfo.videoInfo().vSubsampling, static_cast<int>(vSubsamplingStatus),
+                   bitDepth, static_cast<int>(bitDepthStatus),
+                   static_cast<int>(bitsPerSampleStatus));
+  }
 
   constexpr const uint32_t temporalReordering = kTemporalReorderingOff;
   codecInfo.SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporalReordering,
@@ -182,6 +200,10 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
   frameRateNum_ = commonProps_.GetFrameRateNum();
   frameRateDen_ = commonProps_.GetFrameRateDen();
   pixelFormat_ = toAvPixelFormat(encoderInfo_.videoInfo().pixelFormat);
+  LogWithContext(logLevelInfo,
+                 "VP9 encoder open: encoder='{}' width={} height={} pixelFormat={} frameRate={}/{}",
+                 encoderInfo_.encoderName, width_, height_, static_cast<int>(pixelFormat_),
+                 frameRateNum_, frameRateDen_);
 
   const std::string encoderName = std::string(encoderInfo_.encoderName);
   const AVCodec* codec = avcodec_find_encoder_by_name(encoderName.c_str());
@@ -206,8 +228,40 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
       .num = static_cast<int>(frameRateNum_),
       .den = static_cast<int>(frameRateDen_),
   };
+  codecContext_->pix_fmt = pixelFormat_;
+  if (codecContext_->codec_id == AV_CODEC_ID_VP9) {
+    const uint32_t colorModel = toColorModel(encoderInfo_.videoInfo().pixelFormat);
+    const uint32_t bitDepth = encoderInfo_.videoInfo().bitDepth;
+    const auto colorModelStatus =
+        hostBuffer->SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, 1);
+    const auto hSubsamplingStatus =
+        hostBuffer->SetProperty(pIOPropHSubsampling, propTypeUInt8,
+                                &encoderInfo_.videoInfo().hSubsampling, 1);
+    const auto vSubsamplingStatus =
+        hostBuffer->SetProperty(pIOPropVSubsampling, propTypeUInt8,
+                                &encoderInfo_.videoInfo().vSubsampling, 1);
+    const auto bitDepthStatus =
+        hostBuffer->SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
+    const auto bitsPerSampleStatus =
+        hostBuffer->SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
+    LogWithContext(logLevelInfo,
+                   "VP9 open-buffer format metadata: "
+                   "colorModel={} status={} hSubsampling={} status={} vSubsampling={} "
+                   "status={} bitDepth={} status={} bitsPerSampleStatus={}",
+                   colorModel, static_cast<int>(colorModelStatus),
+                   encoderInfo_.videoInfo().hSubsampling,
+                   static_cast<int>(hSubsamplingStatus), encoderInfo_.videoInfo().vSubsampling,
+                   static_cast<int>(vSubsamplingStatus), bitDepth, static_cast<int>(bitDepthStatus),
+                   static_cast<int>(bitsPerSampleStatus));
+  }
   codecContext_->thread_count = kThreadCountAuto;
   codecContext_->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+  if (codecContext_->codec_id == AV_CODEC_ID_VP9) {
+    codecContext_->color_primaries = AVCOL_PRI_BT709;
+    codecContext_->color_trc = AVCOL_TRC_BT709;
+    codecContext_->colorspace = AVCOL_SPC_BT709;
+    codecContext_->color_range = commonProps_.IsFullRange() ? AVCOL_RANGE_JPEG : AVCOL_RANGE_MPEG;
+  }
 
   videoEncoderBackend_->init(codecContext_, {.width = width_, .height = height_}, pixelFormat_);
   videoEncoderBackend_->applyOptions(codecContext_, *uiSettingsController_,
@@ -218,6 +272,12 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
     LogWithContext(logLevelError, "Failed to open encoder context. {}", avMakeErrorString(ret));
     return StatusCode::errNoCodec;
   }
+  LogWithContext(logLevelInfo,
+                 "VP9 encoder context after avcodec_open2: codec_id={} pix_fmt={} "
+                 "expected_pix_fmt={} width={} height={} profile={} level={} extradata_size={}",
+                 static_cast<int>(codecContext_->codec_id), static_cast<int>(codecContext_->pix_fmt),
+                 static_cast<int>(pixelFormat_), codecContext_->width, codecContext_->height,
+                 codecContext_->profile, codecContext_->level, codecContext_->extradata_size);
 
   packet_.reset(av_packet_alloc());
   if (packet_ == nullptr) {
@@ -239,12 +299,24 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
   av_image_fill_linesizes(frame_->linesize, pixelFormat_, static_cast<int>(width_));
 
-  if (codecContext_->extradata != nullptr && codecContext_->extradata_size != 0) {
+  if (codecContext_->codec_id == AV_CODEC_ID_VP9) {
+    LogWithContext(logLevelInfo,
+                   "VP9 magic cookie omitted; Resolve will generate vpcC from codec metadata");
+  } else if (codecContext_->extradata != nullptr && codecContext_->extradata_size != 0) {
     hostBuffer->SetProperty(pIOPropMagicCookie, propTypeUInt8, codecContext_->extradata,
                             codecContext_->extradata_size);
   }
   const uint32_t fourCC = encoderInfo_.fourCC == kAvc1FourCc ? kAvcCFourCc : 0;
-  hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, /*p_NumValues=*/1);
+  const auto cookieTypeStatus =
+      hostBuffer->SetProperty(pIOPropMagicCookieType, propTypeUInt32, &fourCC, /*p_NumValues=*/1);
+  LogWithContext(logLevelInfo,
+                 "VP9 magic-cookie type set: status={} fourCC=0x{:08x}",
+                 static_cast<int>(cookieTypeStatus), fourCC);
+  if (codecContext_->codec_id == AV_CODEC_ID_VP9 && cookieTypeStatus != StatusCode::errNone) {
+    LogWithContext(logLevelError, "Failed to set VP9 configuration cookie type: {}",
+                   static_cast<int>(cookieTypeStatus));
+    return StatusCode::errFail;
+  }
 
   const uint32_t temporal = codecContext_->has_b_frames;
   hostBuffer->SetProperty(pIOPropTemporalReordering, propTypeUInt32, &temporal, /*p_NumValues=*/1);
@@ -254,6 +326,18 @@ StatusCode VideoEncoder::DoOpen(HostBufferRef* hostBuffer) {
 
 StatusCode VideoEncoder::sendOutputPacket() {
   auto packetGuard = util::makeScopeExit([this] { av_packet_unref(packet_.get()); });
+
+  if (packet_->size >= 4) {
+    LogWithContext(logLevelInfo,
+                   "VP9 encoded packet: size={} pts={} dts={} flags=0x{:x} "
+                   "first_bytes={:02x} {:02x} {:02x} {:02x}",
+                   packet_->size, packet_->pts, packet_->dts, packet_->flags, packet_->data[0],
+                   packet_->data[1], packet_->data[2], packet_->data[3]);
+  } else {
+    LogWithContext(logLevelInfo,
+                   "VP9 encoded packet: size={} pts={} dts={} flags=0x{:x}", packet_->size,
+                   packet_->pts, packet_->dts, packet_->flags);
+  }
 
   HostBufferRef outBuf{/*p_IsPinned=*/false};
   if (!outBuf.IsValid() || !outBuf.Resize(packet_->size)) {
@@ -282,6 +366,32 @@ StatusCode VideoEncoder::sendOutputPacket() {
   outBuf.SetProperty(pIOPropDTS, propTypeInt64, &packet_->dts, /*p_NumValues=*/1);
   const uint8_t isKeyFrame = (packet_->flags & AV_PKT_FLAG_KEY) != 0 ? 1 : 0;
   outBuf.SetProperty(pIOPropIsKeyFrame, propTypeUInt8, &isKeyFrame, /*p_NumValues=*/1);
+  if (codecContext_->codec_id == AV_CODEC_ID_VP9) {
+    const uint32_t colorModel = toColorModel(encoderInfo_.videoInfo().pixelFormat);
+    const uint32_t bitDepth = encoderInfo_.videoInfo().bitDepth;
+    const auto colorModelStatus =
+        outBuf.SetProperty(pIOPropColorModel, propTypeUInt32, &colorModel, 1);
+    const auto hSubsamplingStatus =
+        outBuf.SetProperty(pIOPropHSubsampling, propTypeUInt8,
+                           &encoderInfo_.videoInfo().hSubsampling, 1);
+    const auto vSubsamplingStatus =
+        outBuf.SetProperty(pIOPropVSubsampling, propTypeUInt8,
+                           &encoderInfo_.videoInfo().vSubsampling, 1);
+    const auto bitDepthStatus = outBuf.SetProperty(pIOPropBitDepth, propTypeUInt32, &bitDepth, 1);
+    const auto bitsPerSampleStatus =
+        outBuf.SetProperty(pIOPropBitsPerSample, propTypeUInt32, &bitDepth, 1);
+    if (packet_->pts == 0) {
+      LogWithContext(logLevelInfo,
+                     "VP9 first packet format metadata: "
+                     "colorModel={} status={} hSubsampling={} status={} vSubsampling={} "
+                     "status={} bitDepth={} status={} bitsPerSampleStatus={}",
+                     colorModel, static_cast<int>(colorModelStatus),
+                     encoderInfo_.videoInfo().hSubsampling,
+                     static_cast<int>(hSubsamplingStatus), encoderInfo_.videoInfo().vSubsampling,
+                     static_cast<int>(vSubsamplingStatus), bitDepth,
+                     static_cast<int>(bitDepthStatus), static_cast<int>(bitsPerSampleStatus));
+    }
+  }
 
   m_pCallback->SendOutput(&outBuf);
   return StatusCode::errNone;

@@ -1,0 +1,14 @@
+diff --git a/cc/private/toolchain/unix_cc_configure.bzl b/cc/private/toolchain/unix_cc_configure.bzl
+--- a/cc/private/toolchain/unix_cc_configure.bzl
++++ b/cc/private/toolchain/unix_cc_configure.bzl
+@@ -600,6 +600,9 @@
+         # Always included in case the user has Xcode + the CLT installed, both
+         # paths can be used interchangeably
+-        (["/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"] if darwin else []),
++        ([
++            "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
++            "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
++        ] if darwin else []),
+     )
+
+     generate_modulemap = is_clang

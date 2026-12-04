@@ -1,5 +1,6 @@
 #include "IOPluginDefs.h"
 #include "IOPluginProps.h"
+#include "codecs/video/vpx_vp9.h"
 #include "encoder/encoder_info.h"
 #include "tests_util/mock_host_api.h"
 #include "video/video_encoder.h"
@@ -164,6 +165,21 @@ TEST_F(VideoEncoderTest, VideoEncoderInitTestFailsOnWrongCodec) {
 
   EXPECT_EQ(encoder.DoInit(&codecInfo), IOPlugin::errNone);
   EXPECT_NE(encoder.DoOpen(&buffer), IOPlugin::errNone);
+}
+
+TEST_F(VideoEncoderTest, VideoEncoderVp9InitAndOpenSuccess) {
+  int dummy{};
+  IOPlugin::HostPropertyCollectionRef codecInfo{&dummy};
+
+  ASSERT_TRUE(codecInfo.IsValid());
+  initCodecProperties(codecInfo, rck::encoders::kLibVpxVp9Info);
+
+  VideoEncoderTestable encoder{rck::encoders::kLibVpxVp9Info};
+  IOPlugin::HostBufferRef buffer{false};
+  initBufferProperties(buffer);
+
+  EXPECT_EQ(encoder.DoInit(&codecInfo), IOPlugin::errNone);
+  EXPECT_EQ(encoder.DoOpen(&buffer), IOPlugin::errNone);
 }
 
 } // namespace

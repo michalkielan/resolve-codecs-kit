@@ -16,6 +16,7 @@ configure_make_variant(
         "--disable-static",
         "--enable-gpl",
         "--enable-libopus",
+        "--enable-libvpx",
         "--enable-libx264",
         "--enable-libx265",
         "--enable-pic",
@@ -62,10 +63,10 @@ configure_make_variant(
             # PKG_CONFIG_PATH tells pkg-config where to find .pc files for dependencies
             # built by Bazel. $$EXT_BUILD_DEPS$$ is a rules_foreign_cc placeholder that
             # expands to the directory containing all built dependencies.
-            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig",
+            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libvpx/lib/pkgconfig",
         },
         "@platforms//os:linux": {
-            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig:$$EXT_BUILD_DEPS$$/nv_codec_headers/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libdrm/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libva/lib/pkgconfig",
+            "PKG_CONFIG_PATH": "$$EXT_BUILD_DEPS$$/x264/lib/pkgconfig:$$EXT_BUILD_DEPS$$/x265/lib/pkgconfig:$$EXT_BUILD_DEPS$$/fdk_aac/lib/pkgconfig:$$EXT_BUILD_DEPS$$/opus/lib/pkgconfig:$$EXT_BUILD_DEPS$$/nv_codec_headers/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libdrm/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libva/lib/pkgconfig:$$EXT_BUILD_DEPS$$/libvpx/lib/pkgconfig",
         },
         "@platforms//os:windows": {
             # rules_foreign_cc assigns this PATH inside the MSYS2 shell, so it
@@ -136,6 +137,7 @@ configure_make_variant(
         "@opus",
         "@x264",
         "@x265",
+        "@libvpx",
     ] + select({
         "@//:enable_gpl": [],
         "//conditions:default": ["@fdk_aac"],
