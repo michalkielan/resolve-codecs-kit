@@ -11,6 +11,7 @@
 
 ### Changed
 - Migrate pkg-config->pkgconf
+- Bump bazel to 9.3.3.
 
 ### Fixed
 - Audio encoder unit test
