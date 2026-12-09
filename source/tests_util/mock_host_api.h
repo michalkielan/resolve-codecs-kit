@@ -2,8 +2,8 @@
 
 #include "IOPluginDefs.h"
 #include "wrapper/host_api.h"
-#include <gtest/gtest.h>
 #include <cstdint>
+#include <gtest/gtest.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
