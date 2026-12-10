@@ -2,7 +2,12 @@
 
 [Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.2.1...HEAD)
 --------------------------------------------------------------------------------------
+
+### Added
 - Run unit tests in CI.
+
+### Changed
+- Update ffmpeg 9.0.2->9.1.
 
 0.2.1 - 2026-12-10
 ------------------

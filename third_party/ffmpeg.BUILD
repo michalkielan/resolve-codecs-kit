@@ -136,6 +136,9 @@ configure_make_variant(
         mkdir -p $$INSTALLDIR/lib
         cp $$INSTALLDIR/bin/*.lib $$INSTALLDIR/lib/ 2>/dev/null || true
         for lib in $$INSTALLDIR/lib/*.dylib; do
+            # On non-macOS platforms the glob matches nothing and expands to
+            # the literal pattern; skip it so otool/install_name_tool never run.
+            [ -f "$$lib" ] || continue
             install_name_tool -id @rpath/$$(basename $$lib) $$lib 2>/dev/null || true
             for dep in $$(otool -L $$lib | awk 'NR>1 {print $$1}' | grep 'ffmpeg'); do
                 newname=@rpath/$$(basename $$dep)
