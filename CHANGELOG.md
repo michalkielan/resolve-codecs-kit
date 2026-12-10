@@ -2,6 +2,7 @@
 
 [Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.2.1...HEAD)
 --------------------------------------------------------------------------------------
+- Run unit tests in CI.
 
 0.2.1 - 2026-12-10
 ------------------
