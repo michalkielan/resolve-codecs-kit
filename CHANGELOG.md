@@ -1,7 +1,11 @@
 # Changelog
 
-[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.2.0...HEAD)
+[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.2.1...HEAD)
 --------------------------------------------------------------------------------------
+
+0.2.1 - 2026-12-10
+------------------
+- Publish release files automatically.
 
 0.2.0 - 2026-12-10
 ------------------
