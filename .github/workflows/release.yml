@@ -151,12 +151,21 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Download built bundles
         uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/resolve_codecs_kit-linux-x86_64.tar.gz
+            dist/resolve_codecs_kit-macos-arm64.zip
+            dist/resolve_codecs_kit-windows-x86_64.zip
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
