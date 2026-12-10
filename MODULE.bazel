@@ -83,9 +83,9 @@ http_archive(
 http_archive(
     name = "fdk_aac",
     build_file = "//third_party:fdk_aac.BUILD",
-    sha256 = "e25671cd96b10bad896aa42ab91a695a9e573395262baed4e4a2ff178d6a3a78",
-    strip_prefix = "fdk-aac-2.0.3",
-    url = "https://github.com/mstorsjo/fdk-aac/archive/refs/tags/v2.0.3.tar.gz",
+    sha256 = "8538ea8f0f9915e460c106a13e1866a9e13c7ee48c1b67d0b2cf7b4e8159bd1a",
+    strip_prefix = "fdk-aac-3.0.0",
+    url = "https://github.com/mstorsjo/fdk-aac/archive/refs/tags/v3.0.0.tar.gz",
 )
 
 http_archive(
