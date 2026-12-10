@@ -47,7 +47,7 @@ jobs:
           "MSYSTEM=MSYS" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           & $make --version
       - name: Set up Bazel
-        uses: bazel-contrib/setup-bazel@0.19.1
+        uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
       - name: Restore Bazel caches
