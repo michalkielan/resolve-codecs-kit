@@ -1,0 +1,169 @@
+name: Release
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@0.19.1
+        with:
+          bazelisk-cache: true
+      - name: Restore Bazel caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/bazel-disk
+            ~/.cache/bazel-repository
+          key: ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            clang \
+            nasm
+      - name: Build Linux resolve-codecs-kit bundle
+        run: >-
+          bazel build --config=enable_gpl --disk_cache="$HOME/.cache/bazel-disk" --repository_cache="$HOME/.cache/bazel-repository" //:resolve_codecs_kit_dvcp_bundle
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: resolve-codecs-kit-linux-x86_64
+          path: bazel-bin/resolve_codecs_kit-linux-x86_64.tar.gz
+          if-no-files-found: error
+  build-macos:
+    runs-on: macos-26
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@0.19.1
+        with:
+          bazelisk-cache: true
+      - name: Restore Bazel caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/bazel-disk
+            ~/.cache/bazel-repository
+          key: ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
+      - name: Build macOS resolve-codecs-kit bundle
+        run: >-
+          bazel build --config=enable_gpl --disk_cache="$HOME/.cache/bazel-disk" --repository_cache="$HOME/.cache/bazel-repository" //:resolve_codecs_kit_dvcp_bundle
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: resolve-codecs-kit-macos-arm64
+          path: bazel-bin/resolve_codecs_kit-macos-arm64.zip
+          if-no-files-found: error
+  build-windows:
+    runs-on: windows-2025
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Visual Studio environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Set up MSYS2 build utilities
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          update: true
+          install: >-
+            make m4 nasm
+          path-type: inherit
+      - name: Configure MSYS2 tools for Bazel
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $msysBin = Join-Path $env:MSYS2_LOCATION "usr\bin"
+          $bash = Join-Path $msysBin "bash.exe"
+          $make = Join-Path $msysBin "make.exe"
+          if (-not (Test-Path $bash)) {
+            throw "MSYS2 Bash was not found at $bash"
+          }
+          if (-not (Test-Path $make)) {
+            throw "GNU Make was not found at $make"
+          }
+          $msysBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $bazelSh = $bash.Replace('\', '/')
+          "BAZEL_SH=$bazelSh" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "MSYSTEM=MSYS" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $make --version
+      - name: Set up Bazel
+        uses: bazel-contrib/setup-bazel@0.19.1
+        with:
+          bazelisk-cache: true
+      - name: Restore Bazel caches
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/bazel-disk
+            ~/.cache/bazel-repository
+          key: ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bazel-${{ hashFiles('.bazelversion') }}-
+      - name: Build Windows resolve-codecs-kit bundle
+        run: >-
+          bazel build --config=enable_gpl --disk_cache="$env:USERPROFILE\.cache\bazel-disk" --repository_cache="$env:USERPROFILE\.cache\bazel-repository" //:resolve_codecs_kit_dvcp_bundle
+      - name: Copy bundle to workspace root
+        shell: pwsh
+        run: |
+          $bazelBin = (bazel info bazel-bin).Trim()
+          $bundle = Join-Path $bazelBin "resolve_codecs_kit-windows-x86_64.zip"
+          if (-not (Test-Path $bundle)) {
+            throw "Bundle was not found at $bundle"
+          }
+          Copy-Item -Path $bundle -Destination .
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: resolve-codecs-kit-windows-x86_64
+          path: resolve_codecs_kit-windows-x86_64.zip
+          if-no-files-found: error
+  release:
+    needs:
+      - build-linux
+      - build-macos
+      - build-windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download built bundles
+        uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/resolve_codecs_kit-linux-x86_64.tar.gz
+            dist/resolve_codecs_kit-macos-arm64.zip
+            dist/resolve_codecs_kit-windows-x86_64.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
