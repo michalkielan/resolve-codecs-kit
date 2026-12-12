@@ -5,6 +5,7 @@
 
 ### Added
 - Run unit tests in CI.
+- Windows builder dockerfile.
 
 ### Changed
 - Update ffmpeg 9.0.2->9.1.
