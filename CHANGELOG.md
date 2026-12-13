@@ -1,7 +1,10 @@
 # Changelog
 
-[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.2.1...HEAD)
+[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.3.0...HEAD)
 --------------------------------------------------------------------------------------
+
+0.3.0 - 2026-12-13
+------------------
 
 ### Added
 - Run unit tests in CI.
@@ -13,6 +16,7 @@
 
 0.2.1 - 2026-12-10
 ------------------
+### Added
 - Publish release files automatically.
 
 0.2.0 - 2026-12-10
