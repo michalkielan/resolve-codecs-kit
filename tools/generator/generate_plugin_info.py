@@ -118,12 +118,6 @@ def make_encoder_path(encoder: dict, output_path: Path) -> Path:
     platform = encoder.get("platform")
     codec_type = encoder["type"]
     subdir = f"{codec_type}/{platform}" if platform else codec_type
-
-
-
-
-
-
     return (
         output_path
         / subdir
