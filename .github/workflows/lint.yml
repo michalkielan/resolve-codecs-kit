@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   checks: write
-  contents: read
+  contents: write
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Install lint tools
         run: |
           sudo apt-get update
@@ -30,10 +32,38 @@ jobs:
       - name: Run formatters
         uses: wearerequired/lint-action@v3
         with:
+          auto_fix: true
           clang_format: true
           clang_format_extensions: cpp,h
-          clang_format_auto_fix: false
+          clang_format_auto_fix: true
           black: true
-          black_auto_fix: false
+          black_auto_fix: true
+          git_name: github-actions[bot]
+          git_email: github-actions[bot]@users.noreply.github.com
       - name: Check shell scripts
         run: find . -type f -name '*.sh' -print0 | xargs -0 shellcheck
+      - name: Install buildifier
+        run: |
+          curl --fail --location --silent --show-error \
+            --output buildifier \
+            "https://github.com/bazel-contrib/buildtools/releases/download/v10.3.0/buildifier-linux-amd64"
+          echo "5593d3228f4b1d81a43d6f9672dccd9c09bb760352e5c990250475f03f541e0a  buildifier" | sha256sum --check
+          chmod a+x buildifier
+      - name: Format BUILD files with buildifier
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ./buildifier -r .
+          if git diff --quiet; then
+            echo "BUILD files are already formatted."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then
+            echo "::error::BUILD files in this fork are not formatted. Run 'buildifier -r .' and push the result."
+            git diff
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -am "Format BUILD files with buildifier"
+          git push origin "HEAD:refs/heads/$BRANCH"

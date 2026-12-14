@@ -47,8 +47,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
 
   LogWithContext(logLevelInfo, "Register codec: '{}'", encoderInfo.encoderName);
 
-  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(),
-                        static_cast<int>(encoderInfo.uuid.size()));
+  codecInfo.SetProperty(pIOPropUUID, propTypeUInt8, encoderInfo.uuid.data(), static_cast<int>(encoderInfo.uuid.size()));
 
   codecInfo.SetProperty(pIOPropName, propTypeString, encoderInfo.codecName.data(),
                         static_cast<int>(encoderInfo.codecName.size()));
@@ -85,9 +84,7 @@ StatusCode AudioEncoder::registerCodecs(HostListRef* codecList, const EncoderInf
   codecInfo.SetProperty(pIOPropContainerList, propTypeString, supportedContainers.c_str(),
                         static_cast<int>(supportedContainers.size()));
 
-  if (!codecList->Append(&codecInfo)) {
-    return StatusCode::errFail;
-  }
+  if (!codecList->Append(&codecInfo)) { return StatusCode::errFail; }
 
   return StatusCode::errNone;
 }
@@ -127,7 +124,8 @@ StatusCode AudioEncoder::DoInit(HostPropertyCollectionRef* properties) {
   int bitRateBps = audioInfo.defaultBitRateBps;
   bool enableAfterburner = false;
   bool enableDithering = false;
-  if (uiSettingsController_) {
+  if (uiSettingsController_)
+  {
     const auto& audioEncoderParameters = uiSettingsController_->audioEncoderParameters();
     bitRateBps = audioEncoderParameters.bitrateKbps.value * kBitsPerKilobit;
     if (audioInfo.supportedAfterBurner) {
