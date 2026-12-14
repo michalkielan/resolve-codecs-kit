@@ -97,6 +97,7 @@ cc_binary(
     srcs = [
         "source/avutil/av_util.cpp",
         "source/avutil/av_util.h",
+        "source/codecs_info/audio/aac.h",
         "source/codecs_info/audio/fdk_aac.h",
         "source/codecs_info/audio/opus.h",
         "source/codecs_info/video/x264.h",
@@ -104,7 +105,6 @@ cc_binary(
         "source/container/container_info.h",
         "source/container/container_registry.h",
         "source/container/dummy_container.cpp",
-        "source/codecs_info/audio/aac.h",
         "source/container/dummy_container.h",
         "source/containers_info/dummy_container.h",
         "source/encoder/encoder_info.h",
