@@ -9,6 +9,7 @@
 #include "encoder/encoder_info.h"
 #include "encoder/encoder_registry.h"
 #include "logger/logger.h"
+#include "ui/plugin_version.h"
 #include "video/video_encoder.h"
 #include "wrapper/host_api.h"
 
@@ -171,6 +172,11 @@ StatusCode g_GetEncoderSettings(unsigned char* uuid,
 
   if (encoderInfo == nullptr) {
     return StatusCode::errNoCodec;
+  }
+
+  if (const StatusCode err = rck::printPluginVersionEntry(settingsList);
+      err != StatusCode::errNone) {
+    return err;
   }
 
   if (encoderInfo->isAudio()) {

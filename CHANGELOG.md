@@ -3,6 +3,9 @@
 [Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.3.0...HEAD)
 --------------------------------------------------------------------------------------
 
+### Added
+- Show plugin name and version in codec settings.
+
 0.3.0 - 2026-12-13
 ------------------
 

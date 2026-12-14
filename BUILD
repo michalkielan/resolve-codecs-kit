@@ -113,6 +113,8 @@ cc_binary(
         "source/ui/audio_settings_controller.cpp",
         "source/ui/audio_settings_controller.h",
         "source/ui/encoder_parameter.h",
+        "source/ui/plugin_version.cpp",
+        "source/ui/plugin_version.h",
         "source/ui/video_settings_controller.cpp",
         "source/ui/video_settings_controller.h",
         "//source/audio:audio_encoder.cpp",
