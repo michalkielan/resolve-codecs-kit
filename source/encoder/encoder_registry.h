@@ -1,24 +1,24 @@
 #pragma once
 
-#include "codecs/audio/aac.h"
-#include "codecs/audio/fdk_aac.h"
-#include "codecs/audio/opus.h"
-#include "codecs/video/x264.h"
-#include "codecs/video/x265.h"
+#include "codecs_info/audio/aac.h"
+#include "codecs_info/audio/fdk_aac.h"
+#include "codecs_info/audio/opus.h"
+#include "codecs_info/video/x264.h"
+#include "codecs_info/video/x265.h"
 
 #if defined(__x86_64__) || defined(_M_X64)
-#include "codecs/video/x86_64/h264_nvenc.h"
-#include "codecs/video/x86_64/h265_nvenc10_bit.h"
-#include "codecs/video/x86_64/h265_nvenc8_bit.h"
+#include "codecs_info/video/x86_64/h264_nvenc.h"
+#include "codecs_info/video/x86_64/h265_nvenc10_bit.h"
+#include "codecs_info/video/x86_64/h265_nvenc8_bit.h"
 #endif // defined(__x86_64__) || defined(_M_X64)
 
 #if defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
-#include "codecs/audio/macos/aac_at.h"
-#include "codecs/video/macos/h264_video_toolbox.h"
-#include "codecs/video/macos/hevc_video_toolbox.h"
+#include "codecs_info/audio/macos/aac_at.h"
+#include "codecs_info/video/macos/h264_video_toolbox.h"
+#include "codecs_info/video/macos/hevc_video_toolbox.h"
 #elif defined(__linux__)
-#include "codecs/video/linux/h264_vaapi.h"
-#include "codecs/video/linux/hevc_vaapi.h"
+#include "codecs_info/video/linux/h264_vaapi.h"
+#include "codecs_info/video/linux/hevc_vaapi.h"
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #include <array>

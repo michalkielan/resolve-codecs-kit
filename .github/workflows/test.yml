@@ -33,12 +33,12 @@ jobs:
           sudo apt-get install --no-install-recommends -y \
             clang \
             nasm
-      - name: Generate codec info
-        run: bazel run --disk_cache="$HOME/.cache/bazel-disk" --repository_cache="$HOME/.cache/bazel-repository" //tools/generator:generate_codec_info
-      - name: Verify generated codec info is committed
+      - name: Generate plugin info
+        run: bazel run --disk_cache="$HOME/.cache/bazel-disk" --repository_cache="$HOME/.cache/bazel-repository" //tools/generator:generate_plugin_info
+      - name: Verify generated plugin info is committed
         run: |
-          if [ -n "$(git status --porcelain --untracked-files=all -- source/codecs)" ]; then
-            git status --short -- source/codecs
+          if [ -n "$(git status --porcelain --untracked-files=all -- source/codecs_info source/containers_info)" ]; then
+            git status --short -- source/codecs_info source/containers_info
             exit 1
           fi
       - name: Run Bazel tests

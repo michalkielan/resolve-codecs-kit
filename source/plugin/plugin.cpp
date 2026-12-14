@@ -6,6 +6,8 @@
 #include "audio/audio_encoder.h"
 #include "common/constants.h"
 #include "common/platform.h"
+#include "container/container_registry.h"
+#include "container/dummy_container.h"
 #include "encoder/encoder_info.h"
 #include "encoder/encoder_registry.h"
 #include "logger/logger.h"
@@ -37,6 +39,22 @@ const rck::EncoderInfo* findEncoder(const uint8_t* uuid) {
   return encoderIt != rck::kEncoders.end() ? *encoderIt : nullptr;
 }
 
+/// @brief Finds a container matching the given UUID.
+///
+/// Searches the containers list and returns a pointer to the
+/// matching `ContainerInfo`.
+///
+/// @param uuid 16-byte container identifier (UUID).
+/// @return Pointer to ContainerInfo matching the UUID, or nullptr if not found.
+const rck::ContainerInfo* findContainer(const uint8_t* uuid) {
+  const auto containerIt =
+      std::ranges::find_if(rck::kContainers, [uuid](const rck::ContainerInfo* containerInfo) {
+        return std::equal(containerInfo->uuid.begin(), containerInfo->uuid.end(), uuid);
+      });
+
+  return containerIt != rck::kContainers.end() ? *containerIt : nullptr;
+}
+
 /// @brief Provides plugin metadata to the host.
 ///
 /// Called by Resolve to retrieve identifying information about this plugin,
@@ -66,6 +84,13 @@ StatusCode g_HandleGetInfo(HostPropertyCollectionRef* properties) {
 ///
 /// @return errNone on success, errUnsupported if no codec or container matches the UUID.
 StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
+  const rck::ContainerInfo* containerInfo = findContainer(uuid);
+  if (containerInfo != nullptr) {
+    *pluginObj = new rck::DummyContainer(*containerInfo);
+    LogWithContext(logLevelInfo, "Container '{}' not found", containerInfo->name);
+    return StatusCode::errNone;
+  }
+
   const rck::EncoderInfo* encoderInfo = findEncoder(uuid);
 
   if (encoderInfo == nullptr) {
@@ -153,7 +178,27 @@ StatusCode g_ListCodecs(HostListRef* codecList) {
   return StatusCode::errNone;
 }
 
-StatusCode g_ListContainers(HostListRef* p_pList) {
+/// @brief Registers all available custom containers with the host.
+///
+/// @param containerList Output list to append container registrations to.
+///
+/// @return errNone on success, errUnsupported if host API version is too old,
+///         or an error code if any container registration fails.
+StatusCode g_ListContainers(HostListRef* containerList) {
+  const auto apiVersion = GetHostAPI()->version;
+  if (apiVersion < kMinApiVersion) {
+    LogWithContext(logLevelError, "Unsupported host API version: {}", apiVersion);
+    return errUnsupported;
+  }
+
+  for (const rck::ContainerInfo* containerInfo : rck::kContainers) {
+    if (rck::DummyContainer::registerContainer(containerList, *containerInfo) !=
+        StatusCode::errNone) {
+      LogWithContext(logLevelError, "Container '{}' register failed", containerInfo->name);
+      return StatusCode::errFail;
+    }
+  }
+
   return StatusCode::errNone;
 }
 

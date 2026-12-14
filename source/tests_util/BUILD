@@ -29,8 +29,8 @@ cc_library(
     srcs = [
         "//:source/avutil/av_util.cpp",
         "//:source/avutil/av_util.h",
-        "//:source/codecs/audio/aac.h",
-        "//:source/codecs/audio/fdk_aac.h",
+        "//:source/codecs_info/audio/aac.h",
+        "//:source/codecs_info/audio/fdk_aac.h",
         "//:source/encoder/encoder_info.h",
         "//:source/plugin/plugin_utils.cpp",
         "//:source/plugin/plugin_utils.h",
@@ -58,7 +58,7 @@ cc_library(
             "//source/video:backends/vaapi_encoder_backend.h",
         ],
         "@platforms//os:macos": [
-            "//:source/codecs/audio/macos/aac_at.h",
+            "//:source/codecs_info/audio/macos/aac_at.h",
             "//source/video:backends/vt_encoder_backend.cpp",
             "//source/video:backends/vt_encoder_backend.h",
         ],

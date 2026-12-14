@@ -149,6 +149,7 @@ struct AudioEncoderExtra {
   bool supportedDithering;
 };
 
+/// @brief Description of a custom codec format.
 struct EncoderInfo {
   /// A unique 16-byte identifier for encoder definition.
   std::array<uint8_t, kUuidLength> uuid;

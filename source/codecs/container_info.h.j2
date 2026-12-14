@@ -1,0 +1,15 @@
+// clang-format off
+// AUTO-GENERATED - DO NOT EDIT
+// Generated from {{ source }} by tools/generator/generate_plugin_info.py
+#pragma once
+#include "container/container_info.h"
+
+namespace rck::containers {
+
+constexpr const ContainerInfo k{{ con.name }} = {
+    .uuid = {{ con.uuid | format_uuid }},
+    .name = "{{ con.display_name }}",
+    .extension = "{{ con.extension }}",
+};
+
+} // namespace rck::containers

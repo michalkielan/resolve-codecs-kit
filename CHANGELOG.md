@@ -5,6 +5,7 @@
 
 ### Added
 - Show plugin name and version in codec settings.
+- Support custom container formats.
 
 0.3.0 - 2026-12-13
 ------------------
