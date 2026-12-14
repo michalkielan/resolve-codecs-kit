@@ -7,6 +7,9 @@
 - Show plugin name and version in codec settings.
 - Support custom container formats.
 
+### Changed
+- Update x265 4.1->4.3.
+
 0.3.0 - 2026-12-13
 ------------------
 

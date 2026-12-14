@@ -131,7 +131,7 @@ http_archive(
 http_archive(
     name = "x265",
     build_file = "//third_party:x265.BUILD",
-    sha256 = "7d23cdcdbd510728202c0dfbf7c51eda26a395de2096c504c2b10d6035711102",
-    strip_prefix = "multicoreware-x265_git-1d117bed4747",
-    url = "https://bitbucket.org/multicoreware/x265_git/get/4.1.tar.gz",
+    sha256 = "fb157f809b74dabbef5002af99489fcaebb4d0073724beffdaaf2be15cbaf7ac",
+    strip_prefix = "x265-4.3",
+    url = "https://github.com/Multicorewareinc/x265/archive/refs/tags/4.3.tar.gz",
 )
