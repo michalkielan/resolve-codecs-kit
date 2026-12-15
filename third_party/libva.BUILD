@@ -24,10 +24,10 @@ meson_with_requirements(
     out_shared_libs = [
         "libva-drm.so",
         "libva-drm.so.2",
-        "libva-drm.so.2.2200.0",
+        "libva-drm.so.2.2400.0",
         "libva.so",
         "libva.so.2",
-        "libva.so.2.2200.0",
+        "libva.so.2.2400.0",
     ],
     requirements = [],
     target_compatible_with = ["@platforms//os:linux"],
