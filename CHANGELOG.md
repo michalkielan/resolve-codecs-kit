@@ -1,7 +1,10 @@
 # Changelog
 
-[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.3.0...HEAD)
+[Unreleased](https://github.com/michalkielan/resolve-codecs-kit/compare/v0.3.1...HEAD)
 --------------------------------------------------------------------------------------
+
+0.3.1 - 2026-12-15
+------------------
 
 ### Added
 - Show plugin name and version in codec settings.
