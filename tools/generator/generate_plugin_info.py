@@ -13,8 +13,8 @@ CODECS_CONFIG_FILENAME = "codecs.yaml"
 CODECS_TEMPLATE_FILENAME = "codec_info.h.j2"
 CONTAINERS_CONFIG_FILENAME = "containers.yaml"
 CONTAINERS_TEMPLATE_FILENAME = "container_info.h.j2"
-CODECS_OUTPUT_DIRNAME = "codecs_info"
-CONTAINERS_OUTPUT_DIRNAME = "containers_info"
+CODECS_INFO_DIRNAME = "codecs_info"
+CONTAINERS_INFO_DIRNAME = "containers_info"
 
 
 def parse_uuid_from_file(path: Path) -> list[int] | None:
@@ -208,12 +208,13 @@ def generate_containers(source_path: Path, output_path: Path):
 
 
 if __name__ == "__main__":
-    definitions_path = WORKSPACE / "source" / "codecs"
+    codecs_info_path = WORKSPACE / "source" / CODECS_INFO_DIRNAME
     generate_codecs(
-        source_path=definitions_path,
-        output_path=WORKSPACE / "source" / CODECS_OUTPUT_DIRNAME,
+        source_path=codecs_info_path,
+        output_path=codecs_info_path,
     )
+    containers_info_path = WORKSPACE / "source" / CONTAINERS_INFO_DIRNAME
     generate_containers(
-        source_path=definitions_path,
-        output_path=WORKSPACE / "source" / CONTAINERS_OUTPUT_DIRNAME,
+        source_path=containers_info_path,
+        output_path=containers_info_path,
     )
