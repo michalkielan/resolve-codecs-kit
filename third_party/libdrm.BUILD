@@ -32,7 +32,7 @@ meson_with_requirements(
     out_shared_libs = [
         "libdrm.so",
         "libdrm.so.2",
-        "libdrm.so.2.124.0",
+        "libdrm.so.2.134.0",
     ],
     requirements = [],
     target_compatible_with = ["@platforms//os:linux"],

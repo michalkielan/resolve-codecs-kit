@@ -10,6 +10,7 @@
 ### Changed
 - Update x265 4.1->4.3.
 - Update libva 2.22.0->2.24.1.
+- Update libdrm 2.4.124->2.4.134.
 - Update nv-codec-headers n13.0.19.0->n13.1.15.0.
 
 0.3.0 - 2026-12-13
