@@ -57,9 +57,9 @@ static constexpr std::array kPlatformEncoders = {
 };
 #elif defined(__linux__) && (defined(__x86_64__) || defined(_M_X64))
 constexpr std::array kPlatformEncoders = {
-    &rck::encoders::kH264AmfInfo,        &rck::encoders::kH264NvencInfo,
-    &rck::encoders::kH264VaapiInfo,      &rck::encoders::kH265NvencInfo10Bit,
-    &rck::encoders::kH265NvencInfo8Bit,  &rck::encoders::kHevcVaapiInfo,
+    &rck::encoders::kH264AmfInfo,       &rck::encoders::kH264NvencInfo,
+    &rck::encoders::kH264VaapiInfo,     &rck::encoders::kH265NvencInfo10Bit,
+    &rck::encoders::kH265NvencInfo8Bit, &rck::encoders::kHevcVaapiInfo,
 };
 #elif defined(_WIN32)
 #if defined(__x86_64__) || defined(_M_X64)
