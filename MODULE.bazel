@@ -73,8 +73,19 @@ http_archive = use_repo_rule(
 )
 
 http_archive(
+    name = "amf_headers",
+    build_file = "//third_party:amf_headers.BUILD",
+    patch_strip = 1,
+    patches = ["//third_party:amf_headers-Makefile.patch"],
+    sha256 = "0f521ad98041f8001147cded4a660127f18b1c27a801a5cd691bda1fa48381be",
+    strip_prefix = "amf-headers-v1.5.3",
+    url = "https://github.com/GPUOpen-LibrariesAndSDKs/AMF/releases/download/v1.5.3/AMF-headers-v1.5.3.tar.gz",
+)
+
+http_archive(
     name = "ffmpeg",
     build_file = "//third_party:ffmpeg.BUILD",
+    patch_strip = 1,
     sha256 = "a7a5c7219a9232e2017f7584922b50e96c1d6d7b55737184f94e394a229d13c7",
     strip_prefix = "ffmpeg-9.1",
     url = "https://ffmpeg.org/releases/ffmpeg-9.1.tar.gz",

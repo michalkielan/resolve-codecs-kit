@@ -10,7 +10,7 @@ The plugin provides configurable encoder choices across supported platforms, inc
 
 **Supported codecs**
 
-Linux: H.264 VAAPI, H.265 VAAPI
+Linux: H.264 AMF, H.264 VAAPI, H.265 VAAPI
 
 macOS: AAC AudioToolbox, H.264 VideoToolbox, HEVC VideoToolbox
 

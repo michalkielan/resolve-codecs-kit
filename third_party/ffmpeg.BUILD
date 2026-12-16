@@ -36,7 +36,9 @@ configure_make_variant(
             "--enable-videotoolbox",
         ],
         "@platforms//os:linux": [
+            "--enable-amf",
             "--enable-encoder=av1_vaapi",
+            "--enable-encoder=h264_amf",
             "--enable-encoder=h264_vaapi",
             "--enable-encoder=hevc_nvenc",
             "--enable-encoder=hevc_vaapi",
@@ -157,6 +159,7 @@ configure_make_variant(
         "//conditions:default": ["@fdk_aac"],
     }) + select({
         "@platforms//os:linux": [
+            "@amf_headers",
             "@libva",
             "@nv_codec_headers",
         ],

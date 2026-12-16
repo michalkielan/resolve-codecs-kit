@@ -1,0 +1,17 @@
+diff --git a/Makefile b/Makefile
+new file mode 100644
+--- /dev/null
++++ b/Makefile
+@@ -0,0 +1,12 @@
++PREFIX ?= /usr/local
++
++all:
++
++install:
++	mkdir -p '$(DESTDIR)$(PREFIX)/include'
++	cp -RL AMF '$(DESTDIR)$(PREFIX)/include/'
++
++clean:
++	rm -rf '$(DESTDIR)$(PREFIX)/include/AMF'
++
++.PHONY: all install clean

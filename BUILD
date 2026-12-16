@@ -137,8 +137,11 @@ cc_binary(
         "//source/video:video_encoder_backend_factory.h",
     ] + select({
         "@platforms//os:linux": [
+            "source/codecs_info/video/linux/h264_amf.h",
             "source/codecs_info/video/linux/h264_vaapi.h",
             "source/codecs_info/video/linux/hevc_vaapi.h",
+            "//source/video:backends/amf_encoder_backend.cpp",
+            "//source/video:backends/amf_encoder_backend.h",
             "//source/video:backends/vaapi_encoder_backend.cpp",
             "//source/video:backends/vaapi_encoder_backend.h",
         ],
