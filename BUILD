@@ -139,6 +139,7 @@ cc_binary(
         "@platforms//os:linux": [
             "source/codecs_info/video/linux/h264_amf.h",
             "source/codecs_info/video/linux/h264_vaapi.h",
+            "source/codecs_info/video/linux/hevc_amf.h",
             "source/codecs_info/video/linux/hevc_vaapi.h",
             "//source/video:backends/amf_encoder_backend.cpp",
             "//source/video:backends/amf_encoder_backend.h",

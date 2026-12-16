@@ -192,6 +192,29 @@ encoders:
         high_quality: "Highest Quality"
       default_preset: 1
       bit_depth: 8
+  - name: HevcAmfInfo
+    type: video
+    platform: linux
+    codec_group: "H.265"
+    codec_name: "H265 AMF"
+    four_cc: "hvc1"
+    encoder_name: "hevc_amf"
+    supported_containers: ["m4a", "mkv", "mov", "mp4"]
+    extra:
+      hw_acceleration: Amf
+      pixel_format: Nv12
+      h_subsampling: 2
+      v_subsampling: 2
+      quality_modes: [CQP, VBR]
+      qp: {min: 0, default: 25, max: 51}
+      presets: ["speed", "balanced", "quality", "high_quality"]
+      preset_labels:
+        speed: "Fastest"
+        balanced: "Balanced"
+        quality: "Quality"
+        high_quality: "Highest Quality"
+      default_preset: 1
+      bit_depth: 8
   - name: H264VideoToolboxInfo
     type: video
     platform: macos
