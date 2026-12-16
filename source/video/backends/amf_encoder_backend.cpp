@@ -70,6 +70,10 @@ void AmfBackend::applyOptions(UniqueAVCodecContext& codecContext,
                    static_cast<int32_t>(qpRange.max));
     // AMF has no single QP option; the quantizer is set per frame type.
     for (const char* qpOption : {"qp_i", "qp_p", "qp_b"}) {
+      if (!av_opt_find(codecContext->priv_data, qpOption, /*obj_name=*/nullptr,
+                       /*search_flags=*/0, AV_OPT_SEARCH_CHILDREN)) {
+        continue;
+      }
       ret = av_opt_set_int(codecContext->priv_data, qpOption, qp, /*search_flags=*/0);
       if (ret < 0) {
         LogWithContext(logLevelError, "Failed to set AMF QP option '{}': {}", qpOption,

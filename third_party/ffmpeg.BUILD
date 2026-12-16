@@ -40,6 +40,7 @@ configure_make_variant(
             "--enable-encoder=av1_vaapi",
             "--enable-encoder=h264_amf",
             "--enable-encoder=h264_vaapi",
+            "--enable-encoder=hevc_amf",
             "--enable-encoder=hevc_nvenc",
             "--enable-encoder=hevc_vaapi",
             "--enable-ffnvcodec",

@@ -4,7 +4,7 @@
 --------------------------------------------------------------------------------------
 
 ### Added
-- H.264 AMF hardware encoder for Linux (AMD GPUs).
+- H.264, H.265 AMF hardware encoders for Linux (AMD GPUs).
 
 0.3.1 - 2026-12-15
 ------------------
