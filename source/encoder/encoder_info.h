@@ -77,6 +77,8 @@ enum class HardwareAcceleration : uint8_t {
   Vaapi,
   /// VideoToolbox hardware acceleration (Macos)
   VideoToolbox,
+  /// AMF hardware acceleration (AMD on Linux)
+  Amf,
 };
 
 /// Defines a value range with an optional default value.

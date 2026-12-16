@@ -1,0 +1,23 @@
+#pragma once
+
+#include "common/util.h"
+#include "video/video_encoder_backend.h"
+
+namespace rck {
+
+class AmfBackend : public VideoEncoderBackend {
+ public:
+  IOPlugin::StatusCode init(UniqueAVCodecContext& codecContext,
+                            util::FrameSize frameSize,
+                            AVPixelFormat pixelFormat) override;
+
+  void applyOptions(UniqueAVCodecContext& codecContext,
+                    const UIVideoSettingsController& settings,
+                    const VideoEncoderExtra& videoEncoderExtra) override;
+
+  IOPlugin::StatusCode sendFrame(UniqueAVCodecContext& codecContext,
+                                 AVFrame* frame,
+                                 int64_t pts) override;
+};
+
+} // namespace rck

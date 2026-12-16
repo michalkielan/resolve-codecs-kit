@@ -54,6 +54,8 @@ cc_library(
         "//source/video:video_encoder_backend_factory.h",
     ] + select({
         "@platforms//os:linux": [
+            "//source/video:backends/amf_encoder_backend.cpp",
+            "//source/video:backends/amf_encoder_backend.h",
             "//source/video:backends/vaapi_encoder_backend.cpp",
             "//source/video:backends/vaapi_encoder_backend.h",
         ],

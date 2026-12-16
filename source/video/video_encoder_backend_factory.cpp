@@ -9,7 +9,9 @@
 #endif // defined(__APPLE__) && defined(__MACH__) && !defined(__iOS__)
 
 #if defined(__linux__)
+#include "video/backends/amf_encoder_backend.h"
 #include "video/backends/vaapi_encoder_backend.h"
+#define AMF_SUPPORTED
 #define VAAPI_SUPPORTED
 #endif // defined(__linux__)
 
@@ -43,6 +45,14 @@ struct VideoEncoderBackendMapping {
 /// Contains all available video encoder backeds
 /// depending on platform support.
 static constexpr auto kVideoEncoderBackends = std::to_array<VideoEncoderBackendMapping>({
+#ifdef AMF_SUPPORTED
+    {
+        .hwAcceleration = HardwareAcceleration::Amf,
+        .creator = +[]() -> std::unique_ptr<VideoEncoderBackend> {
+          return std::make_unique<AmfBackend>();
+        },
+    },
+#endif // AMF_SUPPORTED
 #ifdef VAAPI_SUPPORTED
     {
         .hwAcceleration = HardwareAcceleration::Vaapi,
