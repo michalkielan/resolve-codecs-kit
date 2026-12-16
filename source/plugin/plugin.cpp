@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cassert>
+#include <span>
 
 #include "audio/audio_encoder.h"
 #include "common/constants.h"
 #include "common/platform.h"
+#include "common/util.h"
 #include "container/container_registry.h"
 #include "container/dummy_container.h"
 #include "encoder/encoder_info.h"
@@ -87,14 +89,15 @@ StatusCode g_HandleCreateObj(unsigned char* uuid, ObjectRef* pluginObj) {
   const rck::ContainerInfo* containerInfo = findContainer(uuid);
   if (containerInfo != nullptr) {
     *pluginObj = new rck::DummyContainer(*containerInfo);
-    LogWithContext(logLevelInfo, "Container '{}' not found", containerInfo->name);
+    LogWithContext(logLevelInfo, "Container '{}' created", containerInfo->name);
     return StatusCode::errNone;
   }
 
   const rck::EncoderInfo* encoderInfo = findEncoder(uuid);
 
   if (encoderInfo == nullptr) {
-    LogWithContext(logLevelError, "Encoder '{}' not found", encoderInfo->encoderName);
+    LogWithContext(logLevelError, "Encoder not found, UUID: {}",
+                   rck::util::uuidToHex(std::span{uuid, kUuidLength}));
     return StatusCode::errUnsupported;
   }
 
