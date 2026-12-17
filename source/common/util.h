@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <span>
 #include <stdexcept>
+#include <string>
 
 namespace rck::util {
 
@@ -20,6 +21,12 @@ const T& safe_span_get(std::span<T> data, int idx) {
   }
   return data[idx];
 }
+
+/// @brief Converts UUID bytes to a hexadecimal string.
+///
+/// @param uuid The UUID bytes to convert.
+/// @return std::string A string with two hexadecimal characters per byte.
+std::string uuidToHex(std::span<const uint8_t> uuid);
 
 /// Defines the frame dimensions.
 struct FrameSize {
